@@ -924,3 +924,303 @@
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
+
+/* ============================================
+   R3-2 ADDITIONAL UTILITIES & KEYFRAMES
+   ============================================ */
+
+/* --- Gradient Card with Subtle Glow Border --- */
+.tochka-gradient-card {
+  position: relative;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid transparent;
+  background-clip: padding-box;
+}
+
+.tochka-gradient-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7);
+  background-size: 300% 300%;
+  animation: gradient-shift 6s ease infinite;
+  z-index: -1;
+  opacity: 0.4;
+}
+
+/* --- Shimmer Loading Animation --- */
+@keyframes shimmer-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.shimmer-loading {
+  position: relative;
+  overflow: hidden;
+  background: var(--muted);
+  border-radius: 8px;
+}
+
+.shimmer-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(1 0 0 / 20%) 50%,
+    transparent 100%
+  );
+  animation: shimmer-slide 1.5s ease-in-out infinite;
+}
+
+.dark .shimmer-loading::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    oklch(1 0 0 / 8%) 50%,
+    transparent 100%
+  );
+}
+
+/* --- Slide Up Enter (Spring Easing) --- */
+@keyframes slide-up-spring {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+  80% {
+    transform: translateY(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-up-enter {
+  animation: slide-up-spring 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* --- Scale Pop Animation --- */
+@keyframes scale-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.scale-pop {
+  animation: scale-pop 0.2s ease-out;
+}
+
+/* --- Float Shadow (subtle animated shadow) --- */
+@keyframes float-shadow {
+  0%, 100% {
+    box-shadow: 0 2px 8px oklch(0 0 0 / 8%), 0 1px 3px oklch(0 0 0 / 4%);
+  }
+  50% {
+    box-shadow: 0 6px 16px oklch(0 0 0 / 12%), 0 3px 8px oklch(0 0 0 / 6%);
+  }
+}
+
+.dark .float-shadow {
+  animation: float-shadow-dark 3s ease-in-out infinite;
+}
+
+@keyframes float-shadow-dark {
+  0%, 100% {
+    box-shadow: 0 2px 8px oklch(0 0 0 / 30%), 0 1px 3px oklch(0 0 0 / 15%);
+  }
+  50% {
+    box-shadow: 0 6px 16px oklch(0 0 0 / 40%), 0 3px 8px oklch(0 0 0 / 20%);
+  }
+}
+
+.float-shadow {
+  animation: float-shadow 3s ease-in-out infinite;
+  transition: box-shadow 0.3s ease;
+}
+
+/* --- Text Balance Utility --- */
+.text-balance {
+  text-wrap: balance;
+}
+
+/* --- Horizontal Scroll Snap --- */
+.scroll-snap-x {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroll-snap-x > * {
+  scroll-snap-align: start;
+}
+
+/* --- Fade Mask at Bottom --- */
+.mask-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+}
+
+/* --- Waveform Bar Animation --- */
+@keyframes waveform-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  25% { transform: scaleY(1); }
+  50% { transform: scaleY(0.5); }
+  75% { transform: scaleY(0.8); }
+}
+
+.waveform-bar {
+  transform-origin: bottom;
+  animation: waveform-bar 1.2s ease-in-out infinite;
+}
+
+/* --- Vinyl Spin Animation --- */
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.vinyl-spin {
+  animation: vinyl-spin 3s linear infinite;
+}
+
+.vinyl-spin-paused {
+  animation: vinyl-spin 3s linear infinite;
+  animation-play-state: paused;
+}
+
+/* --- Pinned Post Indicator --- */
+.pinned-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  background: oklch(0.488 0.243 264.376 / 10%);
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* --- Typing Indicator Dots --- */
+@keyframes typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+.typing-dot {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+  animation: typing-dot 1.4s ease-in-out infinite;
+}
+
+/* --- Counter Value Animation --- */
+@keyframes counter-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+.counter-pop {
+  animation: counter-pop 0.3s ease-out;
+}
+
+/* --- Reaction Glow Effect --- */
+.reaction-glow {
+  box-shadow: 0 0 12px oklch(0.488 0.243 264.376 / 25%);
+}
+
+.dark .reaction-glow {
+  box-shadow: 0 0 12px oklch(0.488 0.243 264.376 / 35%);
+}
+
+/* --- Geo Left Border Accent --- */
+.geo-left-border {
+  border-left: 3px solid var(--primary);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* --- New Messages Divider --- */
+.new-messages-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.new-messages-divider::before,
+.new-messages-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--primary);
+  opacity: 0.3;
+}
+
+/* --- Online Status Indicator --- */
+.online-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2ECC71;
+  border: 2px solid var(--background);
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+
+.offline-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #95a5a6;
+  border: 2px solid var(--background);
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+
+/* --- Notification Swipe Background --- */
+.swipe-dismiss-bg {
+  background: oklch(0.577 0.245 27.325 / 10%);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 16px;
+  border-radius: 12px;
+}
+
+/* --- Parallax Banner --- */
+.parallax-banner {
+  transform-origin: center top;
+  transition: transform 0.1s ease-out;
+}
+
+/* --- QR Code Dialog --- */
+.qr-code-container {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.qr-code-container svg {
+  width: 180px;
+  height: 180px;
+}

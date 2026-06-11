@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -17,8 +17,9 @@ import {
   UserPlus,
   Star,
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import { useAppStore } from '@/stores/app-store';
-import { mapPoints, users, getUserById, type MapPoint } from '@/lib/mock-data';
+import { mapPoints, getUserById, type MapPoint } from '@/lib/mock-data';
 import { cn, formatNumber } from '@/lib/utils-tochka';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
@@ -34,20 +35,21 @@ const MARKER_CONFIG = {
 
 type MarkerType = keyof typeof MARKER_CONFIG;
 
-// Simulated positions for map markers (percentage-based for responsive layout)
-const MARKER_POSITIONS: Record<string, { top: number; left: number }> = {
-  'map-1': { top: 32, left: 45 },
-  'map-2': { top: 28, left: 52 },
-  'map-3': { top: 38, left: 58 },
-  'map-4': { top: 48, left: 40 },
-  'map-5': { top: 58, left: 35 },
-  'map-6': { top: 65, left: 28 },
-  'map-7': { top: 25, left: 60 },
-  'map-8': { top: 22, left: 38 },
-  'map-9': { top: 52, left: 62 },
-  'map-10': { top: 60, left: 48 },
-  'map-11': { top: 35, left: 50 },
-};
+// Dynamic import of the Leaflet map with SSR disabled
+const LeafletMapInner = dynamic(
+  () => import('./leaflet-map-inner'),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-full flex items-center justify-center bg-muted">
+        <div className="flex flex-col items-center gap-2 text-muted-foreground">
+          <MapPin className="w-8 h-8 animate-pulse" />
+          <span className="text-sm">Загрузка карты...</span>
+        </div>
+      </div>
+    ),
+  }
+);
 
 export function MapScreen() {
   const { mapFilters, toggleMapFilter } = useAppStore();
@@ -72,68 +74,59 @@ export function MapScreen() {
     );
   }, [filteredPoints, searchQuery]);
 
+  const handleSelectPoint = useCallback((point: MapPoint) => {
+    setSelectedPoint(point);
+  }, []);
+
   return (
     <div className="relative w-full h-full overflow-hidden bg-background">
-      {/* Stylized Map Background */}
-      <div className="absolute inset-0">
-        {/* Dark gradient base */}
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900" />
+      {/* Leaflet CSS import */}
+      <style>{`
+        @import url('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+        .tochka-map-marker {
+          background: none !important;
+          border: none !important;
+        }
+        .leaflet-container {
+          z-index: 1;
+        }
+        .leaflet-control-attribution {
+          font-size: 9px !important;
+          z-index: 5 !important;
+        }
+        .leaflet-popup-content-wrapper {
+          border-radius: 12px !important;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+        }
+        .leaflet-popup-content {
+          margin: 8px 12px !important;
+        }
+      `}</style>
 
-        {/* Grid pattern */}
-        <div
-          className="absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle, rgba(255,255,255,0.8) 1px, transparent 1px)',
-            backgroundSize: '24px 24px',
-          }}
+      {/* Map Container */}
+      <div className="absolute inset-0 z-[1]">
+        <LeafletMapInner
+          filteredPoints={searchFilteredPoints}
+          onSelectPoint={handleSelectPoint}
+          selectedPointId={selectedPoint?.id || null}
         />
-
-        {/* Center radial glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[#6C5CE7]/5 blur-3xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] rounded-full bg-[#6C5CE7]/8 blur-2xl" />
-
-        {/* Simulated road lines */}
-        <div className="absolute top-0 bottom-0 left-[30%] w-px bg-white/5" />
-        <div className="absolute top-0 bottom-0 left-[55%] w-px bg-white/5" />
-        <div className="absolute top-0 bottom-0 left-[75%] w-px bg-white/5" />
-        <div className="absolute left-0 right-0 top-[25%] h-px bg-white/5" />
-        <div className="absolute left-0 right-0 top-[45%] h-px bg-white/5" />
-        <div className="absolute left-0 right-0 top-[70%] h-px bg-white/5" />
-
-        {/* Diagonal roads */}
-        <div
-          className="absolute top-0 left-0 right-0 bottom-0 bg-white/[0.02]"
-          style={{
-            backgroundImage:
-              'linear-gradient(45deg, transparent 48%, rgba(255,255,255,0.05) 49%, rgba(255,255,255,0.05) 51%, transparent 52%)',
-            backgroundSize: '80px 80px',
-          }}
-        />
-
-        {/* "Park" areas */}
-        <div className="absolute top-[30%] left-[20%] w-24 h-20 rounded-2xl bg-emerald-900/10 blur-xl" />
-        <div className="absolute top-[55%] left-[60%] w-32 h-16 rounded-2xl bg-emerald-900/10 blur-xl" />
-
-        {/* "Water" area */}
-        <div className="absolute bottom-[10%] left-[10%] w-40 h-12 rounded-full bg-blue-900/10 blur-xl" />
       </div>
 
       {/* Search Bar - Top */}
-      <div className="absolute top-3 left-3 right-3 z-20">
+      <div className="absolute top-3 left-3 right-3 z-[20]">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             type="text"
             placeholder="Поиск мест..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-10 pl-10 pr-4 rounded-xl bg-black/40 backdrop-blur-md border border-white/10 text-white text-sm placeholder:text-white/40 focus:outline-none focus:border-[#6C5CE7]/50 focus:ring-1 focus:ring-[#6C5CE7]/30 transition-all"
+            className="w-full h-10 pl-10 pr-4 rounded-xl bg-background/80 backdrop-blur-md border border-border text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:border-[#6C5CE7]/50 focus:ring-1 focus:ring-[#6C5CE7]/30 transition-all shadow-sm"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white/80"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               <X className="w-4 h-4" />
             </button>
@@ -142,20 +135,20 @@ export function MapScreen() {
       </div>
 
       {/* Filter Pills */}
-      <div className="absolute top-16 left-3 right-3 z-20">
+      <div className="absolute top-16 left-3 right-3 z-[20]">
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           {(Object.entries(MARKER_CONFIG) as [MarkerType, typeof MARKER_CONFIG[MarkerType]][]).map(
             ([type, config]) => {
               const isActive = mapFilters[config.key];
               return (
                 <button
-                  key={type}
+                  key={`map-filter-${type}`}
                   onClick={() => toggleMapFilter(config.key)}
                   className={cn(
                     'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all shrink-0',
                     isActive
                       ? 'text-white shadow-lg'
-                      : 'bg-black/30 backdrop-blur-md border border-white/10 text-white/60 hover:text-white/80'
+                      : 'bg-background/80 backdrop-blur-md border border-border text-muted-foreground hover:text-foreground'
                   )}
                   style={
                     isActive
@@ -175,76 +168,12 @@ export function MapScreen() {
         </div>
       </div>
 
-      {/* Map Markers */}
-      <AnimatePresence>
-        {searchFilteredPoints.map((point, idx) => {
-          const pos = MARKER_POSITIONS[point.id];
-          if (!pos) return null;
-          const config = MARKER_CONFIG[point.type];
-          const isSelected = selectedPoint?.id === point.id;
-
-          return (
-            <motion.button
-              key={point.id}
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0, opacity: 0 }}
-              transition={{ delay: idx * 0.05, type: 'spring', stiffness: 400, damping: 25 }}
-              onClick={() => setSelectedPoint(point)}
-              className="absolute z-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer group"
-              style={{ top: `${pos.top}%`, left: `${pos.left}%` }}
-            >
-              {/* Pulse ring */}
-              <motion.span
-                className="absolute inset-0 rounded-full"
-                style={{ backgroundColor: `${config.color}30` }}
-                animate={{
-                  scale: [1, 2.2, 1],
-                  opacity: [0.6, 0, 0.6],
-                }}
-                transition={{
-                  duration: 2.5,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                  delay: idx * 0.3,
-                }}
-              />
-
-              {/* Marker dot */}
-              <motion.span
-                className={cn(
-                  'relative flex items-center justify-center rounded-full shadow-lg transition-transform',
-                  isSelected ? 'w-10 h-10' : 'w-7 h-7 group-hover:w-9 group-hover:h-9'
-                )}
-                style={{
-                  backgroundColor: config.color,
-                  boxShadow: `0 2px 8px ${config.color}60`,
-                }}
-                whileHover={{ scale: 1.15 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                {point.type === 'geoStory' && <Play className="w-3.5 h-3.5 text-white fill-white" />}
-                {point.type === 'beacon' && <Radio className="w-3.5 h-3.5 text-white" />}
-                {point.type === 'meetup' && <Users className="w-3.5 h-3.5 text-white" />}
-                {point.type === 'task' && <Trophy className="w-3.5 h-3.5 text-white" />}
-                {point.type === 'shop' && <ShoppingBag className="w-3.5 h-3.5 text-white" />}
-              </motion.span>
-
-              {/* Label on hover */}
-              <span className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                {point.title}
-              </span>
-            </motion.button>
-          );
-        })}
-      </AnimatePresence>
-
       {/* "Что рядом?" Button - Bottom Left */}
       <motion.button
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setNearbyOpen(true)}
-        className="absolute bottom-5 left-3 z-20 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#6C5CE7] text-white font-medium text-sm shadow-lg shadow-[#6C5CE7]/30"
+        className="absolute bottom-5 left-3 z-[20] flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#6C5CE7] text-white font-medium text-sm shadow-lg shadow-[#6C5CE7]/30"
       >
         <Compass className="w-4 h-4" />
         Что рядом?
@@ -254,7 +183,7 @@ export function MapScreen() {
       <motion.button
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
-        className="absolute bottom-5 right-3 z-20 w-11 h-11 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white flex items-center justify-center shadow-lg"
+        className="absolute bottom-5 right-3 z-[20] w-11 h-11 rounded-full bg-background/80 backdrop-blur-md border border-border text-foreground flex items-center justify-center shadow-lg"
       >
         <Crosshair className="w-5 h-5" />
       </motion.button>
@@ -267,7 +196,7 @@ export function MapScreen() {
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="absolute bottom-0 left-0 right-0 z-30 bg-background rounded-t-2xl shadow-2xl border-t border-border max-h-[60vh] overflow-y-auto"
+            className="absolute bottom-0 left-0 right-0 z-[30] bg-background rounded-t-2xl shadow-2xl border-t border-border max-h-[60vh] overflow-y-auto"
           >
             {/* Drag handle */}
             <div className="flex justify-center pt-3 pb-2">
@@ -298,14 +227,14 @@ export function MapScreen() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setNearbyOpen(false)}
-              className="absolute inset-0 z-25 bg-black/30"
+              className="absolute inset-0 z-[25] bg-black/30"
             />
             <motion.div
               initial={{ y: '100%' }}
               animate={{ y: 0 }}
               exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="absolute bottom-0 left-0 right-0 z-30 bg-background rounded-t-2xl shadow-2xl border-t border-border max-h-[70vh] overflow-y-auto"
+              className="absolute bottom-0 left-0 right-0 z-[30] bg-background rounded-t-2xl shadow-2xl border-t border-border max-h-[70vh] overflow-y-auto"
             >
               {/* Drag handle */}
               <div className="flex justify-center pt-3 pb-2">
@@ -405,6 +334,12 @@ function PointDetail({ point, onClose }: { point: MapPoint; onClose: () => void 
         <p className="text-sm text-muted-foreground mt-1">{point.description}</p>
       </div>
 
+      {/* Location info */}
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <MapPin className="w-3.5 h-3.5" />
+        <span>{point.lat.toFixed(4)}, {point.lng.toFixed(4)}</span>
+      </div>
+
       {/* Content based on type */}
       {point.type === 'geoStory' && (
         <GeoStoryContent point={point} user={user} onClose={onClose} />
@@ -483,9 +418,9 @@ function BeaconContent({
             <p className="text-sm font-semibold">{user.name}</p>
             <p className="text-xs text-muted-foreground">@{user.username}</p>
             <div className="flex gap-1 mt-1 flex-wrap">
-              {user.interests.slice(0, 3).map((interest) => (
+              {user.interests.slice(0, 3).map((interest, intIdx) => (
                 <span
-                  key={interest}
+                  key={`interest-${intIdx}-${interest}`}
                   className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500"
                 >
                   {interest}

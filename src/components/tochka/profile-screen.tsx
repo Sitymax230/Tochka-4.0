@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
 import {
   MessageCircle,
   Phone,
@@ -20,6 +20,8 @@ import {
   Headphones,
   ShoppingBag,
   User,
+  X,
+  QrCode,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/app-store';
 import {
@@ -41,9 +43,75 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
+} from '@/components/ui/dialog';
 
 const PROFILE_TABS = ['Посты', 'Клипы', 'Видео', 'Аудио', 'Товары', 'О себе'] as const;
 type ProfileTab = (typeof PROFILE_TABS)[number];
+
+// ============================================
+// Animated Counter Component
+// ============================================
+
+function AnimatedCounter({ value, label }: { value: number; label: string }) {
+  const [displayValue, setDisplayValue] = useState(0);
+  const [hasAnimated, setHasAnimated] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (hasAnimated) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !hasAnimated) {
+          setHasAnimated(true);
+          const duration = 800;
+          const startTime = Date.now();
+
+          const animate = () => {
+            const elapsed = Date.now() - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            // Ease out cubic
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setDisplayValue(Math.floor(eased * value));
+
+            if (progress < 1) {
+              requestAnimationFrame(animate);
+            } else {
+              setDisplayValue(value);
+            }
+          };
+
+          requestAnimationFrame(animate);
+        }
+      },
+      { threshold: 0.5 }
+    );
+
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [value, hasAnimated]);
+
+  return (
+    <button
+      ref={ref}
+      className="flex flex-col items-center p-2 rounded-xl hover:bg-muted/50 transition-colors"
+    >
+      <span className="text-base font-bold">{formatNumber(displayValue)}</span>
+      <span className="text-[10px] text-muted-foreground leading-tight text-center">
+        {label}
+      </span>
+    </button>
+  );
+}
 
 export function ProfileScreen() {
   const { currentUser } = useAppStore();
@@ -52,13 +120,22 @@ export function ProfileScreen() {
 
   const kodexProgress = getKodexLevelProgress(currentUser.kodexPoints);
 
+  // Parallax scroll effect
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollY } = useScroll({ container: containerRef });
+  const bannerScale = useTransform(scrollY, [0, 100], [1, 1.2]);
+  const bannerTranslate = useTransform(scrollY, [0, 100], [0, -20]);
+
   return (
-    <div className="w-full h-full overflow-y-auto no-scrollbar bg-background">
+    <div ref={containerRef} className="w-full h-full overflow-y-auto no-scrollbar bg-background">
       <div className="min-h-full flex flex-col">
-        {/* Profile Header */}
+        {/* Profile Header with Parallax Banner */}
         <div className="relative">
-          {/* Banner */}
-          <div className="h-[120px] w-full tochka-gradient relative overflow-hidden">
+          {/* Banner with parallax */}
+          <motion.div
+            className="h-[120px] w-full tochka-gradient relative overflow-hidden"
+            style={{ scale: bannerScale, y: bannerTranslate }}
+          >
             <div className="absolute inset-0 bg-gradient-to-r from-[#6C5CE7]/80 to-[#a29bfe]/80" />
             <div className="absolute inset-0 opacity-10">
               <div
@@ -69,7 +146,7 @@ export function ProfileScreen() {
                 }}
               />
             </div>
-          </div>
+          </motion.div>
 
           {/* Avatar - overlapping banner */}
           <div className="absolute -bottom-10 left-4">
@@ -133,7 +210,7 @@ export function ProfileScreen() {
           </div>
         </div>
 
-        {/* Stats Row */}
+        {/* Stats Row with Animated Counters */}
         <div className="px-4 pb-4">
           <div className="grid grid-cols-4 gap-1">
             {[
@@ -142,15 +219,11 @@ export function ProfileScreen() {
               { value: currentUser.kodexPoints, label: 'Очки Кодекса' },
               { value: 24, label: 'Донаты' },
             ].map((stat) => (
-              <button
+              <AnimatedCounter
                 key={stat.label}
-                className="flex flex-col items-center p-2 rounded-xl hover:bg-muted/50 transition-colors"
-              >
-                <span className="text-base font-bold">{formatNumber(stat.value)}</span>
-                <span className="text-[10px] text-muted-foreground leading-tight text-center">
-                  {stat.label}
-                </span>
-              </button>
+                value={stat.value}
+                label={stat.label}
+              />
             ))}
           </div>
         </div>
@@ -162,7 +235,7 @@ export function ProfileScreen() {
               <TabsList className="w-full bg-transparent gap-0 p-0 h-auto">
                 {PROFILE_TABS.map((tab) => (
                   <TabsTrigger
-                    key={tab}
+                    key={`profile-tab-${tab}`}
                     value={tab}
                     className={cn(
                       'flex-1 min-w-[60px] px-2 py-2.5 text-xs font-medium rounded-none border-b-2 border-transparent transition-all data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-[#6C5CE7] data-[state=active]:text-[#6C5CE7] text-muted-foreground hover:text-foreground'
@@ -182,11 +255,11 @@ export function ProfileScreen() {
 
             <AnimatePresence mode="wait">
               <motion.div
-                key={activeTab}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.15 }}
+                key={`profile-content-${activeTab}`}
+                initial={{ opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -10 }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
               >
                 <TabsContent value="Посты" className="mt-4">
                   <PostsGrid />
@@ -219,10 +292,35 @@ export function ProfileScreen() {
         {/* Footer */}
         <div className="px-4 pb-6 pt-2 border-t mt-auto">
           <div className="flex gap-2">
-            <Button variant="outline" className="flex-1 h-9 text-sm">
-              <Share2 className="w-4 h-4" />
-              Поделиться профилем
-            </Button>
+            {/* Share Profile with QR Dialog */}
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="flex-1 h-9 text-sm">
+                  <Share2 className="w-4 h-4" />
+                  Поделиться профилем
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[320px]">
+                <DialogHeader>
+                  <DialogTitle>Поделиться профилем</DialogTitle>
+                </DialogHeader>
+                <div className="qr-code-container">
+                  <QrCode className="size-32 text-[#6C5CE7]" strokeWidth={1} />
+                  <p className="text-sm font-semibold">{currentUser.name}</p>
+                  <p className="text-xs text-muted-foreground">@{currentUser.username}</p>
+                </div>
+                <div className="flex gap-2 mt-3">
+                  <Button variant="outline" className="flex-1 text-sm" size="sm">
+                    <Share2 className="w-3.5 h-3.5" />
+                    Ссылка
+                  </Button>
+                  <Button className="flex-1 text-sm bg-[#6C5CE7] hover:bg-[#6C5CE7]/90" size="sm">
+                    Скопировать
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+
             <Button
               variant={isBookmarked ? 'default' : 'outline'}
               className={cn(
@@ -246,7 +344,6 @@ export function ProfileScreen() {
 // --- Tab Content Components ---
 
 function PostsGrid() {
-  // Generate colored placeholder posts
   const postColors = [
     'from-violet-500/30 to-purple-600/30',
     'from-rose-500/30 to-pink-600/30',
@@ -263,7 +360,7 @@ function PostsGrid() {
     <div className="grid grid-cols-3 gap-1.5">
       {postColors.map((color, i) => (
         <motion.div
-          key={i}
+          key={`post-grid-${i}`}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           className={`aspect-square rounded-lg bg-gradient-to-br ${color} flex items-center justify-center cursor-pointer relative overflow-hidden`}
@@ -294,7 +391,7 @@ function ClipsGrid() {
     <div className="grid grid-cols-3 gap-1.5">
       {clipColors.map((color, i) => (
         <motion.div
-          key={i}
+          key={`clip-grid-${i}`}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
           className={`aspect-[3/4] rounded-lg bg-gradient-to-br ${color} flex items-center justify-center cursor-pointer relative overflow-hidden`}
@@ -328,7 +425,7 @@ function VideoList() {
     <div className="space-y-3">
       {videoColors.map((color, i) => (
         <motion.div
-          key={i}
+          key={`video-item-${i}`}
           whileHover={{ scale: 1.01 }}
           className="rounded-xl bg-gradient-to-br aspect-video flex items-center justify-center cursor-pointer relative overflow-hidden"
           style={{
@@ -422,6 +519,9 @@ function ProductCard({ product }: { product: ShopProduct }) {
 function AboutSection() {
   const { currentUser } = useAppStore();
   const userData = users.find((u) => u.id === currentUser.id);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editName, setEditName] = useState(currentUser.name);
+  const [editBio, setEditBio] = useState(userData?.bio || '');
 
   return (
     <div className="space-y-4">
@@ -435,9 +535,9 @@ function AboutSection() {
       <div>
         <h3 className="text-sm font-semibold mb-2">Интересы</h3>
         <div className="flex flex-wrap gap-1.5">
-          {(userData?.interests || ['контент', 'фото']).map((interest) => (
+          {(userData?.interests || ['контент', 'фото']).map((interest, intIdx) => (
             <span
-              key={interest}
+              key={`interest-${intIdx}-${interest}`}
               className="px-2.5 py-1 rounded-full text-xs bg-[#6C5CE7]/10 text-[#6C5CE7] font-medium"
             >
               {interest}
@@ -450,9 +550,9 @@ function AboutSection() {
       <div>
         <h3 className="text-sm font-semibold mb-2">Навыки</h3>
         <div className="flex flex-wrap gap-1.5">
-          {['Фотография', 'Монтаж видео', 'Написание текстов', 'Стриминг'].map((skill) => (
+          {['Фотография', 'Монтаж видео', 'Написание текстов', 'Стриминг'].map((skill, skillIdx) => (
             <span
-              key={skill}
+              key={`skill-${skillIdx}-${skill}`}
               className="px-2.5 py-1 rounded-full text-xs bg-muted text-muted-foreground font-medium"
             >
               {skill}
@@ -465,9 +565,9 @@ function AboutSection() {
       <div>
         <h3 className="text-sm font-semibold mb-2">Ссылки</h3>
         <div className="space-y-1.5">
-          {['t.me/alexey_p', 'instagram.com/alexey_p', 'youtube.com/@alexey'].map((link) => (
+          {['t.me/alexey_p', 'instagram.com/alexey_p', 'youtube.com/@alexey'].map((link, linkIdx) => (
             <div
-              key={link}
+              key={`link-${linkIdx}-${link}`}
               className="flex items-center gap-2 text-sm text-[#6C5CE7] cursor-pointer hover:underline"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -477,11 +577,62 @@ function AboutSection() {
         </div>
       </div>
 
-      {/* Edit Profile Button */}
-      <Button variant="outline" className="w-full mt-2">
-        <Edit3 className="w-4 h-4" />
-        Редактировать профиль
-      </Button>
+      {/* Edit Profile Button with Dialog */}
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline" className="w-full mt-2">
+            <Edit3 className="w-4 h-4" />
+            Редактировать профиль
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>Редактировать профиль</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            {/* Avatar edit */}
+            <div className="flex items-center gap-3">
+              <Avatar className="w-16 h-16">
+                <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+                <AvatarFallback>{currentUser.name[0]}</AvatarFallback>
+              </Avatar>
+              <Button variant="outline" size="sm" className="text-xs">
+                Изменить фото
+              </Button>
+            </div>
+
+            {/* Name */}
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-name" className="text-xs font-medium">Имя</Label>
+              <Input
+                id="edit-name"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                className="h-9 text-sm"
+              />
+            </div>
+
+            {/* Bio */}
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-bio" className="text-xs font-medium">О себе</Label>
+              <Input
+                id="edit-bio"
+                value={editBio}
+                onChange={(e) => setEditBio(e.target.value)}
+                className="h-9 text-sm"
+              />
+            </div>
+
+            {/* Save button */}
+            <Button
+              className="w-full bg-[#6C5CE7] hover:bg-[#6C5CE7]/90"
+              onClick={() => setEditOpen(false)}
+            >
+              Сохранить
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -170,7 +170,7 @@ function ProductDetail({
             <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5">
               {product.images.map((_, idx) => (
                 <button
-                  key={idx}
+                  key={`img-dot-${product.id}-${idx}`}
                   onClick={() => setCurrentImage(idx)}
                   className={cn(
                     'size-2 rounded-full transition-all',
@@ -208,7 +208,7 @@ function ProductDetail({
             <div className="flex items-center gap-0.5">
               {[1, 2, 3, 4, 5].map((star) => (
                 <Star
-                  key={star}
+                  key={`rating-star-${star}`}
                   className={cn(
                     'size-4',
                     star <= Math.round(product.rating)
@@ -273,7 +273,7 @@ function ProductDetail({
                   <span className="text-xs font-medium">Алексей П.</span>
                   <div className="flex gap-0.5 ml-auto">
                     {[1, 2, 3, 4, 5].map((s) => (
-                      <Star key={s} className="size-2.5 fill-yellow-400 text-yellow-400" />
+                      <Star key={`review1-star-${s}`} className="size-2.5 fill-yellow-400 text-yellow-400" />
                     ))}
                   </div>
                 </div>
@@ -289,7 +289,7 @@ function ProductDetail({
                   <span className="text-xs font-medium">Мария И.</span>
                   <div className="flex gap-0.5 ml-auto">
                     {[1, 2, 3, 4].map((s) => (
-                      <Star key={s} className="size-2.5 fill-yellow-400 text-yellow-400" />
+                      <Star key={`review2-star-${s}`} className="size-2.5 fill-yellow-400 text-yellow-400" />
                     ))}
                     <Star className="size-2.5 text-muted-foreground/30" />
                   </div>

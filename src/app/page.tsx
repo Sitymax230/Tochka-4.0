@@ -20,6 +20,8 @@ import { AdminPanel } from '@/components/tochka/admin-panel'
 import { BusinessScreen } from '@/components/tochka/business-screen'
 import { RoomsScreen } from '@/components/tochka/rooms-screen'
 import { KodexScreen } from '@/components/tochka/kodex-screen'
+import { WalletScreen } from '@/components/tochka/wallet-screen'
+import { VolunteerScreen } from '@/components/tochka/volunteer-screen'
 
 // Splash Screen Component
 function SplashScreen() {
@@ -87,7 +89,7 @@ function SplashScreen() {
       >
         {[0, 1, 2].map((i) => (
           <motion.div
-            key={i}
+            key={`splash-dot-${i}`}
             className="w-2 h-2 rounded-full bg-primary"
             animate={{
               scale: [1, 1.3, 1],
@@ -155,6 +157,12 @@ export default function Home() {
 
       {/* Kodex Overlay */}
       <KodexScreen />
+
+      {/* Wallet Overlay */}
+      <WalletScreen />
+
+      {/* Volunteer Overlay */}
+      <VolunteerScreen />
 
       {/* App Header - shown on Home tab */}
       {activeTab === 'home' && <AppHeader />}

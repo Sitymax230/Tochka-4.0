@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MoreHorizontal, MapPin, MessageCircle, Share2, Coins, Bookmark, Link2, Flag, EyeOff } from 'lucide-react'
+import { MoreHorizontal, MapPin, MessageCircle, Share2, Coins, Bookmark, Link2, Flag, EyeOff, Pin } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
 import type { PostWithUser } from '@/lib/mock-data'
@@ -10,6 +10,8 @@ import { formatRelativeTime, formatNumber, cn, getKodexLevelColor } from '@/lib/
 
 interface PostCardProps {
   post: PostWithUser
+  index?: number
+  isPinned?: boolean
 }
 
 const REACTION_EMOJIS = [
@@ -20,7 +22,7 @@ const REACTION_EMOJIS = [
   { key: 'handshake' as const, emoji: '🤝', activeBg: 'bg-emerald-100 dark:bg-emerald-500/20', activeColor: 'text-emerald-600 dark:text-emerald-400' },
 ]
 
-export function PostCard({ post }: PostCardProps) {
+export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   const [expanded, setExpanded] = useState(false)
   const [reactions, setReactions] = useState(post.reactions)
   const [activeReactions, setActiveReactions] = useState<Set<string>>(new Set())
@@ -47,11 +49,28 @@ export function PostCard({ post }: PostCardProps) {
 
   return (
     <motion.div
-      className="tochka-card overflow-hidden tochka-card-hover"
-      initial={{ opacity: 0, y: 16 }}
+      className={cn(
+        'tochka-card overflow-hidden tochka-card-hover',
+        post.geoTag && 'geo-left-border'
+      )}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: 'easeOut' }}
+      transition={{
+        duration: 0.5,
+        delay: index * 0.06,
+        ease: [0.34, 1.56, 0.64, 1],
+      }}
     >
+      {/* Pinned badge */}
+      {isPinned && (
+        <div className="px-4 pt-2">
+          <div className="pinned-indicator">
+            <Pin className="size-3" />
+            Закреплено
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-start gap-3 p-4 pb-0">
         <Avatar className="size-9 shrink-0">
@@ -100,7 +119,7 @@ export function PostCard({ post }: PostCardProps) {
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95, y: -4 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute right-0 top-full mt-1 z-50 w-48 bg-popover border border-border rounded-xl shadow-lg overflow-hidden"
+                  className="absolute right-0 top-full mt-1 z-50 w-52 bg-popover border border-border rounded-xl shadow-lg overflow-hidden"
                 >
                   <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-accent transition-colors">
                     <Bookmark className="size-4 text-muted-foreground" />
@@ -110,6 +129,7 @@ export function PostCard({ post }: PostCardProps) {
                     <Link2 className="size-4 text-muted-foreground" />
                     <span>Скопировать ссылку</span>
                   </button>
+                  <Separator />
                   <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-accent transition-colors">
                     <Flag className="size-4 text-muted-foreground" />
                     <span>Пожаловаться</span>
@@ -128,7 +148,7 @@ export function PostCard({ post }: PostCardProps) {
       {/* Text content */}
       {post.text && (
         <div className="px-4 pt-2">
-          <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
+          <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-balance">
             {displayText}
             {isLongText && !expanded && (
               <button
@@ -170,18 +190,18 @@ export function PostCard({ post }: PostCardProps) {
       {/* Separator */}
       <Separator className="mt-3" />
 
-      {/* Reaction row - pill-shaped buttons */}
+      {/* Reaction row - pill-shaped buttons with glow */}
       <div className="flex items-center gap-1 px-3 py-2 overflow-x-auto no-scrollbar">
         {REACTION_EMOJIS.map(({ key, emoji, activeBg, activeColor }) => {
           const isActive = activeReactions.has(key)
           return (
             <motion.button
-              key={key}
+              key={`reaction-${post.id}-${key}`}
               onClick={() => handleReaction(key)}
               className={cn(
                 'flex items-center gap-1 px-2.5 py-1 rounded-full text-sm transition-all duration-200',
                 isActive
-                  ? cn(activeBg, activeColor, 'font-medium')
+                  ? cn(activeBg, activeColor, 'font-medium reaction-glow')
                   : 'text-muted-foreground hover:bg-muted'
               )}
               whileTap={{ scale: 1.15 }}
@@ -225,12 +245,12 @@ function ImageCarousel({ images }: { images: string[] }) {
         <div className="flex gap-1 mb-2 px-0.5">
           {images.map((_, i) => (
             <div
-              key={i}
+              key={`bar-${i}`}
               className="carousel-bar flex-1"
             >
               <div
                 className={cn(
-                  'fill transition-all duration-300',
+                  'fill transition-all duration-500 ease-out',
                   i < current ? 'w-full' : i === current ? 'w-full' : 'w-0'
                 )}
               />
@@ -240,12 +260,13 @@ function ImageCarousel({ images }: { images: string[] }) {
       )}
 
       <div className="overflow-hidden rounded-xl">
-        <div
-          className="flex transition-transform duration-300 ease-out"
-          style={{ transform: `translateX(-${current * 100}%)` }}
+        <motion.div
+          className="flex"
+          animate={{ x: `-${current * 100}%` }}
+          transition={{ type: 'spring', stiffness: 300, damping: 30 }}
         >
           {images.map((img, i) => (
-            <div key={i} className="w-full shrink-0">
+            <div key={`slide-${i}`} className="w-full shrink-0">
               <div className="image-placeholder aspect-[3/2] relative">
                 <img
                   src={img}
@@ -259,7 +280,7 @@ function ImageCarousel({ images }: { images: string[] }) {
               </div>
             </div>
           ))}
-        </div>
+        </motion.div>
       </div>
 
       {/* Swipe hint arrows */}

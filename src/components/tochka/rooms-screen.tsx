@@ -630,8 +630,8 @@ export function RoomsScreen() {
                       {selectedServer.voiceChannels
                         .flatMap((vc) => vc.users)
                         .slice(0, 5)
-                        .map((u) => (
-                          <div key={u.id} className="flex items-center gap-2 px-3 py-1.5">
+                        .map((u, uIdx) => (
+                          <div key={`online-${uIdx}-${u.id}`} className="flex items-center gap-2 px-3 py-1.5">
                             <div className="relative">
                               <Avatar className="size-7">
                                 <AvatarImage src={u.avatar} alt={u.name} />

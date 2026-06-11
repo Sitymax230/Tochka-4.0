@@ -161,7 +161,7 @@ function AnalyticsTab() {
         <div className="flex gap-2">
           {(['7', '30', '90'] as const).map((p) => (
             <button
-              key={p}
+              key={`period-${p}`}
               className={cn(
                 'px-3 py-1.5 rounded-full text-xs font-medium transition-all',
                 period === p
@@ -180,7 +180,7 @@ function AnalyticsTab() {
           <h3 className="text-sm font-semibold mb-3">Просмотры</h3>
           <div className="flex items-end gap-1 h-32">
             {analyticsData.chartData.map((val, idx) => (
-              <div key={idx} className="flex-1 flex flex-col items-center gap-1">
+              <div key={`chart-bar-${idx}`} className="flex-1 flex flex-col items-center gap-1">
                 <motion.div
                   className="w-full rounded-t-sm bg-primary/80"
                   initial={{ height: 0 }}
@@ -192,7 +192,7 @@ function AnalyticsTab() {
           </div>
           <div className="flex gap-1 mt-1">
             {analyticsData.chartLabels.map((label, idx) => (
-              <div key={idx} className="flex-1 text-center">
+              <div key={`chart-label-${idx}`} className="flex-1 text-center">
                 <span className="text-[8px] text-muted-foreground">{label}</span>
               </div>
             ))}

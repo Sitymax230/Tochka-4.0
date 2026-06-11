@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState, useEffect, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import {
   Bell,
   Search,
@@ -11,6 +12,13 @@ import {
   Plus,
   MessageCircle,
   User,
+  RefreshCw,
+  TrendingUp,
+  Film,
+  Headphones,
+  Music,
+  Sparkles,
+  ChevronDown,
 } from 'lucide-react'
 import { useAppStore, type FeedFilter } from '@/stores/app-store'
 import {
@@ -18,27 +26,29 @@ import {
   getClipsWithUsers,
   clips,
   audioTracks,
+  users,
   type Clip,
 } from '@/lib/mock-data'
-import { cn } from '@/lib/utils-tochka'
+import { cn, formatNumber } from '@/lib/utils-tochka'
 import { StoriesRow } from './stories-row'
 import { PostCard } from './post-card'
 import { ClipCard } from './clip-card'
 import { VideoCard } from './video-card'
 import { AudioCard } from './audio-card'
 import { DuelsSection } from './duels-section'
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 
 // ============================================
 // Feed Filter Tabs
 // ============================================
 
-const FEED_FILTERS: { key: FeedFilter; label: string }[] = [
-  { key: 'all', label: 'Все' },
+const FEED_FILTERS: { key: FeedFilter; label: string; icon?: React.ReactNode }[] = [
+  { key: 'all', label: 'Все', icon: <Sparkles className="size-3" /> },
   { key: 'subscriptions', label: 'Подписки' },
   { key: 'posts', label: 'Посты' },
-  { key: 'clips', label: 'Клипы' },
+  { key: 'clips', label: 'Клипы', icon: <Film className="size-3" /> },
   { key: 'video', label: 'Видео' },
-  { key: 'audio', label: 'Аудио' },
+  { key: 'audio', label: 'Аудио', icon: <Headphones className="size-3" /> },
   { key: 'district', label: 'Район' },
 ]
 
@@ -47,19 +57,200 @@ export function FeedFilterTabs() {
   const setFeedFilter = useAppStore((s) => s.setFeedFilter)
 
   return (
-    <div className="flex gap-2 px-4 py-2 overflow-x-auto no-scrollbar">
-      {FEED_FILTERS.map(({ key, label }) => (
+    <div className="flex gap-2 px-4 py-2 overflow-x-auto no-scrollbar scroll-snap-x">
+      {FEED_FILTERS.map(({ key, label, icon }) => (
         <button
-          key={key}
+          key={`feed-filter-${key}`}
           onClick={() => setFeedFilter(key)}
           className={cn(
-            'tochka-chip shrink-0',
+            'tochka-chip shrink-0 flex items-center gap-1',
             feedFilter === key && 'active'
           )}
         >
+          {icon}
           {label}
         </button>
       ))}
+    </div>
+  )
+}
+
+// ============================================
+// Pull to Refresh Indicator
+// ============================================
+
+function PullToRefreshIndicator({ isRefreshing }: { isRefreshing: boolean }) {
+  return (
+    <AnimatePresence>
+      {isRefreshing && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 48, opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          className="flex items-center justify-center overflow-hidden"
+        >
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+          >
+            <RefreshCw className="size-5 text-primary" />
+          </motion.div>
+          <span className="ml-2 text-sm text-muted-foreground">Обновление...</span>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+// ============================================
+// Section Header
+// ============================================
+
+function SectionHeader({ title, icon }: { title: string; icon?: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 pt-4 pb-2">
+      {icon && <span className="text-primary">{icon}</span>}
+      <h2 className="text-sm font-bold text-foreground">{title}</h2>
+      <div className="flex-1 h-px bg-border" />
+    </div>
+  )
+}
+
+// ============================================
+// Suggested Users Section
+// ============================================
+
+function SuggestedUsersSection() {
+  const suggestedUsers = users.filter((u) => u.id !== 'user-1').slice(0, 6)
+  const [followedIds, setFollowedIds] = useState<Set<string>>(new Set())
+
+  const toggleFollow = (id: string) => {
+    setFollowedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
+  return (
+    <div className="py-2">
+      <SectionHeader title="Рекомендуемые пользователи" icon={<UserPlus className="size-4" />} />
+      <div className="flex gap-3 overflow-x-auto no-scrollbar scroll-snap-x pb-1">
+        {suggestedUsers.map((user, i) => (
+          <motion.div
+            key={`suggested-${user.id}`}
+            className="shrink-0 w-[130px] tochka-card p-3 flex flex-col items-center text-center"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.05 }}
+          >
+            <Avatar className="size-12 mb-2">
+              <AvatarImage src={user.avatar} alt={user.name} />
+              <AvatarFallback>{user.name.slice(0, 2)}</AvatarFallback>
+            </Avatar>
+            <span className="text-xs font-semibold truncate w-full">{user.name.split(' ')[0]}</span>
+            <span className="text-[10px] text-muted-foreground">{formatNumber(user.followers)} подписчиков</span>
+            <button
+              onClick={() => toggleFollow(user.id)}
+              className={cn(
+                'mt-2 w-full py-1 rounded-full text-[11px] font-medium transition-all duration-200',
+                followedIds.has(user.id)
+                  ? 'bg-muted text-muted-foreground'
+                  : 'bg-primary text-primary-foreground'
+              )}
+            >
+              {followedIds.has(user.id) ? 'Готово' : 'Подписаться'}
+            </button>
+          </motion.div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function UserPlus({ className }: { className?: string }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <line x1="19" x2="19" y1="8" y2="14" />
+      <line x1="22" x2="16" y1="11" y2="11" />
+    </svg>
+  )
+}
+
+// ============================================
+// Infinite Scroll Loading Indicator
+// ============================================
+
+function LoadingIndicator() {
+  return (
+    <div className="flex items-center justify-center py-6">
+      <motion.div
+        animate={{ rotate: 360 }}
+        transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
+      >
+        <RefreshCw className="size-5 text-primary/50" />
+      </motion.div>
+      <span className="ml-2 text-sm text-muted-foreground">Загрузка...</span>
+    </div>
+  )
+}
+
+// ============================================
+// Empty State Component
+// ============================================
+
+function EmptyState({ filter }: { filter: FeedFilter }) {
+  const messages: Record<FeedFilter, { title: string; subtitle: string; icon: React.ReactNode }> = {
+    all: {
+      title: 'Пока ничего нет',
+      subtitle: 'Подпишитесь на людей, чтобы видеть их контент',
+      icon: <Home className="size-8 text-muted-foreground/30" />,
+    },
+    subscriptions: {
+      title: 'Нет подписок',
+      subtitle: 'Подпишитесь на авторов, чтобы видеть их посты',
+      icon: <User className="size-8 text-muted-foreground/30" />,
+    },
+    posts: {
+      title: 'Нет постов',
+      subtitle: 'Посты появятся, когда их опубликуют',
+      icon: <MessageCircle className="size-8 text-muted-foreground/30" />,
+    },
+    clips: {
+      title: 'Нет клипов',
+      subtitle: 'Клипы появятся, когда их опубликуют',
+      icon: <Film className="size-8 text-muted-foreground/30" />,
+    },
+    video: {
+      title: 'Нет видео',
+      subtitle: 'Видео появятся, когда их опубликуют',
+      icon: <Film className="size-8 text-muted-foreground/30" />,
+    },
+    audio: {
+      title: 'Нет аудио',
+      subtitle: 'Аудио появятся, когда их опубликуют',
+      icon: <Music className="size-8 text-muted-foreground/30" />,
+    },
+    district: {
+      title: 'Нет постов с геометками',
+      subtitle: 'Посты с геометками рядом с вами появятся здесь',
+      icon: <Map className="size-8 text-muted-foreground/30" />,
+    },
+  }
+
+  const msg = messages[filter]
+
+  return (
+    <div className="text-center py-12">
+      <div className="size-16 rounded-full bg-muted/50 flex items-center justify-center mx-auto mb-3">
+        {msg.icon}
+      </div>
+      <p className="text-muted-foreground font-medium">{msg.title}</p>
+      <p className="text-xs text-muted-foreground mt-1 max-w-[240px] mx-auto">{msg.subtitle}</p>
     </div>
   )
 }
@@ -70,6 +261,8 @@ export function FeedFilterTabs() {
 
 function FeedContent() {
   const feedFilter = useAppStore((s) => s.feedFilter)
+  const [isRefreshing, setIsRefreshing] = useState(false)
+  const [showLoading, setShowLoading] = useState(false)
 
   const postsWithUsers = useMemo(() => getPostsWithUsers(), [])
   const clipsWithUsers = useMemo(() => getClipsWithUsers(), [])
@@ -80,41 +273,70 @@ function FeedContent() {
     [postsWithUsers]
   )
 
+  const handleRefresh = useCallback(() => {
+    setIsRefreshing(true)
+    setTimeout(() => setIsRefreshing(false), 1500)
+  }, [])
+
   // 'all' filter: mix of posts and clips
   if (feedFilter === 'all') {
     return (
       <div className="space-y-4">
-        {postsWithUsers.map((post, idx) => (
+        <PullToRefreshIndicator isRefreshing={isRefreshing} />
+
+        <SectionHeader title="Популярное" icon={<TrendingUp className="size-4" />} />
+
+        {postsWithUsers.slice(0, 3).map((post, idx) => (
           <div key={post.id}>
-            <PostCard post={post} />
-            {/* Insert a duel after the 4th post */}
-            {idx === 3 && (
+            <PostCard post={post} index={idx} isPinned={idx === 0} />
+          </div>
+        ))}
+
+        <SuggestedUsersSection />
+
+        <SectionHeader title="Клипы для вас" icon={<Film className="size-4" />} />
+
+        {clipsWithUsers[0] && (
+          <ClipCard clip={clipsWithUsers[0]} />
+        )}
+
+        <SectionHeader title="Свежие посты" icon={<Sparkles className="size-4" />} />
+
+        {postsWithUsers.slice(3).map((post, idx) => (
+          <div key={post.id}>
+            <PostCard post={post} index={idx} />
+            {/* Insert a duel after the 2nd post in this section */}
+            {idx === 1 && (
               <div className="mt-4">
                 <DuelsSection />
               </div>
             )}
             {/* Insert a clip card every 3 posts */}
-            {(idx + 1) % 3 === 0 && clipsWithUsers[(idx + 1) / 3 - 1] && (
+            {(idx + 1) % 3 === 0 && clipsWithUsers[Math.floor((idx + 1) / 3)] && (
               <div className="mt-4">
-                <ClipCard clip={clipsWithUsers[(idx + 1) / 3 - 1]} />
+                <ClipCard clip={clipsWithUsers[Math.floor((idx + 1) / 3)]} />
               </div>
             )}
           </div>
         ))}
+
+        <LoadingIndicator />
       </div>
     )
   }
 
-  // 'subscriptions' filter: same as 'all' but labeled
+  // 'subscriptions' filter
   if (feedFilter === 'subscriptions') {
+    const subPosts = postsWithUsers.slice(0, 6)
+    if (subPosts.length === 0) return <EmptyState filter="subscriptions" />
+
     return (
       <div className="space-y-4">
-        <div className="px-1 pt-1">
-          <h2 className="text-sm font-semibold text-primary">Подписки</h2>
-        </div>
-        {postsWithUsers.slice(0, 6).map((post, idx) => (
+        <PullToRefreshIndicator isRefreshing={isRefreshing} />
+        <SectionHeader title="Подписки" icon={<User className="size-4" />} />
+        {subPosts.map((post, idx) => (
           <div key={post.id}>
-            <PostCard post={post} />
+            <PostCard post={post} index={idx} />
             {(idx + 1) % 3 === 0 && clipsWithUsers[(idx + 1) / 3 - 1] && (
               <div className="mt-4">
                 <ClipCard clip={clipsWithUsers[(idx + 1) / 3 - 1]} />
@@ -122,50 +344,71 @@ function FeedContent() {
             )}
           </div>
         ))}
+        <LoadingIndicator />
       </div>
     )
   }
 
   // 'posts' filter
   if (feedFilter === 'posts') {
+    if (postsWithUsers.length === 0) return <EmptyState filter="posts" />
+
     return (
       <div className="space-y-4">
-        {postsWithUsers.map((post) => (
-          <PostCard key={post.id} post={post} />
+        <PullToRefreshIndicator isRefreshing={isRefreshing} />
+        <SectionHeader title="Все посты" icon={<MessageCircle className="size-4" />} />
+        {postsWithUsers.map((post, idx) => (
+          <PostCard key={post.id} post={post} index={idx} isPinned={idx === 0} />
         ))}
+        <LoadingIndicator />
       </div>
     )
   }
 
-  // 'clips' filter - full-screen vertical scroll
+  // 'clips' filter
   if (feedFilter === 'clips') {
+    if (clipsWithUsers.length === 0) return <EmptyState filter="clips" />
+
     return (
       <div className="space-y-4">
+        <PullToRefreshIndicator isRefreshing={isRefreshing} />
+        <SectionHeader title="Клипы" icon={<Film className="size-4" />} />
         {clipsWithUsers.map((clip) => (
           <ClipCard key={clip.id} clip={clip} />
         ))}
+        <LoadingIndicator />
       </div>
     )
   }
 
   // 'video' filter
   if (feedFilter === 'video') {
+    if (clips.length === 0) return <EmptyState filter="video" />
+
     return (
       <div className="space-y-4">
+        <PullToRefreshIndicator isRefreshing={isRefreshing} />
+        <SectionHeader title="Видео" icon={<Film className="size-4" />} />
         {clips.map((clip) => (
           <VideoCard key={clip.id} clip={clip} />
         ))}
+        <LoadingIndicator />
       </div>
     )
   }
 
   // 'audio' filter
   if (feedFilter === 'audio') {
+    if (audioTracks.length === 0) return <EmptyState filter="audio" />
+
     return (
       <div className="space-y-3">
+        <PullToRefreshIndicator isRefreshing={isRefreshing} />
+        <SectionHeader title="Аудио" icon={<Headphones className="size-4" />} />
         {audioTracks.map((track) => (
           <AudioCard key={track.id} track={track} />
         ))}
+        <LoadingIndicator />
       </div>
     )
   }
@@ -174,19 +417,19 @@ function FeedContent() {
   if (feedFilter === 'district') {
     return (
       <div className="space-y-4">
-        <div className="px-1 pt-1">
-          <h2 className="text-sm font-semibold text-primary">Районная лента</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Посты с геометками рядом с вами
-          </p>
-        </div>
+        <PullToRefreshIndicator isRefreshing={isRefreshing} />
+        <SectionHeader title="Районная лента" icon={<Map className="size-4" />} />
+        <p className="text-xs text-muted-foreground -mt-2">
+          Посты с геометками рядом с вами
+        </p>
         {districtPosts.length > 0 ? (
-          districtPosts.map((post) => <PostCard key={post.id} post={post} />)
+          districtPosts.map((post, idx) => (
+            <PostCard key={post.id} post={post} index={idx} />
+          ))
         ) : (
-          <div className="text-center text-muted-foreground py-12">
-            Нет постов с геометками
-          </div>
+          <EmptyState filter="district" />
         )}
+        <LoadingIndicator />
       </div>
     )
   }

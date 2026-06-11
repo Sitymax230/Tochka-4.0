@@ -234,8 +234,8 @@ function ArticleCard({ article }: { article: Article }) {
 
       {/* Tags */}
       <div className="flex gap-1.5 mt-3 flex-wrap">
-        {article.tags.map((tag) => (
-          <Badge key={tag} variant="secondary" className="text-[10px] px-2 py-0.5">
+        {article.tags.map((tag, tagIdx) => (
+          <Badge key={`article-tag-${tagIdx}-${tag}`} variant="secondary" className="text-[10px] px-2 py-0.5">
             #{tag}
           </Badge>
         ))}
@@ -315,8 +315,8 @@ function VacancyCard({ vacancy }: { vacancy: typeof vacancies[0] }) {
 
       {/* Tags */}
       <div className="flex gap-1.5 mt-3 flex-wrap">
-        {vacancy.tags.map((tag) => (
-          <Badge key={tag} variant="outline" className="text-[10px] px-2 py-0.5">
+        {vacancy.tags.map((tag, tagIdx) => (
+          <Badge key={`vacancy-tag-${tagIdx}-${tag}`} variant="outline" className="text-[10px] px-2 py-0.5">
             {tag}
           </Badge>
         ))}

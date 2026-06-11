@@ -1,0 +1,835 @@
+     1→     1→'use client'
+     2→     2→
+     3→     3→import { useState, useCallback } from 'react'
+     4→     4→import { motion, AnimatePresence } from 'framer-motion'
+     5→     5→import {
+     6→     6→  ArrowLeft,
+     7→     7→  Users,
+     8→     8→  TrendingUp,
+     9→     9→  DollarSign,
+    10→    10→  UserPlus,
+    11→    11→  Shield,
+    12→    12→  AlertTriangle,
+    13→    13→  MessageSquare,
+    14→    14→  Image,
+    15→    15→  Flag,
+    16→    16→  Search,
+    17→    17→  Ban,
+    18→    18→  AlertCircle,
+    19→    19→  CheckCircle,
+    20→    20→  Plus,
+    21→    21→  X,
+    22→    22→  ChevronRight,
+    23→    23→  Megaphone,
+    24→    24→  ShoppingBag,
+    25→    25→  Handshake,
+    26→    26→  FileText,
+    27→    27→  ToggleLeft,
+    28→    28→  ToggleRight,
+    29→    29→  Send,
+    30→    30→  Clock,
+    31→    31→  Trophy,
+    32→    32→  Zap,
+    33→    33→  Radio,
+    34→    34→  Swords,
+    35→    35→  Music,
+    36→    36→  MapPin,
+    37→    37→  Eye,
+    38→    38→  Activity,
+    39→    39→} from 'lucide-react'
+    40→    40→import { useAppStore } from '@/stores/app-store'
+    41→    41→import { formatNumber, formatPrice, getKodexLevelName, getKodexLevelColor, formatRelativeTime, cn } from '@/lib/utils-tochka'
+    42→    42→import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+    43→    43→import { Switch } from '@/components/ui/switch'
+    44→    44→import { Button } from '@/components/ui/button'
+    45→    45→import { Badge } from '@/components/ui/badge'
+    46→    46→import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+    47→    47→import { Input } from '@/components/ui/input'
+    48→    48→import { Separator } from '@/components/ui/separator'
+    49→    49→import { ScrollArea } from '@/components/ui/scroll-area'
+    50→    50→import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+    51→    51→import { users } from '@/lib/mock-data'
+    52→    52→
+    53→    53→// ============================================
+    54→    54→// Tab 1: Dashboard
+    55→    55→// ============================================
+    56→    56→function DashboardTab() {
+    57→    57→  const stats = [
+    58→    58→    { label: 'DAU', value: '12 450', icon: Users, color: '#6C5CE7' },
+    59→    59→    { label: 'MAU', value: '89 300', icon: TrendingUp, color: '#2ECC71' },
+    60→    60→    { label: 'Новые за день', value: '342', icon: UserPlus, color: '#3498DB' },
+    61→    61→    { label: 'Доход', value: '₽1.2M', icon: DollarSign, color: '#E74C3C' },
+    62→    62→  ]
+    63→    63→
+    64→    64→  const weeklyData = [8200, 9100, 7800, 10200, 11500, 9800, 12450]
+    65→    65→  const weekDays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+    66→    66→  const maxVal = Math.max(...weeklyData)
+    67→    67→
+    68→    68→  const recentActivity = [
+    69→    69→    { text: 'Новый пользователь зарегистрирован', time: '2 мин назад', icon: UserPlus },
+    70→    70→    { text: 'Жалоба на контент #4521', time: '5 мин назад', icon: AlertTriangle },
+    71→    71→    { text: 'Трансляция начата: @masha_iva', time: '12 мин назад', icon: Radio },
+    72→    72→    { text: 'Задание «Фото дня» выполнено 50 раз', time: '30 мин назад', icon: Trophy },
+    73→    73→    { text: 'Магазин: новый товар добавлен', time: '1 час назад', icon: ShoppingBag },
+    74→    74→  ]
+    75→    75→
+    76→    76→  return (
+    77→    77→    <div className="p-4 space-y-6">
+    78→    78→      {/* Stat Cards */}
+    79→    79→      <div className="grid grid-cols-2 gap-3">
+    80→    80→        {stats.map((stat) => (
+    81→    81→          <Card key={stat.label} className="border-border/50">
+    82→    82→            <CardContent className="p-4">
+    83→    83→              <div className="flex items-center gap-2 mb-2">
+    84→    84→                <div
+    85→    85→                  className="size-8 rounded-lg flex items-center justify-center"
+    86→    86→                  style={{ backgroundColor: stat.color + '20' }}
+    87→    87→                >
+    88→    88→                  <stat.icon className="size-4" style={{ color: stat.color }} />
+    89→    89→                </div>
+    90→    90→                <span className="text-xs text-muted-foreground">{stat.label}</span>
+    91→    91→              </div>
+    92→    92→              <p className="text-xl font-bold">{stat.value}</p>
+    93→    93→            </CardContent>
+    94→    94→          </Card>
+    95→    95→        ))}
+    96→    96→      </div>
+    97→    97→
+    98→    98→      {/* Weekly Activity Chart */}
+    99→    99→      <Card className="border-border/50">
+   100→   100→        <CardHeader className="pb-2">
+   101→   101→          <CardTitle className="text-sm font-semibold">Активность за неделю</CardTitle>
+   102→   102→        </CardHeader>
+   103→   103→        <CardContent className="pb-4">
+   104→   104→          <div className="flex items-end gap-2 h-32">
+   105→   105→            {weeklyData.map((val, i) => (
+   106→   106→              <div key={i} className="flex-1 flex flex-col items-center gap-1">
+   107→   107→                <motion.div
+   108→   108→                  className="w-full rounded-t-md bg-primary/80"
+   109→   109→                  initial={{ height: 0 }}
+   110→   110→                  animate={{ height: `${(val / maxVal) * 100}%` }}
+   111→   111→                  transition={{ delay: i * 0.05, duration: 0.4 }}
+   112→   112→                />
+   113→   113→                <span className="text-[10px] text-muted-foreground">{weekDays[i]}</span>
+   114→   114→              </div>
+   115→   115→            ))}
+   116→   116→          </div>
+   117→   117→        </CardContent>
+   118→   118→      </Card>
+   119→   119→
+   120→   120→      {/* Recent Activity */}
+   121→   121→      <Card className="border-border/50">
+   122→   122→        <CardHeader className="pb-2">
+   123→   123→          <CardTitle className="text-sm font-semibold">Последние события</CardTitle>
+   124→   124→        </CardHeader>
+   125→   125→        <CardContent className="p-0">
+   126→   126→          {recentActivity.map((item, i) => (
+   127→   127→            <div key={i}>
+   128→   128→              <div className="flex items-center gap-3 px-4 py-2.5">
+   129→   129→                <div className="size-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
+   130→   130→                  <item.icon className="size-4 text-muted-foreground" />
+   131→   131→                </div>
+   132→   132→                <div className="flex-1 min-w-0">
+   133→   133→                  <p className="text-sm truncate">{item.text}</p>
+   134→   134→                  <p className="text-xs text-muted-foreground">{item.time}</p>
+   135→   135→                </div>
+   136→   136→              </div>
+   137→   137→              {i < recentActivity.length - 1 && <Separator />}
+   138→   138→            </div>
+   139→   139→          ))}
+   140→   140→        </CardContent>
+   141→   141→      </Card>
+   142→   142→    </div>
+   143→   143→  )
+   144→   144→}
+   145→   145→
+   146→   146→// ============================================
+   147→   147→// Tab 2: Moderation
+   148→   148→// ============================================
+   149→   149→function ModerationTab() {
+   150→   150→  const [typeFilter, setTypeFilter] = useState<string>('all')
+   151→   151→  const [statusFilter, setStatusFilter] = useState<string>('new')
+   152→   152→  const [keywords, setKeywords] = useState<string[]>(['казино', 'скидкa', 'подписка'])
+   153→   153→  const [newKeyword, setNewKeyword] = useState('')
+   154→   154→
+   155→   155→  const reportTypes = [
+   156→   156→    { value: 'all', label: 'Все' },
+   157→   157→    { value: 'spam', label: 'Спам' },
+   158→   158→    { value: 'abuse', label: 'Оскорбления' },
+   159→   159→    { value: 'forbidden', label: 'Запрещённый контент' },
+   160→   160→  ]
+   161→   161→
+   162→   162→  const reportStatuses = [
+   163→   163→    { value: 'new', label: 'Новые' },
+   164→   164→    { value: 'processing', label: 'В обработке' },
+   165→   165→  ]
+   166→   166→
+   167→   167→  const reports = [
+   168→   168→    {
+   169→   169→      id: 'r-1',
+   170→   170→      type: 'spam',
+   171→   171→      typeIcon: Megaphone,
+   172→   172→      content: 'Подпишись на мой канал! Скидка 90% на...',
+   173→   173→      reporter: 'Мария Иванова',
+   174→   174→      reason: 'Спам в комментариях',
+   175→   175→      time: '5 мин назад',
+   176→   176→    },
+   177→   177→    {
+   178→   178→      id: 'r-2',
+   179→   179→      type: 'abuse',
+   180→   180→      typeIcon: AlertCircle,
+   181→   181→      content: 'Ты ничего не понимаешь, иди отсюда...',
+   182→   182→      reporter: 'Дмитрий Козлов',
+   183→   183→      reason: 'Оскорбление пользователя',
+   184→   184→      time: '12 мин назад',
+   185→   185→    },
+   186→   186→    {
+   187→   187→      id: 'r-3',
+   188→   188→      type: 'forbidden',
+   189→   189→      typeIcon: Shield,
+   190→   190→      content: 'Фото с незаконным контентом...',
+   191→   191→      reporter: 'Анна Кузнецова',
+   192→   192→      reason: 'Запрещённый контент',
+   193→   193→      time: '30 мин назад',
+   194→   194→    },
+   195→   195→    {
+   196→   196→      id: 'r-4',
+   197→   197→      type: 'spam',
+   198→   198→      typeIcon: Megaphone,
+   199→   199→      content: 'Заработок 100К в месяц! Переходи по ссылке...',
+   200→   200→      reporter: 'Сергей Морозов',
+   201→   201→      reason: 'Спам и мошенничество',
+   202→   202→      time: '1 час назад',
+   203→   203→    },
+   204→   204→    {
+   205→   205→      id: 'r-5',
+   206→   206→      type: 'abuse',
+   207→   207→      typeIcon: AlertCircle,
+   208→   208→      content: 'Ненормативная лексика в клипе...',
+   209→   209→      reporter: 'Наталья Лебедева',
+   210→   210→      reason: 'Ненормативная лексика',
+   211→   211→      time: '2 часа назад',
+   212→   212→    },
+   213→   213→  ]
+   214→   214→
+   215→   215→  const addKeyword = useCallback(() => {
+   216→   216→    if (newKeyword.trim() && !keywords.includes(newKeyword.trim())) {
+   217→   217→      setKeywords(prev => [...prev, newKeyword.trim()])
+   218→   218→      setNewKeyword('')
+   219→   219→    }
+   220→   220→  }, [newKeyword, keywords])
+   221→   221→
+   222→   222→  const removeKeyword = useCallback((kw: string) => {
+   223→   223→    setKeywords(prev => prev.filter(k => k !== kw))
+   224→   224→  }, [])
+   225→   225→
+   226→   226→  return (
+   227→   227→    <div className="p-4 space-y-4">
+   228→   228→      {/* Filter Chips */}
+   229→   229→      <div className="space-y-2">
+   230→   230→        <p className="text-xs font-medium text-muted-foreground">Тип</p>
+   231→   231→        <div className="flex gap-2 flex-wrap">
+   232→   232→          {reportTypes.map(ft => (
+   233→   233→            <button
+   234→   234→              key={ft.value}
+   235→   235→              onClick={() => setTypeFilter(ft.value)}
+   236→   236→              className={cn(
+   237→   237→                'px-3 py-1 rounded-full text-xs font-medium transition-colors',
+   238→   238→                typeFilter === ft.value
+   239→   239→                  ? 'bg-primary text-primary-foreground'
+   240→   240→                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
+   241→   241→              )}
+   242→   242→            >
+   243→   243→              {ft.label}
+   244→   244→            </button>
+   245→   245→          ))}
+   246→   246→        </div>
+   247→   247→        <p className="text-xs font-medium text-muted-foreground mt-2">Статус</p>
+   248→   248→        <div className="flex gap-2 flex-wrap">
+   249→   249→          {reportStatuses.map(fs => (
+   250→   250→            <button
+   251→   251→              key={fs.value}
+   252→   252→              onClick={() => setStatusFilter(fs.value)}
+   253→   253→              className={cn(
+   254→   254→                'px-3 py-1 rounded-full text-xs font-medium transition-colors',
+   255→   255→                statusFilter === fs.value
+   256→   256→                  ? 'bg-primary text-primary-foreground'
+   257→   257→                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
+   258→   258→              )}
+   259→   259→            >
+   260→   260→              {fs.label}
+   261→   261→            </button>
+   262→   262→          ))}
+   263→   263→        </div>
+   264→   264→      </div>
+   265→   265→
+   266→   266→      {/* Auto-filter Keywords */}
+   267→   267→      <Card className="border-border/50">
+   268→   268→        <CardHeader className="pb-2">
+   269→   269→          <CardTitle className="text-sm font-semibold">Авто-фильтр по ключевым словам</CardTitle>
+   270→   270→        </CardHeader>
+   271→   271→        <CardContent>
+   272→   272→          <div className="flex flex-wrap gap-2 mb-3">
+   273→   273→            {keywords.map(kw => (
+   274→   274→              <Badge key={kw} variant="secondary" className="gap-1">
+   275→   275→                {kw}
+   276→   276→                <button onClick={() => removeKeyword(kw)} className="hover:text-destructive">
+   277→   277→                  <X className="size-3" />
+   278→   278→                </button>
+   279→   279→              </Badge>
+   280→   280→            ))}
+   281→   281→          </div>
+   282→   282→          <div className="flex gap-2">
+   283→   283→            <Input
+   284→   284→              value={newKeyword}
+   285→   285→              onChange={e => setNewKeyword(e.target.value)}
+   286→   286→              onKeyDown={e => e.key === 'Enter' && addKeyword()}
+   287→   287→              placeholder="Добавить слово..."
+   288→   288→              className="h-8 text-xs"
+   289→   289→            />
+   290→   290→            <Button size="sm" variant="outline" onClick={addKeyword} className="h-8 shrink-0">
+   291→   291→              <Plus className="size-3" />
+   292→   292→            </Button>
+   293→   293→          </div>
+   294→   294→        </CardContent>
+   295→   295→      </Card>
+   296→   296→
+   297→   297→      {/* Report Queue */}
+   298→   298→      <div className="space-y-3">
+   299→   299→        <p className="text-xs font-medium text-muted-foreground">Очередь жалоб ({reports.length})</p>
+   300→   300→        {reports.map(report => (
+   301→   301→          <Card key={report.id} className="border-border/50">
+   302→   302→            <CardContent className="p-4">
+   303→   303→              <div className="flex gap-3">
+   304→   304→                <div className="size-10 rounded-lg bg-muted flex items-center justify-center shrink-0">
+   305→   305→                  <report.typeIcon className="size-5 text-muted-foreground" />
+   306→   306→                </div>
+   307→   307→                <div className="flex-1 min-w-0">
+   308→   308→                  <p className="text-sm font-medium truncate">{report.content}</p>
+   309→   309→                  <div className="flex items-center gap-2 mt-1">
+   310→   310→                    <span className="text-xs text-muted-foreground">от: {report.reporter}</span>
+   311→   311→                    <span className="text-xs text-muted-foreground">•</span>
+   312→   312→                    <span className="text-xs text-muted-foreground">{report.time}</span>
+   313→   313→                  </div>
+   314→   314→                  <p className="text-xs text-primary mt-1">{report.reason}</p>
+   315→   315→                </div>
+   316→   316→              </div>
+   317→   317→              <div className="flex gap-2 mt-3">
+   318→   318→                <Button size="sm" variant="destructive" className="h-7 text-xs flex-1">
+   319→   319→                  <Ban className="size-3 mr-1" />
+   320→   320→                  Заблокировать
+   321→   321→                </Button>
+   322→   322→                <Button size="sm" variant="outline" className="h-7 text-xs flex-1 border-yellow-500 text-yellow-600 hover:bg-yellow-50">
+   323→   323→                  <AlertCircle className="size-3 mr-1" />
+   324→   324→                  Предупредить
+   325→   325→                </Button>
+   326→   326→                <Button size="sm" variant="outline" className="h-7 text-xs flex-1 border-green-500 text-green-600 hover:bg-green-50">
+   327→   327→                  <CheckCircle className="size-3 mr-1" />
+   328→   328→                  Отклонить
+   329→   329→                </Button>
+   330→   330→              </div>
+   331→   331→            </CardContent>
+   332→   332→          </Card>
+   333→   333→        ))}
+   334→   334→      </div>
+   335→   335→    </div>
+   336→   336→  )
+   337→   337→}
+   338→   338→
+   339→   339→// ============================================
+   340→   340→// Tab 3: Users
+   341→   341→// ============================================
+   342→   342→function UsersTab() {
+   343→   343→  const [searchQuery, setSearchQuery] = useState('')
+   344→   344→  const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
+   345→   345→
+   346→   346→  const filteredUsers = users.filter(u =>
+   347→   347→    u.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+   348→   348→    u.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
+   349→   349→    u.id.includes(searchQuery)
+   350→   350→  )
+   351→   351→
+   352→   352→  const selectedUser = selectedUserId ? users.find(u => u.id === selectedUserId) : null
+   353→   353→
+   354→   354→  const violationHistory = [
+   355→   355→    { date: '28 фев', reason: 'Спам в комментариях', action: 'Предупреждение' },
+   356→   356→    { date: '15 фев', reason: 'Ненормативная лексика', action: 'Снятие 50 очков' },
+   357→   357→    { date: '3 фев', reason: 'Нарушение правил сообщества', action: 'Блокировка на 1 день' },
+   358→   358→  ]
+   359→   359→
+   360→   360→  return (
+   361→   361→    <div className="p-4 space-y-4">
+   362→   362→      {/* Search */}
+   363→   363→      <div className="relative">
+   364→   364→        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+   365→   365→        <Input
+   366→   366→          value={searchQuery}
+   367→   367→          onChange={e => setSearchQuery(e.target.value)}
+   368→   368→          placeholder="Поиск по ID / имени пользователя"
+   369→   369→          className="pl-9"
+   370→   370→        />
+   371→   371→      </div>
+   372→   372→
+   373→   373→      {/* User Detail Card */}
+   374→   374→      <AnimatePresence>
+   375→   375→        {selectedUser && (
+   376→   376→          <motion.div
+   377→   377→            initial={{ opacity: 0, height: 0 }}
+   378→   378→            animate={{ opacity: 1, height: 'auto' }}
+   379→   379→            exit={{ opacity: 0, height: 0 }}
+   380→   380→          >
+   381→   381→            <Card className="border-primary/30 bg-primary/5">
+   382→   382→              <CardContent className="p-4 space-y-4">
+   383→   383→                <div className="flex items-start gap-3">
+   384→   384→                  <Avatar className="size-12 border-2 border-primary/30">
+   385→   385→                    <AvatarImage src={selectedUser.avatar} />
+   386→   386→                    <AvatarFallback>{selectedUser.name.slice(0, 2)}</AvatarFallback>
+   387→   387→                  </Avatar>
+   388→   388→                  <div className="flex-1 min-w-0">
+   389→   389→                    <p className="font-semibold text-sm">{selectedUser.name}</p>
+   390→   390→                    <p className="text-xs text-muted-foreground">@{selectedUser.username}</p>
+   391→   391→                    <div className="flex items-center gap-2 mt-1">
+   392→   392→                      <Badge
+   393→   393→                        className="text-[10px]"
+   394→   394→                        style={{
+   395→   395→                          backgroundColor: getKodexLevelColor(selectedUser.kodexLevel) + '20',
+   396→   396→                          color: getKodexLevelColor(selectedUser.kodexLevel),
+   397→   397→                          borderColor: getKodexLevelColor(selectedUser.kodexLevel) + '40',
+   398→   398→                        }}
+   399→   399→                      >
+   400→   400→                        Ур. {selectedUser.kodexLevel} — {getKodexLevelName(selectedUser.kodexLevel)}
+   401→   401→                      </Badge>
+   402→   402→                      <span className="text-xs text-muted-foreground">{formatNumber(selectedUser.kodexPoints)} XP</span>
+   403→   403→                    </div>
+   404→   404→                  </div>
+   405→   405→                  <Button variant="ghost" size="sm" onClick={() => setSelectedUserId(null)}>
+   406→   406→                    <X className="size-4" />
+   407→   407→                  </Button>
+   408→   408→                </div>
+   409→   409→
+   410→   410→                {/* Violation History */}
+   411→   411→                <div>
+   412→   412→                  <p className="text-xs font-medium text-muted-foreground mb-2">История нарушений</p>
+   413→   413→                  {violationHistory.map((v, i) => (
+   414→   414→                    <div key={i} className="flex items-center justify-between py-1.5 text-xs">
+   415→   415→                      <div>
+   416→   416→                        <span className="text-muted-foreground mr-2">{v.date}</span>
+   417→   417→                        <span>{v.reason}</span>
+   418→   418→                      </div>
+   419→   419→                      <span className="text-destructive font-medium">{v.action}</span>
+   420→   420→                    </div>
+   421→   421→                  ))}
+   422→   422→                </div>
+   423→   423→
+   424→   424→                {/* Action Buttons */}
+   425→   425→                <div className="flex gap-2">
+   426→   426→                  <Button size="sm" variant="destructive" className="h-8 text-xs flex-1">
+   427→   427→                    <Ban className="size-3 mr-1" />
+   428→   428→                    Заблокировать
+   429→   429→                  </Button>
+   430→   430→                  <Button size="sm" variant="outline" className="h-8 text-xs flex-1">
+   431→   431→                    <Zap className="size-3 mr-1" />
+   432→   432→                    Очки
+   433→   433→                  </Button>
+   434→   434→                  <Button size="sm" variant="outline" className="h-8 text-xs flex-1">
+   435→   435→                    <Award className="size-3 mr-1" />
+   436→   436→                    Бейдж
+   437→   437→                  </Button>
+   438→   438→                </div>
+   439→   439→              </CardContent>
+   440→   440→            </Card>
+   441→   441→          </motion.div>
+   442→   442→        )}
+   443→   443→      </AnimatePresence>
+   444→   444→
+   445→   445→      {/* User List */}
+   446→   446→      <ScrollArea className="max-h-[calc(100vh-280px)]">
+   447→   447→        <div className="space-y-1">
+   448→   448→          {filteredUsers.map(user => (
+   449→   449→            <button
+   450→   450→              key={user.id}
+   451→   451→              onClick={() => setSelectedUserId(user.id === selectedUserId ? null : user.id)}
+   452→   452→              className={cn(
+   453→   453→                'flex items-center gap-3 w-full p-3 rounded-xl transition-colors text-left',
+   454→   454→                selectedUserId === user.id ? 'bg-primary/10' : 'hover:bg-muted/50'
+   455→   455→              )}
+   456→   456→            >
+   457→   457→              <Avatar className="size-10">
+   458→   458→                <AvatarImage src={user.avatar} />
+   459→   459→                <AvatarFallback>{user.name.slice(0, 2)}</AvatarFallback>
+   460→   460→              </Avatar>
+   461→   461→              <div className="flex-1 min-w-0">
+   462→   462→                <div className="flex items-center gap-2">
+   463→   463→                  <p className="text-sm font-medium truncate">{user.name}</p>
+   464→   464→                  <Badge
+   465→   465→                    className="text-[9px] px-1.5 py-0"
+   466→   466→                    style={{
+   467→   467→                      backgroundColor: getKodexLevelColor(user.kodexLevel) + '20',
+   468→   468→                      color: getKodexLevelColor(user.kodexLevel),
+   469→   469→                    }}
+   470→   470→                  >
+   471→   471→                    {user.kodexLevel}
+   472→   472→                  </Badge>
+   473→   473→                </div>
+   474→   474→                <p className="text-xs text-muted-foreground">@{user.username}</p>
+   475→   475→              </div>
+   476→   476→              <div className="flex items-center gap-2 shrink-0">
+   477→   477→                <Badge variant={user.badges.length > 0 ? 'default' : 'secondary'} className="text-[10px]">
+   478→   478→                  {user.badges.length} бейджей
+   479→   479→                </Badge>
+   480→   480→                <ChevronRight className="size-4 text-muted-foreground" />
+   481→   481→              </div>
+   482→   482→            </button>
+   483→   483→          ))}
+   484→   484→        </div>
+   485→   485→      </ScrollArea>
+   486→   486→    </div>
+   487→   487→  )
+   488→   488→}
+   489→   489→
+   490→   490→// Award icon for UsersTab
+   491→   491→function Award(props: React.SVGProps<SVGSVGElement>) {
+   492→   492→  return (
+   493→   493→    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+   494→   494→      <circle cx="12" cy="8" r="6" />
+   495→   495→      <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+   496→   496→    </svg>
+   497→   497→  )
+   498→   498→}
+   499→   499→
+   500→   500→// ============================================
+   501→   501→// Tab 4: Content & Partners
+   502→   502→// ============================================
+   503→   503→function ContentTab() {
+   504→   504→  const sections = [
+   505→   505→    {
+   506→   506→      title: 'Задания',
+   507→   507→      icon: Trophy,
+   508→   508→      items: [
+   509→   509→        { name: 'Фото дня', status: 'Активно', statusColor: '#2ECC71' },
+   510→   510→        { name: 'Клип-челлендж', status: 'Активно', statusColor: '#2ECC71' },
+   511→   511→        { name: 'Марафон историй', status: 'Завершено', statusColor: '#95A5A6' },
+   512→   512→      ],
+   513→   513→    },
+   514→   514→    {
+   515→   515→      title: 'Магазин',
+   516→   516→      icon: ShoppingBag,
+   517→   517→      items: [
+   518→   518→        { name: 'Мерч «Точка»', status: 'В наличии', statusColor: '#2ECC71' },
+   519→   519→        { name: 'Стикерпак «Лето»', status: 'Распродан', statusColor: '#E74C3C' },
+   520→   520→        { name: 'VIP-подписка', status: 'Активна', statusColor: '#6C5CE7' },
+   521→   521→      ],
+   522→   522→    },
+   523→   523→    {
+   524→   524→      title: 'Реклама',
+   525→   525→      icon: Megaphone,
+   526→   526→      items: [
+   527→   527→        { name: 'Баннер «Яндекс»', status: 'Активна', statusColor: '#2ECC71' },
+   528→   528→        { name: 'Нативная интеграция', status: 'На модерации', statusColor: '#F1C40F' },
+   529→   529→      ],
+   530→   530→    },
+   531→   531→    {
+   532→   532→      title: 'Партнёры',
+   533→   533→      icon: Handshake,
+   534→   534→      items: [
+   535→   535→        { name: 'Книжный клуб «Читатель»', status: 'Подключён', statusColor: '#2ECC71' },
+   536→   536→        { name: 'Фитнес-центр «СпортЛайф»', status: 'Ожидает', statusColor: '#F1C40F' },
+   537→   537→      ],
+   538→   538→    },
+   539→   539→  ]
+   540→   540→
+   541→   541→  return (
+   542→   542→    <div className="p-4 space-y-4">
+   543→   543→      {/* Create Task Button */}
+   544→   544→      <Button className="w-full tochka-gradient text-white">
+   545→   545→        <Plus className="size-4 mr-2" />
+   546→   546→        Создать задание
+   547→   547→      </Button>
+   548→   548→
+   549→   549→      {/* Content Sections */}
+   550→   550→      {sections.map(section => (
+   551→   551→        <Card key={section.title} className="border-border/50">
+   552→   552→          <CardHeader className="pb-2">
+   553→   553→            <div className="flex items-center gap-2">
+   554→   554→              <section.icon className="size-4 text-primary" />
+   555→   555→              <CardTitle className="text-sm font-semibold">{section.title}</CardTitle>
+   556→   556→            </div>
+   557→   557→          </CardHeader>
+   558→   558→          <CardContent className="p-0">
+   559→   559→            {section.items.map((item, i) => (
+   560→   560→              <div key={item.name}>
+   561→   561→                <div className="flex items-center justify-between px-4 py-2.5">
+   562→   562→                  <span className="text-sm">{item.name}</span>
+   563→   563→                  <div className="flex items-center gap-2">
+   564→   564→                    <span
+   565→   565→                      className="text-xs font-medium px-2 py-0.5 rounded-full"
+   566→   566→                      style={{
+   567→   567→                        backgroundColor: item.statusColor + '20',
+   568→   568→                        color: item.statusColor,
+   569→   569→                      }}
+   570→   570→                    >
+   571→   571→                      {item.status}
+   572→   572→                    </span>
+   573→   573→                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+   574→   574→                      <ChevronRight className="size-3" />
+   575→   575→                    </Button>
+   576→   576→                  </div>
+   577→   577→                </div>
+   578→   578→                {i < section.items.length - 1 && <Separator />}
+   579→   579→              </div>
+   580→   580→            ))}
+   581→   581→          </CardContent>
+   582→   582→        </Card>
+   583→   583→      ))}
+   584→   584→    </div>
+   585→   585→  )
+   586→   586→}
+   587→   587→
+   588→   588→// ============================================
+   589→   589→// Tab 5: Platform
+   590→   590→// ============================================
+   591→   591→function PlatformTab() {
+   592→   592→  const [features, setFeatures] = useState<Record<string, boolean>>({
+   593→   593→    'Карта': true,
+   594→   594→    'Маяк': true,
+   595→   595→    'Дуэли': true,
+   596→   596→    'Гео-сторис': true,
+   597→   597→    'Аудио': true,
+   598→   598→    'Магазин': true,
+   599→   599→    'Трансляции': false,
+   600→   600→    'Рейды': false,
+   601→   601→  })
+   602→   602→
+   603→   603→  const [limits, setLimits] = useState({
+   604→   604→    videoLength: '60',
+   605→   605→    groupSize: '50',
+   606→   606→    fileSize: '100',
+   607→   607→  })
+   608→   608→
+   609→   609→  const [pushText, setPushText] = useState('')
+   610→   610→
+   611→   611→  const toggleFeature = useCallback((name: string) => {
+   612→   612→    setFeatures(prev => ({ ...prev, [name]: !prev[name] }))
+   613→   613→  }, [])
+   614→   614→
+   615→   615→  const moderatorLogs = [
+   616→   616→    { mod: 'Админ', action: 'Заблокирован контент #4521', time: '5 мин назад' },
+   617→   617→    { mod: 'Мод.Анна', action: 'Предупреждение пользователю @spammer_123', time: '20 мин назад' },
+   618→   618→    { mod: 'Админ', action: 'Отклонена жалоба #4508', time: '45 мин назад' },
+   619→   619→    { mod: 'Мод.Дмитрий', action: 'Заблокирован аккаунт @bot_user', time: '1 час назад' },
+   620→   620→    { mod: 'Админ', action: 'Добавлено ключевое слово «лотерея»', time: '2 часа назад' },
+   621→   621→  ]
+   622→   622→
+   623→   623→  return (
+   624→   624→    <div className="p-4 space-y-6">
+   625→   625→      {/* Feature Toggles */}
+   626→   626→      <Card className="border-border/50">
+   627→   627→        <CardHeader className="pb-2">
+   628→   628→          <CardTitle className="text-sm font-semibold">Функции платформы</CardTitle>
+   629→   629→        </CardHeader>
+   630→   630→        <CardContent className="p-0">
+   631→   631→          {Object.entries(features).map(([name, enabled], i) => (
+   632→   632→            <div key={name}>
+   633→   633→              <div className="flex items-center justify-between px-4 py-3">
+   634→   634→                <span className="text-sm">{name}</span>
+   635→   635→                <Switch
+   636→   636→                  checked={enabled}
+   637→   637→                  onCheckedChange={() => toggleFeature(name)}
+   638→   638→                />
+   639→   639→              </div>
+   640→   640→              {i < Object.entries(features).length - 1 && <Separator />}
+   641→   641→            </div>
+   642→   642→          ))}
+   643→   643→        </CardContent>
+   644→   644→      </Card>
+   645→   645→
+   646→   646→      {/* Limits Configuration */}
+   647→   647→      <Card className="border-border/50">
+   648→   648→        <CardHeader className="pb-2">
+   649→   649→          <CardTitle className="text-sm font-semibold">Лимиты</CardTitle>
+   650→   650→        </CardHeader>
+   651→   651→        <CardContent className="space-y-3">
+   652→   652→          <div className="flex items-center gap-3">
+   653→   653→            <label className="text-sm text-muted-foreground w-28 shrink-0">Длина видео</label>
+   654→   654→            <Input
+   655→   655→              type="number"
+   656→   656→              value={limits.videoLength}
+   657→   657→              onChange={e => setLimits(prev => ({ ...prev, videoLength: e.target.value }))}
+   658→   658→              className="h-8 text-sm"
+   659→   659→            />
+   660→   660→            <span className="text-xs text-muted-foreground">сек</span>
+   661→   661→          </div>
+   662→   662→          <div className="flex items-center gap-3">
+   663→   663→            <label className="text-sm text-muted-foreground w-28 shrink-0">Размер группы</label>
+   664→   664→            <Input
+   665→   665→              type="number"
+   666→   666→              value={limits.groupSize}
+   667→   667→              onChange={e => setLimits(prev => ({ ...prev, groupSize: e.target.value }))}
+   668→   668→              className="h-8 text-sm"
+   669→   669→            />
+   670→   670→            <span className="text-xs text-muted-foreground">чел</span>
+   671→   671→          </div>
+   672→   672→          <div className="flex items-center gap-3">
+   673→   673→            <label className="text-sm text-muted-foreground w-28 shrink-0">Размер файла</label>
+   674→   674→            <Input
+   675→   675→              type="number"
+   676→   676→              value={limits.fileSize}
+   677→   677→              onChange={e => setLimits(prev => ({ ...prev, fileSize: e.target.value }))}
+   678→   678→              className="h-8 text-sm"
+   679→   679→            />
+   680→   680→            <span className="text-xs text-muted-foreground">МБ</span>
+   681→   681→          </div>
+   682→   682→        </CardContent>
+   683→   683→      </Card>
+   684→   684→
+   685→   685→      {/* Kodex Seasons */}
+   686→   686→      <Card className="border-border/50">
+   687→   687→        <CardHeader className="pb-2">
+   688→   688→          <CardTitle className="text-sm font-semibold">Сезоны Кодекса</CardTitle>
+   689→   689→        </CardHeader>
+   690→   690→        <CardContent className="space-y-3">
+   691→   691→          <div className="flex items-center gap-3">
+   692→   692→            <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center">
+   693→   693→              <Trophy className="size-5 text-primary" />
+   694→   694→            </div>
+   695→   695→            <div className="flex-1">
+   696→   696→              <p className="text-sm font-medium">Сезон 3: «Цифровой рассвет»</p>
+   697→   697→              <p className="text-xs text-muted-foreground">До 1 мая 2025 • 45 дней осталось</p>
+   698→   698→            </div>
+   699→   699→          </div>
+   700→   700→          <Button variant="outline" className="w-full" size="sm">
+   701→   701→            <Plus className="size-3 mr-1" />
+   702→   702→            Новый сезон
+   703→   703→          </Button>
+   704→   704→        </CardContent>
+   705→   705→      </Card>
+   706→   706→
+   707→   707→      {/* Push Notifications */}
+   708→   708→      <Card className="border-border/50">
+   709→   709→        <CardHeader className="pb-2">
+   710→   710→          <CardTitle className="text-sm font-semibold">Push-уведомления</CardTitle>
+   711→   711→        </CardHeader>
+   712→   712→        <CardContent className="space-y-3">
+   713→   713→          <Input
+   714→   714→            value={pushText}
+   715→   715→            onChange={e => setPushText(e.target.value)}
+   716→   716→            placeholder="Текст уведомления для всех пользователей..."
+   717→   717→          />
+   718→   718→          <Button className="w-full" disabled={!pushText.trim()}>
+   719→   719→            <Send className="size-4 mr-2" />
+   720→   720→            Отправить всем
+   721→   721→          </Button>
+   722→   722→        </CardContent>
+   723→   723→      </Card>
+   724→   724→
+   725→   725→      {/* Moderator Logs */}
+   726→   726→      <Card className="border-border/50">
+   727→   727→        <CardHeader className="pb-2">
+   728→   728→          <CardTitle className="text-sm font-semibold">Логи модераторов</CardTitle>
+   729→   729→        </CardHeader>
+   730→   730→        <CardContent className="p-0">
+   731→   731→          {moderatorLogs.map((log, i) => (
+   732→   732→            <div key={i}>
+   733→   733→              <div className="px-4 py-2.5">
+   734→   734→                <div className="flex items-center gap-2">
+   735→   735→                  <span className="text-xs font-semibold text-primary">{log.mod}</span>
+   736→   736→                  <span className="text-xs text-muted-foreground">• {log.time}</span>
+   737→   737→                </div>
+   738→   738→                <p className="text-xs mt-0.5">{log.action}</p>
+   739→   739→              </div>
+   740→   740→              {i < moderatorLogs.length - 1 && <Separator />}
+   741→   741→            </div>
+   742→   742→          ))}
+   743→   743→        </CardContent>
+   744→   744→      </Card>
+   745→   745→    </div>
+   746→   746→  )
+   747→   747→}
+   748→   748→
+   749→   749→// ============================================
+   750→   750→// Main Admin Panel Component
+   751→   751→// ============================================
+   752→   752→export function AdminPanel() {
+   753→   753→  const { adminPanelOpen, setAdminPanelOpen } = useAppStore()
+   754→   754→  const [activeTab, setActiveTab] = useState('dashboard')
+   755→   755→
+   756→   756→  if (!adminPanelOpen) return null
+   757→   757→
+   758→   758→  const tabs = [
+   759→   759→    { value: 'dashboard', label: 'Дашборд', icon: Activity },
+   760→   760→    { value: 'moderation', label: 'Модерация', icon: Shield },
+   761→   761→    { value: 'users', label: 'Пользователи', icon: Users },
+   762→   762→    { value: 'content', label: 'Контент', icon: FileText },
+   763→   763→    { value: 'platform', label: 'Платформа', icon: ToggleLeft },
+   764→   764→  ]
+   765→   765→
+   766→   766→  return (
+   767→   767→    <AnimatePresence>
+   768→   768→      {adminPanelOpen && (
+   769→   769→        <motion.div
+   770→   770→          className="fixed inset-0 z-50 bg-background"
+   771→   771→          initial={{ opacity: 0, y: 20 }}
+   772→   772→          animate={{ opacity: 1, y: 0 }}
+   773→   773→          exit={{ opacity: 0, y: 20 }}
+   774→   774→          transition={{ duration: 0.25 }}
+   775→   775→        >
+   776→   776→          <div className="flex flex-col h-full">
+   777→   777→            {/* Header */}
+   778→   778→            <div className="flex items-center gap-3 px-4 py-3 border-b border-border sticky top-0 bg-background z-10">
+   779→   779→              <Button
+   780→   780→                variant="ghost"
+   781→   781→                size="sm"
+   782→   782→                onClick={() => setAdminPanelOpen(false)}
+   783→   783→                className="shrink-0"
+   784→   784→              >
+   785→   785→                <ArrowLeft className="size-5" />
+   786→   786→              </Button>
+   787→   787→              <div className="flex items-center gap-2">
+   788→   788→                <Shield className="size-5 text-primary" />
+   789→   789→                <h1 className="font-bold text-lg">Администрирование</h1>
+   790→   790→              </div>
+   791→   791→            </div>
+   792→   792→
+   793→   793→            {/* Tabs */}
+   794→   794→            <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
+   795→   795→              <div className="border-b border-border px-2 overflow-x-auto no-scrollbar">
+   796→   796→                <TabsList className="bg-transparent h-auto p-0 w-max">
+   797→   797→                  {tabs.map(tab => (
+   798→   798→                    <TabsTrigger
+   799→   799→                      key={tab.value}
+   800→   800→                      value={tab.value}
+   801→   801→                      className="flex items-center gap-1.5 px-3 py-2.5 text-xs data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none border-b-2 border-transparent rounded-none data-[state=active]:border-primary"
+   802→   802→                    >
+   803→   803→                      <tab.icon className="size-3.5" />
+   804→   804→                      {tab.label}
+   805→   805→                    </TabsTrigger>
+   806→   806→                  ))}
+   807→   807→                </TabsList>
+   808→   808→              </div>
+   809→   809→
+   810→   810→              {/* Tab Content */}
+   811→   811→              <ScrollArea className="flex-1">
+   812→   812→                <TabsContent value="dashboard" className="mt-0">
+   813→   813→                  <DashboardTab />
+   814→   814→                </TabsContent>
+   815→   815→                <TabsContent value="moderation" className="mt-0">
+   816→   816→                  <ModerationTab />
+   817→   817→                </TabsContent>
+   818→   818→                <TabsContent value="users" className="mt-0">
+   819→   819→                  <UsersTab />
+   820→   820→                </TabsContent>
+   821→   821→                <TabsContent value="content" className="mt-0">
+   822→   822→                  <ContentTab />
+   823→   823→                </TabsContent>
+   824→   824→                <TabsContent value="platform" className="mt-0">
+   825→   825→                  <PlatformTab />
+   826→   826→                </TabsContent>
+   827→   827→              </ScrollArea>
+   828→   828→            </Tabs>
+   829→   829→          </div>
+   830→   830→        </motion.div>
+   831→   831→      )}
+   832→   832→    </AnimatePresence>
+   833→   833→  )
+   834→   834→}
+   835→   835→

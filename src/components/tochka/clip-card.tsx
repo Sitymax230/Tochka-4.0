@@ -91,7 +91,7 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
             {/* Burst particles */}
             {[...Array(6)].map((_, i) => (
               <motion.div
-                key={i}
+                key={`burst-${clip.id}-${i}`}
                 className="absolute w-2 h-2 rounded-full bg-white/80"
                 initial={{ scale: 0, x: 0, y: 0, opacity: 1 }}
                 animate={{

@@ -113,6 +113,17 @@ interface AppState {
   // Kodex screen
   kodexOpen: boolean;
   setKodexOpen: (open: boolean) => void;
+
+  // Wallet screen
+  walletOpen: boolean;
+  setWalletOpen: (open: boolean) => void;
+
+  // Volunteer screen
+  volunteerOpen: boolean;
+  setVolunteerOpen: (open: boolean) => void;
+
+  // Close all overlays
+  closeAllOverlays: () => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -220,4 +231,28 @@ export const useAppStore = create<AppState>((set) => ({
   // Kodex screen
   kodexOpen: false,
   setKodexOpen: (open) => set({ kodexOpen: open }),
+
+  // Wallet screen
+  walletOpen: false,
+  setWalletOpen: (open) => set({ walletOpen: open }),
+
+  // Volunteer screen
+  volunteerOpen: false,
+  setVolunteerOpen: (open) => set({ volunteerOpen: open }),
+
+  // Close all overlays
+  closeAllOverlays: () => set({
+    sideMenuOpen: false,
+    createModalOpen: false,
+    creativeStudioOpen: false,
+    searchOpen: false,
+    notificationsOpen: false,
+    shopOpen: false,
+    adminPanelOpen: false,
+    businessOpen: false,
+    roomsOpen: false,
+    kodexOpen: false,
+    walletOpen: false,
+    volunteerOpen: false,
+  }),
 }));

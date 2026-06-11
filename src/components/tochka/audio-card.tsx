@@ -1,5 +1,7 @@
 'use client'
 
+import { useState, useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
 import { Play, Pause } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { useAppStore } from '@/stores/app-store'
@@ -20,6 +22,23 @@ export function AudioCard({ track }: AudioCardProps) {
   const isCurrentTrack = currentAudioTrack?.title === track.title
   const isPlaying = isCurrentTrack && isAudioPlaying
 
+  // Mock progress for the progress bar
+  const [progress, setProgress] = useState(isPlaying ? 35 : 0)
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    if (isPlaying) {
+      intervalRef.current = setInterval(() => {
+        setProgress((prev) => (prev >= 100 ? 0 : prev + 0.5))
+      }, 500)
+    } else {
+      if (intervalRef.current) clearInterval(intervalRef.current)
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current)
+    }
+  }, [isPlaying])
+
   const handlePlay = () => {
     if (isCurrentTrack) {
       setIsAudioPlaying(!isAudioPlaying)
@@ -31,6 +50,7 @@ export function AudioCard({ track }: AudioCardProps) {
       })
       setIsAudioPlaying(true)
       setAudioPlayerOpen(true)
+      setProgress(0)
     }
   }
 
@@ -41,20 +61,49 @@ export function AudioCard({ track }: AudioCardProps) {
   }
 
   return (
-    <div className="tochka-card p-4 flex items-center gap-3">
-      {/* Cover art */}
+    <motion.div
+      className={cn(
+        'tochka-card p-4 flex items-center gap-3 relative overflow-hidden',
+        isPlaying && 'float-shadow'
+      )}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
+    >
+      {/* Progress bar at the bottom of the card */}
+      {isPlaying && (
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-primary/10">
+          <motion.div
+            className="h-full progress-gradient"
+            initial={{ width: 0 }}
+            animate={{ width: `${progress}%` }}
+            transition={{ duration: 0.5, ease: 'linear' }}
+          />
+        </div>
+      )}
+
+      {/* Cover art with vinyl rotation */}
       <div className="relative shrink-0">
-        <Avatar className="size-20 rounded-xl">
-          <AvatarImage src={track.coverUrl} alt={track.title} className="rounded-xl" />
-          <AvatarFallback className="rounded-xl">{track.title.slice(0, 2)}</AvatarFallback>
-        </Avatar>
+        <div className={cn(isPlaying ? 'vinyl-spin' : 'vinyl-spin-paused')}>
+          <Avatar className="size-20 rounded-xl">
+            <AvatarImage src={track.coverUrl} alt={track.title} className="rounded-xl" />
+            <AvatarFallback className="rounded-xl">{track.title.slice(0, 2)}</AvatarFallback>
+          </Avatar>
+        </div>
+        {/* Waveform overlay when playing */}
         {isPlaying && (
           <div className="absolute inset-0 rounded-xl bg-black/30 flex items-center justify-center">
-            <div className="flex gap-0.5 items-end h-4">
-              <PlayingBar delay={0} />
-              <PlayingBar delay={0.15} />
-              <PlayingBar delay={0.3} />
-              <PlayingBar delay={0.1} />
+            <div className="flex gap-[3px] items-end h-6">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={`wave-bar-${i}`}
+                  className="w-[3px] rounded-full bg-primary waveform-bar"
+                  style={{
+                    animationDelay: `${i * 0.15}s`,
+                    height: '100%',
+                  }}
+                />
+              ))}
             </div>
           </div>
         )}
@@ -92,20 +141,6 @@ export function AudioCard({ track }: AudioCardProps) {
           <Play className="size-5 ml-0.5" />
         )}
       </button>
-    </div>
-  )
-}
-
-// Animated bar for "now playing" indicator
-function PlayingBar({ delay }: { delay: number }) {
-  return (
-    <span
-      className="w-1 bg-primary rounded-full animate-pulse"
-      style={{
-        height: `${8 + Math.random() * 8}px`,
-        animationDelay: `${delay}s`,
-        animationDuration: '0.6s',
-      }}
-    />
+    </motion.div>
   )
 }

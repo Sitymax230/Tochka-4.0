@@ -1,6 +1,5 @@
 'use client'
 
-import React from 'react'
 import { Search, Bell, ChevronDown, LayoutGrid, FileText, Video, Music, Users, MapPin } from 'lucide-react'
 import { useAppStore, type FeedFilter } from '@/stores/app-store'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
@@ -24,6 +23,11 @@ const feedFilters: { id: FeedFilter; label: string; icon: React.ElementType }[] 
   { id: 'district', label: 'Район', icon: MapPin },
 ]
 
+function FilterIconDisplay ({ icon, className }: { icon: React.ElementType; className?: string }) {
+  const Icon = icon
+  return <Icon className={className} />
+}
+
 export function AppHeader() {
   const {
     currentUser,
@@ -36,8 +40,9 @@ export function AppHeader() {
     setNotificationsOpen,
   } = useAppStore()
 
-  const currentFilterLabel = feedFilters.find((f) => f.id === feedFilter)?.label || 'Все'
-  const currentFilterIcon = feedFilters.find((f) => f.id === feedFilter)?.icon || LayoutGrid
+  const currentFilter = feedFilters.find((f) => f.id === feedFilter) || feedFilters[0]
+  const currentFilterLabel = currentFilter.label
+  const currentFilterIcon = currentFilter.icon
 
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between px-4 h-14 bg-background/80 backdrop-blur-lg border-b border-border">
@@ -65,7 +70,7 @@ export function AppHeader() {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-accent transition-colors">
-            {React.createElement(currentFilterIcon, { className: 'size-3.5 text-primary' })}
+            <FilterIconDisplay icon={currentFilterIcon} className="size-3.5 text-primary" />
             <span className="font-semibold text-sm">{currentFilterLabel}</span>
             <ChevronDown className="size-3.5 text-muted-foreground" />
           </button>
@@ -75,25 +80,22 @@ export function AppHeader() {
             Фильтр ленты
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {feedFilters.map((filter) => {
-            const filterIcon = filter.icon
-            return (
-              <DropdownMenuItem
-                key={filter.id}
-                onClick={() => setFeedFilter(filter.id)}
-                className={cn(
-                  'cursor-pointer gap-2',
-                  feedFilter === filter.id && 'text-primary font-medium'
-                )}
-              >
-                {React.createElement(filterIcon, { className: 'size-4 text-muted-foreground' })}
-                {filter.label}
-                {feedFilter === filter.id && (
-                  <span className="ml-auto size-2 rounded-full bg-primary" />
-                )}
-              </DropdownMenuItem>
-            )
-          })}
+          {feedFilters.map((filter) => (
+            <DropdownMenuItem
+              key={filter.id}
+              onClick={() => setFeedFilter(filter.id)}
+              className={cn(
+                'cursor-pointer gap-2',
+                feedFilter === filter.id && 'text-primary font-medium'
+              )}
+            >
+              <FilterIconDisplay icon={filter.icon} className="size-4 text-muted-foreground" />
+              {filter.label}
+              {feedFilter === filter.id && (
+                <span className="ml-auto size-2 rounded-full bg-primary" />
+              )}
+            </DropdownMenuItem>
+          ))}
         </DropdownMenuContent>
       </DropdownMenu>
 

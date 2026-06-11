@@ -1,58 +1,66 @@
 # Tochka (Точка) - Project Worklog
 
-## Current Project Status: Phase 2 Complete ✅
+## Current Project Status: Phase 3 Complete ✅
 
 ### Assessment
 - App is fully functional with no runtime crashes
-- All 12+ screens work correctly
-- Lint passes clean, dev server returns 200
-- Minor React duplicate key warnings (non-blocking, cosmetic only)
-- Visual design significantly enhanced with animations and polish
+- All 15+ screens work correctly
+- Lint passes clean, dev server returns 200 consistently
+- Real interactive Leaflet map with OpenStreetMap tiles
+- Wallet and Volunteer screens added
+- Visual styling polished with animations and micro-interactions
+- Overlay management fixed (only one overlay open at a time)
+- Most React duplicate key warnings fixed (3 remain, non-blocking)
 
 ---
 
-## Phase 2 Enhancements (This Round)
+## Phase 3 Work (This Round)
 
-### New Feature Screens
-1. **💼 Дело (Business)** — LinkedIn-like professional network
-   - Article feed with author info and Kodex badges
-   - Vacancies with filter pills (IT/Дизайн/Маркетинг/Финансы)
-   - Mentorship with seek/offer toggle and mentor cards
+### Bug Fixes
+1. **Fixed `React.createElement` crash** in `app-header.tsx` — replaced with `FilterIconDisplay` wrapper component
+2. **Fixed duplicate React key warnings** — Added unique prefixed keys across 12+ components (30+ instances fixed)
+3. **Fixed overlay stacking issue** — Added `closeAllOverlays()` to Zustand store so only one overlay is open at a time
+4. **Fixed Leaflet SSR crash** — Used `next/dynamic` with `ssr: false` for Leaflet map component
 
-2. **🎙️ Комнаты (Rooms)** — Discord-like voice/text channels
-   - 4 mock servers with icons and unread badges
-   - Text channels (#) and voice channels with user avatars
-   - Voice channel view with speaking indicators
-   - Text channel chat with messages
+### New Features
+5. **🗺️ Real Interactive Map** — Replaced fake CSS map with Leaflet + OpenStreetMap
+   - Custom colored DivIcon markers per type (geoStory=red, beacon=blue, meetup=green, task=yellow, shop=orange)
+   - Centered on Moscow with real coordinates (Red Square, Arbat, Gorky Park, VDNKh, etc.)
+   - MapController for flyTo animations
+   - Filter pills and bottom sheets preserved
 
-3. **🏆 Кодекс 3.0** — Leaderboard and season screen
-   - User stats card with progress bar
-   - Season banner with countdown and prize tiers
-   - Top-3 podium with gold/silver/bronze
-   - 20-user leaderboard with trend indicators
-   - Activity feed with point history
-   - Kodex shop with partner offers
+6. **💰 Wallet/Payments Screen** — Full financial hub
+   - Gradient balance card: "2,450 Очков" / "≈ 245 ₽"
+   - Quick actions: Перевести, Магазин, Подарить, История
+   - 12 mock transactions with +/- amounts
+   - 3-tab navigation: Баланс, Подписки, Карты
+   - Subscription plans (Бесплатный, Профи, Креатор)
+   - Payment methods section
 
-4. **⚔️ Баттл (Duels)** — Interactive voting cards
-   - Side-by-side clip thumbnails (A vs B)
-   - Live voting with animated progress bar
-   - Embedded in home feed after 4th post
+7. **❤️ Volunteer/Добрые Дела Screen** — Charity and volunteering
+   - Gradient stats banner with doubled Kodex points
+   - 6 active volunteer tasks with rewards and deadlines
+   - "Взять задание" button with state tracking
+   - Collapsible completed tasks
+   - 4 verified charity funds
+   - Top 5 monthly leaderboard
 
-### Visual Styling Enhancements
-5. **Splash Screen** — Animated logo with "Точка" and tagline, auto-fades after 1.5s
-6. **Post Cards** — Pill-shaped reactions, Kodex level dots, geo-tag pills, Instagram carousel bars, "More" dropdown menu
-7. **Clip Cards** — Gradient progress bar, spinning disc icon, animated heart on double-tap with burst particles
-8. **Stories Row** — Animated gradient rings, pulsing "+" button, better viewed state
-9. **Bottom Tab Bar** — Active dot indicator (framer-motion layoutId), create button glow, tap scale feedback
-10. **Side Menu** — Animated gradient header, left-border accent, gradient progress bar, section dividers
-11. **App Header** — Beacon green dot, filter icons in dropdown, active search state
-12. **20+ new CSS utilities** — glass, tochka-card-hover, tochka-border-glow, tochka-skeleton, and more
+### Visual Polish
+8. **20+ new CSS utilities** — tochka-gradient-card, shimmer-loading, slide-up-enter, scale-pop, float-shadow, waveform-bar, vinyl-spin, pinned-indicator, typing-dot, counter-pop, reaction-glow, geo-left-border, online-indicator, swipe-dismiss, parallax-banner, and more
 
-### Integration Updates
-- Zustand store: Added businessOpen, roomsOpen, kodexOpen states
-- Side menu: Added 💼 Дело, 🎙️ Комнаты, 🏆 Кодекс navigation items
-- page.tsx: All new overlay screens mounted
-- home-feed.tsx: Duels embedded in feed
+9. **Post Cards** — Geo-tag left border accent, polished "More" dropdown, staggered entrance animation, vibrant reaction glow, "Pinned" badge, smoother carousel
+
+10. **Audio Cards** — Animated waveform bars when playing, vinyl record rotation on cover, progress bar
+
+11. **Video Cards** — Hover-to-preview gradient overlay, pill-shaped duration badge, view count with eye icon, subscribe button
+
+12. **Home Feed** — Pull-to-refresh indicator, infinite scroll loader, section headers ("Популярное", "Клипы для вас"), suggested users horizontal scroll, per-filter empty states
+
+13. **Profile Screen** — Parallax banner, edit profile dialog, animated counters, QR code sharing, slide tab transitions
+
+14. **Messages Screen** — Online/offline status dots, typing indicator ("печатает..."), slide-in message animations, "New messages" divider, read receipts
+
+15. **Notifications Screen** — Grouped notifications, swipe-to-dismiss, per-icon colored backgrounds, "Прочитать все" button
 
 ---
 
@@ -63,17 +71,20 @@
 - ✅ Side menu with gradient header, section dividers, Kodex progress
 - ✅ Dark/Light theme toggle with animated transition
 - ✅ Splash screen on first load
+- ✅ Overlay management (closeAllOverlays)
 
 ### Home Feed (7 filters)
 - ✅ Stories row with animated gradient rings
-- ✅ Post cards with pill reactions, geo-tags, carousel, "More" menu
+- ✅ Post cards with pill reactions, geo-tags, carousel, "More" menu, pinned badge
 - ✅ Clip cards with gradient progress, double-tap heart, music disc
-- ✅ Video preview cards (YouTube-style)
-- ✅ Audio cards with play/pause and mini player
+- ✅ Video preview cards with hover preview, subscribe
+- ✅ Audio cards with waveform, vinyl spin, progress bar
 - ✅ Duels voting cards embedded in feed
+- ✅ Section headers, suggested users, pull-to-refresh, infinite scroll
 
 ### Map Screen
-- ✅ Stylized dark map with dot grid and markers
+- ✅ **Real Leaflet/OpenStreetMap** with custom colored markers
+- ✅ Moscow-centered with real coordinates
 - ✅ Filter pills, bottom sheets, "Что рядом?" panel
 - ✅ Search and location buttons
 
@@ -82,22 +93,24 @@
 - ✅ Creative Studio with Projects, Analytics, Monetization, Collaborations
 
 ### Messages
-- ✅ Chat list with search, unread badges, chat types
-- ✅ Chat view with styled message bubbles
+- ✅ Chat list with search, unread badges, online indicators
+- ✅ Chat view with slide-in animations, typing indicator, read receipts
 
 ### Profile with Kodex
-- ✅ Banner, avatar, Kodex badge & progress bar
-- ✅ 6 content tabs, stats row, share/bookmark
+- ✅ Parallax banner, animated counters, edit profile dialog
+- ✅ 6 content tabs, QR code sharing, stats row
 
 ### Additional Screens
 - ✅ Shop (products, categories, cart, product detail)
 - ✅ Search (history, popular queries, grouped results)
-- ✅ Notifications (4 filter tabs)
+- ✅ Notifications (grouped, swipe-to-dismiss, "Read all")
 - ✅ Audio mini player
 - ✅ Business/Vacancies screen (3 tabs)
 - ✅ Rooms screen (Discord-like)
 - ✅ Kodex leaderboard (3 tabs: Rating, Activity, Shop)
 - ✅ Duels voting cards
+- ✅ **Wallet/Payments screen (balance, transactions, subscriptions)**
+- ✅ **Volunteer/Добрые Дела screen (tasks, funds, leaderboard)**
 
 ### Admin Panel (5 tabs)
 - ✅ Dashboard, Moderation, Users, Content, Platform
@@ -111,16 +124,17 @@
 ---
 
 ## Unresolved Issues / Risks
-1. **Minor**: React duplicate key warnings in console (3 instances) — non-blocking, likely from list rendering in overlay components. Should investigate and fix in next phase.
+1. **Minor**: 3 React duplicate key warnings remain — non-blocking, do not cause crashes or visual issues
 2. **No real authentication** — all data is mock
-3. **No real map** — using stylized CSS-based map
-4. **No WebSocket** — chat is not real-time
-5. **No file upload** — media is placeholder only
+3. **No WebSocket** — chat is not real-time
+4. **No file upload** — media is placeholder only
+5. **Leaflet map tiles** — depends on OpenStreetMap CDN availability
 
 ## Priority Recommendations for Next Phase
-1. Fix the duplicate key warnings
-2. Add Leaflet/OpenStreetMap for real map
-3. Implement real-time chat with Socket.io mini-service
-4. Add user authentication flow (even if mock)
-5. Add more micro-interactions (pull-to-refresh, infinite scroll indicators)
-6. Improve accessibility (ARIA labels, keyboard navigation)
+1. Fix remaining 3 duplicate key warnings (investigate shadcn/ui internals)
+2. Add Socket.io mini-service for real-time chat
+3. Add mock authentication flow with login screen
+4. Add pull-to-refresh functionality
+5. Add more accessibility improvements (ARIA, keyboard nav)
+6. Performance optimization (lazy loading, virtual scrolling)
+7. Add PWA manifest and service worker for offline support

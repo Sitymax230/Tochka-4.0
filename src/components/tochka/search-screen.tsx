@@ -258,7 +258,7 @@ export function SearchScreen() {
                     <div className="space-y-0.5">
                       {searchHistory.map((item, idx) => (
                         <motion.button
-                          key={item}
+                          key={`history-${idx}-${item}`}
                           initial={{ opacity: 0, x: -10 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: idx * 0.03 }}
@@ -295,7 +295,7 @@ export function SearchScreen() {
                   <div className="flex flex-wrap gap-2">
                     {POPULAR_TAGS.map((item, idx) => (
                       <motion.button
-                        key={item.tag}
+                        key={`populartag-${idx}-${item.tag}`}
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: idx * 0.04 }}
@@ -328,7 +328,7 @@ export function SearchScreen() {
                     <div className="space-y-1">
                       {searchResults.people.map((result, idx) => (
                         <motion.div
-                          key={result.user.id}
+                          key={`search-user-${result.user.id}-${idx}`}
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: idx * 0.05 }}
@@ -374,7 +374,7 @@ export function SearchScreen() {
                     <div className="flex flex-wrap gap-2">
                       {searchResults.tags.map((result, idx) => (
                         <motion.button
-                          key={result.tag}
+                          key={`search-tagresult-${result.tag}-${idx}`}
                           initial={{ opacity: 0, scale: 0.8 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ delay: idx * 0.05 }}
@@ -408,8 +408,7 @@ export function SearchScreen() {
                         )
                         return (
                           <motion.div
-                            key={result.id}
-                            initial={{ opacity: 0, y: 10 }}
+                            key={`search-post-${result.id}`}                            initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: idx * 0.05 }}
                             className="p-3 bg-muted/30 rounded-xl hover:bg-muted/50 transition-colors"
@@ -458,7 +457,7 @@ export function SearchScreen() {
                     <div className="space-y-2">
                       {searchResults.products.map((result, idx) => (
                         <motion.div
-                          key={result.id}
+                          key={`search-product-${result.id}`}
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: idx * 0.05 }}
@@ -496,7 +495,7 @@ export function SearchScreen() {
                     <div className="space-y-2">
                       {searchResults.vacancies.map((result, idx) => (
                         <motion.div
-                          key={result.id}
+                          key={`search-vacancy-${result.id}`}
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: idx * 0.05 }}

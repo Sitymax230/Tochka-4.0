@@ -14,6 +14,10 @@ import {
   Users,
   Megaphone,
   Image as ImageIcon,
+  Paperclip,
+  Check,
+  CheckCheck,
+  X,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/app-store';
 import { chats, messages as allMessages, getUserById, getMessagesByChatId, type Chat, type Message } from '@/lib/mock-data';
@@ -40,16 +44,56 @@ function ChatTypeIcon({ type }: { type: Chat['type'] }) {
 }
 
 // --------------------------------------------
+// Online Status on Avatar
+// --------------------------------------------
+function OnlineStatusAvatar({ avatar, name, isOnline, size = 'md' }: { avatar: string; name: string; isOnline: boolean; size?: 'sm' | 'md' | 'lg' }) {
+  const sizeClass = size === 'lg' ? 'size-12' : size === 'md' ? 'size-12' : 'size-9';
+  return (
+    <div className="relative shrink-0">
+      <Avatar className={sizeClass}>
+        <AvatarImage src={avatar} alt={name} />
+        <AvatarFallback>{name.slice(0, 2)}</AvatarFallback>
+      </Avatar>
+      <div className={cn(isOnline ? 'online-indicator' : 'offline-indicator')} />
+    </div>
+  );
+}
+
+// --------------------------------------------
+// Typing Indicator
+// --------------------------------------------
+function TypingIndicator() {
+  return (
+    <div className="flex items-center gap-1.5 px-3 py-1.5">
+      <span className="text-[11px] text-primary font-medium">печатает</span>
+      <div className="flex items-center gap-[3px]">
+        <span className="typing-dot" style={{ animationDelay: '0s' }} />
+        <span className="typing-dot" style={{ animationDelay: '0.2s' }} />
+        <span className="typing-dot" style={{ animationDelay: '0.4s' }} />
+      </div>
+    </div>
+  );
+}
+
+// --------------------------------------------
 // Chat List Item
 // --------------------------------------------
 function ChatListItem({ chat, onClick }: { chat: Chat; onClick: () => void }) {
+  // Mock online status based on user ID
+  const onlineUsers = ['user-2', 'user-4', 'user-12', 'user-15'];
+  const isOnline = chat.type === 'private' && onlineUsers.includes(chat.members[0]);
+
+  // Mock typing state
+  const typingChatIds = ['chat-2'];
+  const isTyping = typingChatIds.includes(chat.id);
+
   return (
     <motion.button
       className="w-full flex items-center gap-3 px-4 py-3 hover:bg-accent/50 transition-colors text-left"
       onClick={onClick}
       whileTap={{ scale: 0.98 }}
     >
-      {/* Avatar area */}
+      {/* Avatar area with online status */}
       <div className="relative shrink-0">
         {chat.type === 'group' ? (
           <div className="relative w-12 h-12">
@@ -68,10 +112,12 @@ function ChatListItem({ chat, onClick }: { chat: Chat; onClick: () => void }) {
             )}
           </div>
         ) : (
-          <Avatar className="size-12">
-            <AvatarImage src={chat.avatar} alt={chat.name} />
-            <AvatarFallback>{chat.name.slice(0, 2)}</AvatarFallback>
-          </Avatar>
+          <OnlineStatusAvatar
+            avatar={chat.avatar}
+            name={chat.name}
+            isOnline={isOnline}
+            size="md"
+          />
         )}
       </div>
 
@@ -87,13 +133,21 @@ function ChatListItem({ chat, onClick }: { chat: Chat; onClick: () => void }) {
           </span>
         </div>
         <div className="flex items-center justify-between gap-2 mt-0.5">
-          <p className="text-[13px] text-muted-foreground truncate">
-            {truncateText(chat.lastMessage, 40)}
-          </p>
+          {isTyping ? (
+            <TypingIndicator />
+          ) : (
+            <p className="text-[13px] text-muted-foreground truncate">
+              {truncateText(chat.lastMessage, 40)}
+            </p>
+          )}
           {chat.unreadCount > 0 && (
-            <span className="shrink-0 size-5 rounded-full bg-primary text-primary-foreground text-[11px] font-bold flex items-center justify-center">
+            <motion.span
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              className="shrink-0 size-5 rounded-full bg-primary text-primary-foreground text-[11px] font-bold flex items-center justify-center"
+            >
               {chat.unreadCount > 99 ? '99+' : chat.unreadCount}
-            </span>
+            </motion.span>
           )}
         </div>
       </div>
@@ -102,7 +156,7 @@ function ChatListItem({ chat, onClick }: { chat: Chat; onClick: () => void }) {
 }
 
 // --------------------------------------------
-// Message Bubble
+// Message Bubble with enhanced animations
 // --------------------------------------------
 function MessageBubble({
   message,
@@ -130,9 +184,9 @@ function MessageBubble({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8, scale: 0.96 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.2 }}
+      initial={{ opacity: 0, x: isOutgoing ? 20 : -20, scale: 0.95 }}
+      animate={{ opacity: 1, x: 0, scale: 1 }}
+      transition={{ duration: 0.25, type: 'spring', stiffness: 300, damping: 25 }}
       className={cn('flex w-full mb-1', isOutgoing ? 'justify-end' : 'justify-start')}
     >
       <div
@@ -171,7 +225,7 @@ function MessageBubble({
             <div className="flex gap-[2px] items-end h-4">
               {Array.from({ length: 20 }).map((_, i) => (
                 <div
-                  key={i}
+                  key={`voice-bar-${i}`}
                   className={cn(
                     'w-[2px] rounded-full',
                     isOutgoing ? 'bg-primary-foreground/60' : 'bg-primary/40'
@@ -189,14 +243,17 @@ function MessageBubble({
           <p className="text-[14px] leading-relaxed break-words">{message.text}</p>
         )}
 
-        {/* Timestamp */}
+        {/* Timestamp with read indicator */}
         <p
           className={cn(
-            'text-[10px] mt-1 text-right',
+            'text-[10px] mt-1 text-right flex items-center justify-end gap-1',
             isOutgoing ? 'text-primary-foreground/50' : 'text-muted-foreground'
           )}
         >
           {time}
+          {isOutgoing && (
+            <CheckCheck className="size-3" />
+          )}
         </p>
       </div>
     </motion.div>
@@ -237,12 +294,26 @@ function DateSeparator({ date }: { date: string }) {
 }
 
 // --------------------------------------------
+// New Messages Divider
+// --------------------------------------------
+function NewMessagesDivider() {
+  return (
+    <div className="new-messages-divider px-4 my-2">
+      <span className="text-[10px] text-primary font-semibold whitespace-nowrap px-2">
+        Новые сообщения
+      </span>
+    </div>
+  );
+}
+
+// --------------------------------------------
 // Main Messages Screen
 // --------------------------------------------
 export function MessagesScreen() {
   const { activeChatId, setActiveChatId, currentUser } = useAppStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [messageText, setMessageText] = useState('');
+  const [attachmentPreview, setAttachmentPreview] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const activeChat = chats.find((c) => c.id === activeChatId);
@@ -261,8 +332,8 @@ export function MessagesScreen() {
 
   const handleSend = () => {
     if (messageText.trim()) {
-      // In a real app, send via API. For now just clear the input.
       setMessageText('');
+      setAttachmentPreview(null);
     }
   };
 
@@ -321,6 +392,13 @@ export function MessagesScreen() {
   // --------------------------------------------
   // Chat View
   // --------------------------------------------
+
+  // Online status for chat header
+  const onlineUsers = ['user-2', 'user-4', 'user-12', 'user-15'];
+  const isChatOnline = activeChat?.type === 'private' && activeChat.members.some((m) => onlineUsers.includes(m));
+  // Mock: some chats show typing
+  const isChatTyping = activeChatId === 'chat-2';
+
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Chat header */}
@@ -336,16 +414,24 @@ export function MessagesScreen() {
 
         {activeChat && (
           <>
-            <Avatar className="size-9">
-              <AvatarImage src={activeChat.avatar} alt={activeChat.name} />
-              <AvatarFallback>{activeChat.name.slice(0, 2)}</AvatarFallback>
-            </Avatar>
+            <OnlineStatusAvatar
+              avatar={activeChat.avatar}
+              name={activeChat.name}
+              isOnline={!!isChatOnline}
+              size="sm"
+            />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold truncate">{activeChat.name}</p>
               <p className="text-[11px] text-muted-foreground">
-                {activeChat.type === 'channel'
-                  ? `${activeChat.members.length} подписчиков`
-                  : `${activeChat.members.length} участников`}
+                {isChatTyping ? (
+                  <span className="text-primary">печатает...</span>
+                ) : isChatOnline ? (
+                  <span className="text-green-500">в сети</span>
+                ) : activeChat.type === 'channel' ? (
+                  `${activeChat.members.length} подписчиков`
+                ) : (
+                  `${activeChat.members.length} участников`
+                )}
               </p>
             </div>
             <div className="flex items-center gap-1">
@@ -374,9 +460,14 @@ export function MessagesScreen() {
               new Date(msg.timestamp).toDateString() !==
                 new Date(chatMessages[idx - 1].timestamp).toDateString();
 
+            // Show "new messages" divider before the first unread message
+            // (mock: show before message index 3)
+            const showNewMessagesDivider = idx === 3 && !msg.read;
+
             return (
               <div key={msg.id}>
                 {showDateSeparator && <DateSeparator date={msg.timestamp} />}
+                {showNewMessagesDivider && <NewMessagesDivider />}
                 <MessageBubble
                   message={msg}
                   isOutgoing={isOutgoing}
@@ -391,47 +482,78 @@ export function MessagesScreen() {
         <div ref={messagesEndRef} />
       </ScrollArea>
 
-      {/* Input area */}
-      <div className="flex items-end gap-2 px-3 py-2 border-t border-border bg-background/95 backdrop-blur-sm">
-        <Button variant="ghost" size="icon" className="shrink-0 rounded-full">
-          <Plus className="size-5" />
-        </Button>
-
-        <div className="flex-1 relative">
-          <Input
-            placeholder="Сообщение..."
-            value={messageText}
-            onChange={(e) => setMessageText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSend();
-              }
-            }}
-            className="rounded-full bg-muted/50 border-0 h-9 pr-10 text-sm"
-          />
-        </div>
-
-        {messageText.trim() ? (
-          <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0, opacity: 0 }}
-            transition={{ duration: 0.15 }}
-          >
-            <Button
-              size="icon"
-              className="shrink-0 rounded-full size-9"
-              onClick={handleSend}
+      {/* Input area with attachment previews */}
+      <div className="border-t border-border bg-background/95 backdrop-blur-sm">
+        {/* Attachment preview */}
+        <AnimatePresence>
+          {attachmentPreview && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="px-3 pt-2 overflow-hidden"
             >
-              <Send className="size-4" />
-            </Button>
-          </motion.div>
-        ) : (
-          <Button variant="ghost" size="icon" className="shrink-0 rounded-full">
-            <Mic className="size-5" />
+              <div className="relative inline-block">
+                <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center">
+                  <ImageIcon className="size-6 text-muted-foreground" />
+                </div>
+                <button
+                  onClick={() => setAttachmentPreview(null)}
+                  className="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="flex items-end gap-2 px-3 py-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="shrink-0 rounded-full"
+            onClick={() => setAttachmentPreview(attachmentPreview ? null : 'image')}
+          >
+            <Paperclip className="size-5" />
           </Button>
-        )}
+
+          <div className="flex-1 relative">
+            <Input
+              placeholder="Сообщение..."
+              value={messageText}
+              onChange={(e) => setMessageText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
+              className="rounded-full bg-muted/50 border-0 h-9 pr-10 text-sm"
+            />
+          </div>
+
+          {messageText.trim() ? (
+            <motion.div
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0, opacity: 0 }}
+              transition={{ duration: 0.15 }}
+            >
+              <Button
+                size="icon"
+                className="shrink-0 rounded-full size-9"
+                onClick={handleSend}
+              >
+                <Send className="size-4" />
+              </Button>
+            </motion.div>
+          ) : (
+            <Button variant="ghost" size="icon" className="shrink-0 rounded-full">
+              <Mic className="size-5" />
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -103,7 +103,7 @@ function DashboardTab() {
         <CardContent className="pb-4">
           <div className="flex items-end gap-2 h-32">
             {weeklyData.map((val, i) => (
-              <div key={i} className="flex-1 flex flex-col items-center gap-1">
+              <div key={`weekly-${i}`} className="flex-1 flex flex-col items-center gap-1">
                 <motion.div
                   className="w-full rounded-t-md bg-primary/80"
                   initial={{ height: 0 }}
@@ -124,7 +124,7 @@ function DashboardTab() {
         </CardHeader>
         <CardContent className="p-0">
           {recentActivity.map((item, i) => (
-            <div key={i}>
+            <div key={`activity-${i}`}>
               <div className="flex items-center gap-3 px-4 py-2.5">
                 <div className="size-8 rounded-lg bg-muted flex items-center justify-center shrink-0">
                   <item.icon className="size-4 text-muted-foreground" />
@@ -270,8 +270,8 @@ function ModerationTab() {
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-2 mb-3">
-            {keywords.map(kw => (
-              <Badge key={kw} variant="secondary" className="gap-1">
+            {keywords.map((kw, kwIdx) => (
+              <Badge key={`keyword-${kwIdx}-${kw}`} variant="secondary" className="gap-1">
                 {kw}
                 <button onClick={() => removeKeyword(kw)} className="hover:text-destructive">
                   <X className="size-3" />
@@ -411,7 +411,7 @@ function UsersTab() {
                 <div>
                   <p className="text-xs font-medium text-muted-foreground mb-2">История нарушений</p>
                   {violationHistory.map((v, i) => (
-                    <div key={i} className="flex items-center justify-between py-1.5 text-xs">
+                    <div key={`violation-${i}`} className="flex items-center justify-between py-1.5 text-xs">
                       <div>
                         <span className="text-muted-foreground mr-2">{v.date}</span>
                         <span>{v.reason}</span>
@@ -557,7 +557,7 @@ function ContentTab() {
           </CardHeader>
           <CardContent className="p-0">
             {section.items.map((item, i) => (
-              <div key={item.name}>
+              <div key={`section-item-${section.title}-${i}`}>
                 <div className="flex items-center justify-between px-4 py-2.5">
                   <span className="text-sm">{item.name}</span>
                   <div className="flex items-center gap-2">
@@ -629,7 +629,7 @@ function PlatformTab() {
         </CardHeader>
         <CardContent className="p-0">
           {Object.entries(features).map(([name, enabled], i) => (
-            <div key={name}>
+            <div key={`feature-${name}`}>
               <div className="flex items-center justify-between px-4 py-3">
                 <span className="text-sm">{name}</span>
                 <Switch
@@ -729,7 +729,7 @@ function PlatformTab() {
         </CardHeader>
         <CardContent className="p-0">
           {moderatorLogs.map((log, i) => (
-            <div key={i}>
+            <div key={`modlog-${i}`}>
               <div className="px-4 py-2.5">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-semibold text-primary">{log.mod}</span>

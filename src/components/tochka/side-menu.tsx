@@ -17,6 +17,7 @@ import {
   Briefcase,
   Mic,
   Trophy,
+  Wallet,
 } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { getKodexLevelProgress, getKodexLevelBadgeClass, formatNumber } from '@/lib/utils-tochka'
@@ -36,7 +37,7 @@ interface MenuItem {
 }
 
 export function SideMenu() {
-  const { sideMenuOpen, setSideMenuOpen, currentUser, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen } = useAppStore()
+  const { sideMenuOpen, setSideMenuOpen, currentUser, closeAllOverlays, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen, setWalletOpen, setVolunteerOpen } = useAppStore()
   const { theme, setTheme } = useTheme()
   const isAdmin = currentUser.badges.includes('admin')
 
@@ -44,10 +45,12 @@ export function SideMenu() {
 
   const menuItems: MenuItem[] = [
     { icon: FileText, label: 'Мои черновики', section: 'Контент' },
-    { icon: Briefcase, label: '💼 Дело', action: () => { setSideMenuOpen(false); setBusinessOpen(true) } },
-    { icon: Mic, label: '🎙️ Комнаты', action: () => { setSideMenuOpen(false); setRoomsOpen(true) } },
-    { icon: Trophy, label: '🏆 Кодекс', action: () => { setSideMenuOpen(false); setKodexOpen(true) } },
-    { icon: Store, label: 'Кодекс-магазин', action: () => { setSideMenuOpen(false); setShopOpen(true) }, section: 'Социальное' },
+    { icon: Briefcase, label: '💼 Дело', action: () => { closeAllOverlays(); setBusinessOpen(true) } },
+    { icon: Mic, label: '🎙️ Комнаты', action: () => { closeAllOverlays(); setRoomsOpen(true) } },
+    { icon: Trophy, label: '🏆 Кодекс', action: () => { closeAllOverlays(); setKodexOpen(true) } },
+    { icon: Wallet, label: '💰 Кошелёк', action: () => { closeAllOverlays(); setWalletOpen(true) } },
+    { icon: Heart, label: '❤️ Добрые дела', action: () => { closeAllOverlays(); setVolunteerOpen(true) } },
+    { icon: Store, label: 'Кодекс-магазин', action: () => { closeAllOverlays(); setShopOpen(true) }, section: 'Социальное' },
     { icon: Star, label: 'Избранное' },
     { icon: Heart, label: 'Закладки' },
     { icon: Target, label: 'Цели и сезон' },
@@ -59,11 +62,11 @@ export function SideMenu() {
       toggle: true,
       action: () => setTheme(theme === 'dark' ? 'light' : 'dark'),
     },
-    { icon: Bell, label: 'Уведомления', action: () => { setSideMenuOpen(false); setNotificationsOpen(true) } },
+    { icon: Bell, label: 'Уведомления', action: () => { closeAllOverlays(); setNotificationsOpen(true) } },
   ]
 
   const adminItems: MenuItem[] = [
-    { icon: Shield, label: 'Администрирование', action: () => { setSideMenuOpen(false); setAdminPanelOpen(true) } },
+    { icon: Shield, label: 'Администрирование', action: () => { closeAllOverlays(); setAdminPanelOpen(true) } },
   ]
 
   // Track which items have section headers
@@ -130,7 +133,7 @@ export function SideMenu() {
             if (item.section) lastSection = item.section
 
             return (
-              <div key={item.label}>
+              <div key={`menu-${item.label}`}>
                 {showSection && (
                   <p className="px-5 py-2 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                     {item.section}
@@ -165,7 +168,7 @@ export function SideMenu() {
               </p>
               {adminItems.map((item) => (
                 <button
-                  key={item.label}
+                  key={`admin-${item.label}`}
                   onClick={item.action}
                   className="menu-item-accent flex items-center gap-3 w-full px-5 py-3 text-sm text-foreground hover:bg-accent transition-all"
                 >

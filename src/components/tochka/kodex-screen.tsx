@@ -137,7 +137,7 @@ function Podium({ top3 }: { top3: LeaderboardUser[] }) {
     <div className="flex items-end justify-center gap-3 pt-6 pb-4">
       {podiumOrder.map((user, idx) => (
         <motion.div
-          key={user.id}
+          key={`podium-${user.id}`}
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: idx * 0.1 }}
@@ -422,7 +422,7 @@ export function KodexScreen() {
                   <div className="space-y-1 mt-2">
                     {leaderboardUsers.map((user) => (
                       <LeaderboardRow
-                        key={user.id}
+                        key={`lb-row-${user.id}`}
                         user={user}
                         isCurrentUser={user.id === 'lb-12'}
                       />
