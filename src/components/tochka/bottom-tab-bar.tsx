@@ -17,7 +17,7 @@ export function BottomTabBar() {
   const { activeTab, setActiveTab, setCreateModalOpen, unreadMessages, setActiveChatId } = useAppStore()
 
   return (
-    <div className="bottom-tab-bar">
+    <div className="bottom-tab-bar frosted-tab-bar tab-bar-top-gradient">
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id
         const isCreate = tab.id === 'create'
@@ -31,9 +31,9 @@ export function BottomTabBar() {
               aria-label={tab.label}
             >
               <motion.div
-                className="bottom-tab-create create-btn-glow"
-                whileTap={{ scale: 0.9 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                className="bottom-tab-create create-pulse-glow"
+                whileTap={{ scale: 0.88 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 15 }}
               >
                 <Plus className="size-6" />
               </motion.div>
@@ -48,22 +48,25 @@ export function BottomTabBar() {
           <motion.button
             key={tab.id}
             onClick={() => { setActiveTab(tab.id); if (tab.id !== 'messages') setActiveChatId(null); }}
-            className={cn('bottom-tab-item', isActive && 'active')}
+            className={cn('bottom-tab-item press-scale', isActive && 'active')}
             aria-label={tab.label}
-            whileTap={{ scale: 0.9 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+            whileTap={{ scale: 0.85 }}
+            transition={{ type: 'spring', stiffness: 500, damping: 15 }}
           >
             <div className="relative">
               <motion.div
-                animate={{ color: isActive ? 'var(--primary)' : 'var(--muted-foreground)' }}
-                transition={{ duration: 0.2 }}
+                animate={{
+                  color: isActive ? 'var(--primary)' : 'var(--muted-foreground)',
+                  scale: isActive ? 1.08 : 1,
+                }}
+                transition={{ type: 'spring', stiffness: 400, damping: 20 }}
               >
                 <tab.icon className="size-5" />
               </motion.div>
-              {/* Active indicator dot above icon */}
+              {/* Active indicator dot below icon - with pulse animation */}
               {isActive && (
                 <motion.div
-                  className="absolute -top-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"
+                  className="active-tab-dot"
                   layoutId="tab-dot"
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
@@ -71,14 +74,18 @@ export function BottomTabBar() {
                 />
               )}
               {tab.id === 'messages' && unreadMessages > 0 && (
-                <span className="notification-badge notification-badge-pulse">
+                <span className="notification-badge notification-intense-pulse">
                   {unreadMessages > 99 ? '99+' : unreadMessages}
                 </span>
               )}
             </div>
             <motion.span
-              animate={{ color: isActive ? 'var(--primary)' : 'var(--muted-foreground)' }}
+              animate={{
+                color: isActive ? 'var(--primary)' : 'var(--muted-foreground)',
+                fontWeight: isActive ? 600 : 500,
+              }}
               transition={{ duration: 0.2 }}
+              className="text-[10px]"
             >
               {tab.label}
             </motion.span>

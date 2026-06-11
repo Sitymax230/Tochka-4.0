@@ -1231,6 +1231,86 @@ export function getStoriesWithUsers(): StoryWithUser[] {
 }
 
 // --------------------------------------------
+// Comments (15+ per post, with nested replies)
+// --------------------------------------------
+export interface Comment {
+  id: string;
+  postId: string;
+  userId: string;
+  text: string;
+  timestamp: string;
+  likesCount: number;
+  replyToId: string | null; // null = top-level comment, string = reply to another comment
+}
+
+export const comments: Comment[] = [
+  // Comments for post-1
+  { id: 'comment-1', postId: 'post-1', userId: 'user-2', text: 'Обалденный вид! 😍 Москва сверху — это что-то невероятное', timestamp: '2025-03-04T09:15:00Z', likesCount: 12, replyToId: null },
+  { id: 'comment-2', postId: 'post-1', userId: 'user-3', text: 'Где именно снимал? Хочу туда же!', timestamp: '2025-03-04T09:30:00Z', likesCount: 5, replyToId: null },
+  { id: 'comment-3', postId: 'post-1', userId: 'user-1', text: 'С Москва-Сити, 56 этаж 🏙️ Рекомендую!', timestamp: '2025-03-04T09:45:00Z', likesCount: 8, replyToId: 'comment-2' },
+  { id: 'comment-4', postId: 'post-1', userId: 'user-5', text: 'Круто! Я тоже фоткаю города, но у нас в Екб попроще виды 😅', timestamp: '2025-03-04T10:00:00Z', likesCount: 3, replyToId: null },
+  { id: 'comment-5', postId: 'post-1', userId: 'user-4', text: 'Фотографии потрясающие! Подскажи, на что снимаешь?', timestamp: '2025-03-04T10:20:00Z', likesCount: 7, replyToId: null },
+  { id: 'comment-6', postId: 'post-1', userId: 'user-1', text: 'Sony A7 IV, объектив 24-70 GM 👌', timestamp: '2025-03-04T10:35:00Z', likesCount: 4, replyToId: 'comment-5' },
+  { id: 'comment-7', postId: 'post-1', userId: 'user-6', text: 'Так красиво! Я тоже хочу в Москву 😭', timestamp: '2025-03-04T11:00:00Z', likesCount: 2, replyToId: null },
+  { id: 'comment-8', postId: 'post-1', userId: 'user-9', text: 'Утро + Москва + фото = идеально 💯', timestamp: '2025-03-04T11:30:00Z', likesCount: 6, replyToId: null },
+  { id: 'comment-9', postId: 'post-1', userId: 'user-8', text: 'А.playlist есть для таких съёмок? В наушниках что слушал? 🎵', timestamp: '2025-03-04T12:00:00Z', likesCount: 1, replyToId: null },
+  { id: 'comment-10', postId: 'post-1', userId: 'user-10', text: 'Была в 30 городах мира, но Москва утром — особенная 🌅', timestamp: '2025-03-04T12:30:00Z', likesCount: 9, replyToId: null },
+  { id: 'comment-11', postId: 'post-1', userId: 'user-7', text: 'Отличный контент! Можно использовать для промо?', timestamp: '2025-03-04T13:00:00Z', likesCount: 0, replyToId: null },
+  { id: 'comment-12', postId: 'post-1', userId: 'user-1', text: 'Конечно, пиши в личку договоримся 🤝', timestamp: '2025-03-04T13:15:00Z', likesCount: 2, replyToId: 'comment-11' },
+  { id: 'comment-13', postId: 'post-1', userId: 'user-11', text: 'Лайк за Москва-Сити! Я тоже там был на выходных', timestamp: '2025-03-04T14:00:00Z', likesCount: 3, replyToId: null },
+  { id: 'comment-14', postId: 'post-1', userId: 'user-12', text: 'Просто магия города ✨ Фотографы — настоящие художники', timestamp: '2025-03-04T14:30:00Z', likesCount: 5, replyToId: null },
+  { id: 'comment-15', postId: 'post-1', userId: 'user-13', text: 'Каждый раз когда вижу такие фото — хочу переехать в Москву 😂', timestamp: '2025-03-04T15:00:00Z', likesCount: 11, replyToId: null },
+  { id: 'comment-16', postId: 'post-1', userId: 'user-15', text: 'Подписался! Жду ещё таких кадров 🔥', timestamp: '2025-03-04T16:00:00Z', likesCount: 1, replyToId: null },
+
+  // Comments for post-2
+  { id: 'comment-17', postId: 'post-2', userId: 'user-1', text: 'Мария, как всегда на высоте! 🎬', timestamp: '2025-03-04T07:30:00Z', likesCount: 15, replyToId: null },
+  { id: 'comment-18', postId: 'post-2', userId: 'user-4', text: 'Подписалась на канал, контент огонь!', timestamp: '2025-03-04T08:00:00Z', likesCount: 8, replyToId: null },
+  { id: 'comment-19', postId: 'post-2', userId: 'user-2', text: 'Спасибо всем за поддержку! ❤️ Новое видео завтра!', timestamp: '2025-03-04T08:30:00Z', likesCount: 22, replyToId: 'comment-18' },
+  { id: 'comment-20', postId: 'post-2', userId: 'user-6', text: 'Где можно посмотреть полный ролик?', timestamp: '2025-03-04T09:00:00Z', likesCount: 3, replyToId: null },
+  { id: 'comment-21', postId: 'post-2', userId: 'user-2', text: 'Ссылка в профиле! 😊', timestamp: '2025-03-04T09:10:00Z', likesCount: 5, replyToId: 'comment-20' },
+  { id: 'comment-22', postId: 'post-2', userId: 'user-9', text: 'Дизайн — это не просто красиво, это образ мышления 💡', timestamp: '2025-03-04T10:00:00Z', likesCount: 7, replyToId: null },
+  { id: 'comment-23', postId: 'post-2', userId: 'user-14', text: 'Наконец-то качественный контент про дизайн на русском!', timestamp: '2025-03-04T11:00:00Z', likesCount: 10, replyToId: null },
+
+  // Comments for post-3
+  { id: 'comment-24', postId: 'post-3', userId: 'user-3', text: 'Только что вышел новый релиз Rust 2025! 🦀', timestamp: '2025-03-04T06:30:00Z', likesCount: 18, replyToId: null },
+  { id: 'comment-25', postId: 'post-3', userId: 'user-1', text: 'А на Python когда перенесёшь? 😄', timestamp: '2025-03-04T07:00:00Z', likesCount: 6, replyToId: null },
+  { id: 'comment-26', postId: 'post-3', userId: 'user-3', text: 'Никогда! Rust — любовь с первого компиляла 🦀❤️', timestamp: '2025-03-04T07:15:00Z', likesCount: 14, replyToId: 'comment-25' },
+  { id: 'comment-27', postId: 'post-3', userId: 'user-7', text: 'Как начинающий предприниматель, хочу сказать — код это актив 💼', timestamp: '2025-03-04T08:00:00Z', likesCount: 2, replyToId: null },
+  { id: 'comment-28', postId: 'post-3', userId: 'user-13', text: 'Кто хочет вместе пойти на митап в Казань?', timestamp: '2025-03-04T09:00:00Z', likesCount: 9, replyToId: null },
+
+  // Comments for post-4
+  { id: 'comment-29', postId: 'post-4', userId: 'user-2', text: 'Елена, ваш подкаст буквально изменил мою жизнь! 🙏', timestamp: '2025-03-04T05:30:00Z', likesCount: 25, replyToId: null },
+  { id: 'comment-30', postId: 'post-4', userId: 'user-4', text: 'Это лучшее, что я слышала! Спасибо 💜', timestamp: '2025-03-04T06:00:00Z', likesCount: 18, replyToId: 'comment-29' },
+  { id: 'comment-31', postId: 'post-4', userId: 'user-6', text: 'Какая книга про психологию посоветуете для начинающих?', timestamp: '2025-03-04T07:00:00Z', likesCount: 4, replyToId: null },
+  { id: 'comment-32', postId: 'post-4', userId: 'user-4', text: '"Психология влияния" Чалдини — мастрид! 📚', timestamp: '2025-03-04T07:15:00Z', likesCount: 11, replyToId: 'comment-31' },
+
+  // Generic comments for any post
+  { id: 'comment-33', postId: 'post-5', userId: 'user-1', text: 'Екатеринбург в кадре — уже лайк! 🏙️', timestamp: '2025-03-04T10:00:00Z', likesCount: 7, replyToId: null },
+  { id: 'comment-34', postId: 'post-5', userId: 'user-10', text: 'Уличная фотография — это целое искусство', timestamp: '2025-03-04T11:00:00Z', likesCount: 5, replyToId: null },
+  { id: 'comment-35', postId: 'post-6', userId: 'user-8', text: 'Музыка спасает мир 🌍🎵', timestamp: '2025-03-04T12:00:00Z', likesCount: 9, replyToId: null },
+  { id: 'comment-36', postId: 'post-7', userId: 'user-7', text: 'Магазин в Точке — лучшее решение для бизнеса!', timestamp: '2025-03-04T09:00:00Z', likesCount: 4, replyToId: null },
+  { id: 'comment-37', postId: 'post-8', userId: 'user-9', text: 'Фитнес — это стиль жизни! 💪', timestamp: '2025-03-04T08:00:00Z', likesCount: 6, replyToId: null },
+  { id: 'comment-38', postId: 'post-8', userId: 'user-1', text: 'Какой план тренировок посоветуешь для новичков?', timestamp: '2025-03-04T08:30:00Z', likesCount: 3, replyToId: null },
+  { id: 'comment-39', postId: 'post-8', userId: 'user-9', text: 'Начни с 3 дней в неделю, базовые упражнения! 🏋️', timestamp: '2025-03-04T08:45:00Z', likesCount: 8, replyToId: 'comment-38' },
+  { id: 'comment-40', postId: 'post-9', userId: 'user-10', text: '30 стран — это вдохновляет! 🌍✈️', timestamp: '2025-03-04T14:00:00Z', likesCount: 13, replyToId: null },
+]
+
+export interface CommentWithUser extends Comment {
+  user: User;
+}
+
+export function getCommentsWithUsers(postId: string): CommentWithUser[] {
+  return comments
+    .filter((comment) => comment.postId === postId)
+    .map((comment) => {
+      const user = getUserById(comment.userId);
+      if (!user) return null;
+      return { ...comment, user };
+    })
+    .filter((c): c is CommentWithUser => c !== null);
+}
+
+// --------------------------------------------
 // Helper: Get posts with user data
 // --------------------------------------------
 export interface PostWithUser extends Post {

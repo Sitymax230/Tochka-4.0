@@ -22,6 +22,10 @@ import { RoomsScreen } from '@/components/tochka/rooms-screen'
 import { KodexScreen } from '@/components/tochka/kodex-screen'
 import { WalletScreen } from '@/components/tochka/wallet-screen'
 import { VolunteerScreen } from '@/components/tochka/volunteer-screen'
+import { PostDetail } from '@/components/tochka/post-detail'
+import { StoryViewer } from '@/components/tochka/story-viewer'
+import { OnboardingScreen } from '@/components/tochka/onboarding-screen'
+import { UserProfileView } from '@/components/tochka/user-profile-view'
 
 // Splash Screen Component
 function SplashScreen() {
@@ -109,7 +113,7 @@ function SplashScreen() {
 }
 
 export default function Home() {
-  const { activeTab, audioPlayerOpen } = useAppStore()
+  const { activeTab, audioPlayerOpen, storyViewerOpen } = useAppStore()
   const [showSplash, setShowSplash] = useState(true)
 
   useEffect(() => {
@@ -163,6 +167,18 @@ export default function Home() {
 
       {/* Volunteer Overlay */}
       <VolunteerScreen />
+
+      {/* Post Detail Overlay */}
+      <PostDetail />
+
+      {/* Story Viewer (full-screen overlay) */}
+      <StoryViewer key={storyViewerOpen ? 'open' : 'closed'} />
+
+      {/* User Profile View (full-screen overlay) */}
+      <UserProfileView />
+
+      {/* Onboarding Screen (full-screen overlay, shown on first visit) */}
+      <OnboardingScreen />
 
       {/* App Header - shown on Home tab */}
       {activeTab === 'home' && <AppHeader />}

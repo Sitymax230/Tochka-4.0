@@ -1224,3 +1224,406 @@
   width: 180px;
   height: 180px;
 }
+
+/* ============================================
+   R2-C ENHANCED VISUAL POLISH UTILITIES
+   ============================================ */
+
+/* --- Glass Card - Premium Glass Morphism --- */
+.glass-card {
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+}
+
+.dark .glass-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+/* --- Tochka Glow - Subtle Primary Color Glow/Shadow --- */
+.tochka-glow {
+  box-shadow: 0 0 20px rgba(108, 92, 231, 0.15), 0 4px 12px rgba(108, 92, 231, 0.1);
+}
+
+.dark .tochka-glow {
+  box-shadow: 0 0 24px rgba(108, 92, 231, 0.25), 0 4px 14px rgba(108, 92, 231, 0.18);
+}
+
+/* --- Shimmer - Sleek Loading Shimmer Animation --- */
+@keyframes shimmer-move {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.3) 40%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(255, 255, 255, 0.3) 60%,
+    transparent 100%
+  );
+  animation: shimmer-move 2s ease-in-out infinite;
+}
+
+.dark .shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 40%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.08) 60%,
+    transparent 100%
+  );
+}
+
+/* --- Gradient Text - Animated Gradient on Text --- */
+@keyframes gradient-text-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradient-text-flow 4s ease infinite;
+}
+
+/* --- Hover Lift - Scale + Enhanced Shadow on Hover --- */
+.hover-lift {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+.dark .hover-lift:hover {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* --- Press Scale - Active Press Down Scale Effect --- */
+.press-scale {
+  transition: transform 0.1s ease;
+}
+
+.press-scale:active {
+  transform: scale(0.95);
+}
+
+/* --- Fade In Up - Smooth Entrance Animation --- */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: fade-in-up 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* --- Frosted Tab Bar - Enhanced frosted glass for tab bar --- */
+.frosted-tab-bar {
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(255, 255, 255, 0.72);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark .frosted-tab-bar {
+  background: rgba(20, 15, 45, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* --- Active Tab Dot - Animated indicator under active tab --- */
+@keyframes active-dot-pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; }
+  50% { transform: translateX(-50%) scale(1.4); opacity: 0.7; }
+}
+
+.active-tab-dot {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: active-dot-pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(108, 92, 231, 0.5);
+}
+
+/* --- Create Button Pulsing Glow - Enhanced pulsing for create button --- */
+@keyframes create-pulse-glow {
+  0%, 100% {
+    box-shadow: 0 4px 12px rgba(108, 92, 231, 0.4), 0 0 0 0 rgba(108, 92, 231, 0);
+  }
+  50% {
+    box-shadow: 0 4px 20px rgba(108, 92, 231, 0.6), 0 0 24px rgba(108, 92, 231, 0.3);
+  }
+}
+
+.create-pulse-glow {
+  animation: create-pulse-glow 2.5s ease-in-out infinite;
+}
+
+/* --- Frosted Menu - Frosted glass for side menu --- */
+.frosted-menu {
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background: rgba(255, 255, 255, 0.78) !important;
+}
+
+.dark .frosted-menu {
+  background: rgba(20, 15, 45, 0.88) !important;
+}
+
+/* --- Gradient Avatar Border - Kodex level color ring --- */
+.gradient-avatar-border {
+  position: relative;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(135deg, #6C5CE7, #a29bfe, #fd79a8);
+}
+
+.dark .gradient-avatar-border {
+  background: linear-gradient(135deg, #6C5CE7, #fd79a8, #a29bfe);
+}
+
+/* --- Menu Item Hover Slide Indicator --- */
+.menu-item-slide {
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+}
+
+.menu-item-slide::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%) scaleY(0);
+  width: 3px;
+  height: 60%;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #6C5CE7, #fd79a8);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.menu-item-slide:hover::before {
+  transform: translateY(-50%) scaleY(1);
+}
+
+.menu-item-slide::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(108, 92, 231, 0.08), transparent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.menu-item-slide:hover::after {
+  opacity: 1;
+}
+
+/* --- Gradient Section Divider --- */
+.gradient-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(108, 92, 231, 0.3), rgba(253, 121, 168, 0.3), transparent);
+  margin: 8px 20px;
+}
+
+/* --- Frosted Header - Frosted glass for app header --- */
+.frosted-header {
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.dark .frosted-header {
+  background: rgba(20, 15, 45, 0.82);
+}
+
+/* --- Header Border Gradient --- */
+.header-border-gradient {
+  position: relative;
+}
+
+.header-border-gradient::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(108, 92, 231, 0.25), rgba(253, 121, 168, 0.2), transparent);
+}
+
+/* --- Notification Badge Intense Pulse --- */
+@keyframes notification-intense-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+  }
+  50% {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+}
+
+.notification-intense-pulse {
+  animation: notification-intense-pulse 1.8s ease-in-out infinite;
+}
+
+/* --- Post Card Shadow Hover --- */
+.post-card-shadow {
+  transition: box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.dark .post-card-shadow {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.post-card-shadow:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.05);
+  transform: translateY(-2px);
+}
+
+.dark .post-card-shadow:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 4px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* --- Reaction Bounce Animation --- */
+@keyframes reaction-bounce {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.25); }
+  50% { transform: scale(0.9); }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.reaction-bounce {
+  animation: reaction-bounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* --- Image Shimmer Loading - Placeholder shimmer for images --- */
+@keyframes image-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.image-shimmer-loading {
+  background: linear-gradient(
+    90deg,
+    rgba(108, 92, 231, 0.08) 25%,
+    rgba(162, 155, 254, 0.15) 37%,
+    rgba(108, 92, 231, 0.08) 63%
+  );
+  background-size: 200% 100%;
+  animation: image-shimmer 1.8s ease-in-out infinite;
+}
+
+.dark .image-shimmer-loading {
+  background: linear-gradient(
+    90deg,
+    rgba(108, 92, 231, 0.15) 25%,
+    rgba(162, 155, 254, 0.25) 37%,
+    rgba(108, 92, 231, 0.15) 63%
+  );
+  background-size: 200% 100%;
+  animation: image-shimmer 1.8s ease-in-out infinite;
+}
+
+/* --- Clip Gradient Overlay Hover - Intensifies on hover --- */
+.clip-gradient-overlay {
+  transition: opacity 0.3s ease;
+  opacity: 0.5;
+}
+
+.clip-card-wrapper:hover .clip-gradient-overlay {
+  opacity: 0.75;
+}
+
+/* --- Play Button Pulse --- */
+@keyframes play-pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
+  }
+}
+
+.play-pulse {
+  animation: play-pulse 2.5s ease-in-out infinite;
+}
+
+/* --- Clip Parallax Background --- */
+.clip-parallax-bg {
+  transition: transform 0.3s ease-out;
+  transform-origin: center center;
+}
+
+.clip-card-wrapper:hover .clip-parallax-bg {
+  transform: scale(1.05);
+}
+
+/* --- More Menu Smooth Scale - For dropdown menus --- */
+@keyframes more-menu-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.more-menu-smooth {
+  animation: more-menu-enter 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* --- Tab Bar Separator Gradient Line --- */
+.tab-bar-top-gradient {
+  position: relative;
+}
+
+.tab-bar-top-gradient::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(108, 92, 231, 0.2), rgba(253, 121, 168, 0.15), transparent);
+  z-index: 1;
+}

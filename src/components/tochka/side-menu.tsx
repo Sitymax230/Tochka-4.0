@@ -20,7 +20,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
-import { getKodexLevelProgress, getKodexLevelBadgeClass, formatNumber } from '@/lib/utils-tochka'
+import { getKodexLevelProgress, getKodexLevelBadgeClass, formatNumber, getKodexLevelColor } from '@/lib/utils-tochka'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -42,6 +42,7 @@ export function SideMenu() {
   const isAdmin = currentUser.badges.includes('admin')
 
   const kodexProgress = getKodexLevelProgress(currentUser.kodexPoints)
+  const kodexColor = getKodexLevelColor(currentUser.kodexLevel)
 
   const menuItems: MenuItem[] = [
     { icon: FileText, label: 'Мои черновики', section: 'Контент' },
@@ -74,19 +75,32 @@ export function SideMenu() {
 
   return (
     <Sheet open={sideMenuOpen} onOpenChange={setSideMenuOpen}>
-      <SheetContent side="left" className="w-[300px] sm:w-[340px] p-0 flex flex-col">
+      <SheetContent side="left" className="w-[300px] sm:w-[340px] p-0 flex flex-col frosted-menu">
         <SheetHeader className="p-0">
           <SheetTitle className="sr-only">Меню</SheetTitle>
           <SheetDescription className="sr-only">Навигационное меню приложения</SheetDescription>
         </SheetHeader>
 
-        {/* User Profile Header - Animated gradient */}
-        <div className="tochka-gradient-animated p-6 pt-12 pb-5">
-          <div className="flex items-center gap-3">
-            <Avatar className="size-14 border-2 border-white/30">
-              <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
-              <AvatarFallback>{currentUser.name.slice(0, 2).toUpperCase()}</AvatarFallback>
-            </Avatar>
+        {/* User Profile Header - Animated gradient with frosted overlay */}
+        <div className="tochka-gradient-animated p-6 pt-12 pb-5 relative">
+          {/* Subtle glass overlay for depth */}
+          <div className="absolute inset-0 bg-black/5" />
+          
+          <div className="relative flex items-center gap-3">
+            {/* Avatar with gradient border matching Kodex level */}
+            <div
+              className="gradient-avatar-border shrink-0"
+              style={{
+                background: `linear-gradient(135deg, ${kodexColor}, #a29bfe, #fd79a8)`,
+                padding: '3px',
+                borderRadius: '50%',
+              }}
+            >
+              <Avatar className="size-13 border-2 border-white/20" style={{ width: '52px', height: '52px' }}>
+                <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+                <AvatarFallback>{currentUser.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+            </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-white text-base truncate">
                 {currentUser.name}
@@ -106,12 +120,12 @@ export function SideMenu() {
           </div>
 
           {/* Kodex Progress Bar - Gradient fill */}
-          <div className="mt-4">
+          <div className="relative mt-4">
             <div className="flex justify-between items-center text-[11px] text-white/80 mb-1.5">
               <span>Уровень {currentUser.kodexLevel}</span>
               <span>{kodexProgress.percentage}% до след.</span>
             </div>
-            <div className="h-2 bg-white/20 rounded-full overflow-hidden">
+            <div className="h-2 bg-white/20 rounded-full overflow-hidden backdrop-blur-sm">
               <div
                 className="h-full rounded-full progress-gradient transition-all duration-500"
                 style={{ width: `${kodexProgress.percentage}%` }}
@@ -120,33 +134,39 @@ export function SideMenu() {
           </div>
 
           {/* Stats Row */}
-          <div className="flex gap-4 mt-4 text-white/90 text-xs">
+          <div className="relative flex gap-4 mt-4 text-white/90 text-xs">
             <span><strong className="text-white">{formatNumber(currentUser.followers)}</strong> подписчиков</span>
             <span><strong className="text-white">{formatNumber(currentUser.following)}</strong> подписок</span>
           </div>
         </div>
 
+        {/* Gradient Divider after header */}
+        <div className="gradient-divider" />
+
         {/* Menu Items */}
-        <div className="flex-1 overflow-y-auto py-2">
-          {menuItems.map((item) => {
+        <div className="flex-1 overflow-y-auto py-1">
+          {menuItems.map((item, idx) => {
             const showSection = item.section && item.section !== lastSection
             if (item.section) lastSection = item.section
 
             return (
-              <div key={`menu-${item.label}`}>
+              <div key={`menu-${item.label}-${idx}`}>
                 {showSection && (
-                  <p className="px-5 py-2 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-                    {item.section}
-                  </p>
+                  <>
+                    <div className="gradient-divider" />
+                    <p className="px-5 py-2 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                      {item.section}
+                    </p>
+                  </>
                 )}
                 <button
                   onClick={item.action}
-                  className="menu-item-accent flex items-center gap-3 w-full px-5 py-3 text-sm text-foreground hover:bg-accent transition-all"
+                  className="menu-item-slide flex items-center gap-3 w-full px-5 py-3 text-sm text-foreground hover:bg-accent/50 transition-all"
                 >
                   <item.icon className="size-5 text-muted-foreground" />
-                  <span>{item.label}</span>
+                  <span className="relative z-10">{item.label}</span>
                   {item.toggle && (
-                    <div className="ml-auto">
+                    <div className="ml-auto relative z-10">
                       {theme === 'dark' ? (
                         <Moon className="size-4 text-primary" />
                       ) : (
@@ -162,7 +182,7 @@ export function SideMenu() {
           {/* Admin Section */}
           {isAdmin && (
             <>
-              <Separator className="my-2" />
+              <div className="gradient-divider" />
               <p className="px-5 py-2 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Администрирование
               </p>
@@ -170,26 +190,26 @@ export function SideMenu() {
                 <button
                   key={`admin-${item.label}`}
                   onClick={item.action}
-                  className="menu-item-accent flex items-center gap-3 w-full px-5 py-3 text-sm text-foreground hover:bg-accent transition-all"
+                  className="menu-item-slide flex items-center gap-3 w-full px-5 py-3 text-sm text-foreground hover:bg-accent/50 transition-all"
                 >
                   <item.icon className="size-5 text-primary" />
-                  <span>{item.label}</span>
+                  <span className="relative z-10">{item.label}</span>
                 </button>
               ))}
             </>
           )}
 
-          <Separator className="my-2" />
+          <div className="gradient-divider" />
 
-          <button className="menu-item-accent flex items-center gap-3 w-full px-5 py-3 text-sm text-destructive hover:bg-destructive/10 transition-all">
+          <button className="menu-item-slide flex items-center gap-3 w-full px-5 py-3 text-sm text-destructive hover:bg-destructive/10 transition-all">
             <LogOut className="size-5" />
-            <span>Выйти</span>
+            <span className="relative z-10">Выйти</span>
           </button>
         </div>
 
         {/* Footer */}
         <div className="p-5 border-t border-border">
-          <p className="text-xs font-semibold text-muted-foreground">
+          <p className="text-xs font-semibold gradient-text">
             Точка 4.0
           </p>
           <p className="text-[11px] text-muted-foreground/70 mt-0.5">

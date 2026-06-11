@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MoreHorizontal, MapPin, MessageCircle, Share2, Coins, Bookmark, Link2, Flag, EyeOff, Pin } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
+import { useAppStore } from '@/stores/app-store'
 import type { PostWithUser } from '@/lib/mock-data'
 import { formatRelativeTime, formatNumber, cn, getKodexLevelColor } from '@/lib/utils-tochka'
 
@@ -27,6 +28,20 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   const [reactions, setReactions] = useState(post.reactions)
   const [activeReactions, setActiveReactions] = useState<Set<string>>(new Set())
   const [moreMenuOpen, setMoreMenuOpen] = useState(false)
+  const [bouncingKey, setBouncingKey] = useState<string | null>(null)
+  const { setPostDetailOpen, setPostDetailPostId, setUserProfileOpen, setViewingUserId, closeAllOverlays } = useAppStore()
+
+  const openPostDetail = () => {
+    closeAllOverlays()
+    setPostDetailPostId(post.id)
+    setPostDetailOpen(true)
+  }
+
+  const openUserProfile = () => {
+    closeAllOverlays()
+    setViewingUserId(post.user.id)
+    setUserProfileOpen(true)
+  }
 
   const handleReaction = (key: string) => {
     setReactions((prev) => ({
@@ -42,6 +57,9 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
       }
       return next
     })
+    // Trigger bounce animation
+    setBouncingKey(key)
+    setTimeout(() => setBouncingKey(null), 400)
   }
 
   const isLongText = post.text.length > 200
@@ -50,7 +68,7 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   return (
     <motion.div
       className={cn(
-        'tochka-card overflow-hidden tochka-card-hover',
+        'tochka-card overflow-hidden post-card-shadow',
         post.geoTag && 'geo-left-border'
       )}
       initial={{ opacity: 0, y: 20 }}
@@ -73,13 +91,13 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
 
       {/* Header */}
       <div className="flex items-start gap-3 p-4 pb-0">
-        <Avatar className="size-9 shrink-0">
+        <Avatar className="size-9 shrink-0 cursor-pointer hover:opacity-80 transition-opacity" onClick={openUserProfile}>
           <AvatarImage src={post.user.avatar} alt={post.user.name} />
           <AvatarFallback>{post.user.name.slice(0, 2)}</AvatarFallback>
         </Avatar>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="font-semibold text-sm leading-tight truncate">
+            <span className="font-semibold text-sm leading-tight truncate cursor-pointer hover:underline" onClick={openUserProfile}>
               {post.user.name}
             </span>
             {/* Kodex level dot */}
@@ -105,7 +123,7 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
         {/* More button with dropdown */}
         <div className="relative shrink-0">
           <button
-            className="p-1.5 rounded-full hover:bg-muted transition-colors"
+            className="p-1.5 rounded-full hover:bg-muted transition-colors press-scale"
             onClick={() => setMoreMenuOpen(!moreMenuOpen)}
           >
             <MoreHorizontal className="size-5 text-muted-foreground" />
@@ -115,11 +133,11 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setMoreMenuOpen(false)} />
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                  initial={{ opacity: 0, scale: 0.9, y: -4 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: -4 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute right-0 top-full mt-1 z-50 w-52 bg-popover border border-border rounded-xl shadow-lg overflow-hidden"
+                  exit={{ opacity: 0, scale: 0.9, y: -4 }}
+                  transition={{ duration: 0.15, ease: [0.34, 1.56, 0.64, 1] }}
+                  className="more-menu-smooth absolute right-0 top-full mt-1 z-50 w-52 bg-popover border border-border rounded-xl shadow-lg overflow-hidden"
                 >
                   <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-accent transition-colors">
                     <Bookmark className="size-4 text-muted-foreground" />
@@ -148,11 +166,17 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
       {/* Text content */}
       {post.text && (
         <div className="px-4 pt-2">
-          <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-balance">
+          <p
+            className="text-sm leading-relaxed whitespace-pre-wrap break-words text-balance cursor-pointer"
+            onClick={openPostDetail}
+          >
             {displayText}
             {isLongText && !expanded && (
               <button
-                onClick={() => setExpanded(true)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setExpanded(true)
+                }}
                 className="text-primary font-medium ml-1 hover:underline"
               >
                 ещё
@@ -166,9 +190,9 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
       {post.images.length > 0 && (
         <div className="mt-2 px-4">
           {post.images.length === 1 ? (
-            // Single image with gradient placeholder fallback
+            // Single image with shimmer loading placeholder
             <div className="relative overflow-hidden rounded-xl">
-              <div className="image-placeholder aspect-[3/2]">
+              <div className="image-placeholder image-shimmer-loading aspect-[3/2]">
                 <img
                   src={post.images[0]}
                   alt="Post image"
@@ -190,25 +214,26 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
       {/* Separator */}
       <Separator className="mt-3" />
 
-      {/* Reaction row - pill-shaped buttons with glow */}
+      {/* Reaction row - pill-shaped buttons with bounce animation */}
       <div className="flex items-center gap-1 px-3 py-2 overflow-x-auto no-scrollbar">
         {REACTION_EMOJIS.map(({ key, emoji, activeBg, activeColor }) => {
           const isActive = activeReactions.has(key)
+          const isBouncing = bouncingKey === key
           return (
             <motion.button
               key={`reaction-${post.id}-${key}`}
               onClick={() => handleReaction(key)}
               className={cn(
-                'flex items-center gap-1 px-2.5 py-1 rounded-full text-sm transition-all duration-200',
+                'flex items-center gap-1 px-2.5 py-1 rounded-full text-sm transition-all duration-200 press-scale',
                 isActive
                   ? cn(activeBg, activeColor, 'font-medium reaction-glow')
                   : 'text-muted-foreground hover:bg-muted'
               )}
               whileTap={{ scale: 1.15 }}
-              animate={isActive ? { scale: [1, 1.15, 1] } : {}}
+              animate={isBouncing ? { scale: [1, 1.2, 0.9, 1.1, 1] } : {}}
               transition={{ type: 'spring', stiffness: 400, damping: 17 }}
             >
-              <span className="text-base">{emoji}</span>
+              <span className={cn('text-base', isBouncing && 'reaction-bounce')}>{emoji}</span>
               <span className="text-xs">{formatNumber(reactions[key])}</span>
             </motion.button>
           )
@@ -217,15 +242,18 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
 
       {/* Action row */}
       <div className="flex items-center gap-1 px-3 pb-3 text-muted-foreground">
-        <button className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors">
+        <button
+          className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors press-scale"
+          onClick={openPostDetail}
+        >
           <MessageCircle className="size-4" />
           <span>{formatNumber(post.commentsCount)}</span>
         </button>
-        <button className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors">
+        <button className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors press-scale">
           <Share2 className="size-4" />
           <span>{formatNumber(post.sharesCount)}</span>
         </button>
-        <button className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors">
+        <button className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors press-scale">
           <Coins className="size-4" />
           <span>Донат</span>
         </button>
@@ -267,7 +295,7 @@ function ImageCarousel({ images }: { images: string[] }) {
         >
           {images.map((img, i) => (
             <div key={`slide-${i}`} className="w-full shrink-0">
-              <div className="image-placeholder aspect-[3/2] relative">
+              <div className="image-placeholder image-shimmer-loading aspect-[3/2] relative">
                 <img
                   src={img}
                   alt={`Image ${i + 1}`}

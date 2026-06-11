@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { toast } from 'sonner'
 import { Plus } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { useAppStore } from '@/stores/app-store'
@@ -10,6 +9,7 @@ import { cn } from '@/lib/utils-tochka'
 
 export function StoriesRow() {
   const currentUser = useAppStore((s) => s.currentUser)
+  const { setStoryViewerOpen, setStoryViewerIndex, closeAllOverlays } = useAppStore()
   const storiesWithUsers = getStoriesWithUsers()
   const [myStoryPosted] = useState(false) // mock: current user hasn't posted a story
 
@@ -17,8 +17,10 @@ export function StoriesRow() {
   const myStory = storiesWithUsers.find((s) => s.userId === currentUser.id)
   const otherStories = storiesWithUsers.filter((s) => s.userId !== currentUser.id)
 
-  const handleStoryClick = (name: string) => {
-    toast(`Сторис пользователя ${name}`)
+  const handleStoryClick = (storyIndex: number) => {
+    closeAllOverlays()
+    setStoryViewerIndex(storyIndex)
+    setStoryViewerOpen(true)
   }
 
   return (
@@ -26,7 +28,12 @@ export function StoriesRow() {
       <div className="flex gap-3 overflow-x-auto no-scrollbar py-1">
         {/* My Story item */}
         <button
-          onClick={() => handleStoryClick('Вы')}
+          onClick={() => {
+            const myIndex = storiesWithUsers.findIndex((s) => s.userId === currentUser.id)
+            if (myIndex >= 0) {
+              handleStoryClick(myIndex)
+            }
+          }}
           className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
         >
           <div className="relative">
@@ -55,35 +62,38 @@ export function StoriesRow() {
         </button>
 
         {/* Other stories */}
-        {otherStories.map((story) => (
-          <button
-            key={story.id}
-            onClick={() => handleStoryClick(story.user.name)}
-            className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
-          >
-            <div className={story.viewed ? 'story-ring-viewed' : 'story-ring-animated'}>
-              <div className="story-ring-inner">
-                <Avatar
-                  className={cn(
-                    'size-14 transition-opacity',
-                    story.viewed && 'opacity-60'
-                  )}
-                >
-                  <AvatarImage src={story.user.avatar} alt={story.user.name} />
-                  <AvatarFallback>{story.user.name.slice(0, 2)}</AvatarFallback>
-                </Avatar>
-              </div>
-            </div>
-            <span
-              className={cn(
-                'text-[11px] truncate max-w-[64px] text-center leading-tight',
-                story.viewed ? 'text-muted-foreground/50' : 'text-muted-foreground'
-              )}
+        {otherStories.map((story) => {
+          const globalIndex = storiesWithUsers.findIndex((s) => s.id === story.id)
+          return (
+            <button
+              key={story.id}
+              onClick={() => handleStoryClick(globalIndex)}
+              className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
             >
-              {story.user.name.split(' ')[0]}
-            </span>
-          </button>
-        ))}
+              <div className={story.viewed ? 'story-ring-viewed' : 'story-ring-animated'}>
+                <div className="story-ring-inner">
+                  <Avatar
+                    className={cn(
+                      'size-14 transition-opacity',
+                      story.viewed && 'opacity-60'
+                    )}
+                  >
+                    <AvatarImage src={story.user.avatar} alt={story.user.name} />
+                    <AvatarFallback>{story.user.name.slice(0, 2)}</AvatarFallback>
+                  </Avatar>
+                </div>
+              </div>
+              <span
+                className={cn(
+                  'text-[11px] truncate max-w-[64px] text-center leading-tight',
+                  story.viewed ? 'text-muted-foreground/50' : 'text-muted-foreground'
+                )}
+              >
+                {story.user.name.split(' ')[0]}
+              </span>
+            </button>
+          )
+        })}
       </div>
     </div>
   )

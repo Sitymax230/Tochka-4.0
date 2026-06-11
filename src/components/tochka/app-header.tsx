@@ -45,15 +45,15 @@ export function AppHeader() {
   const currentFilterIcon = currentFilter.icon
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between px-4 h-14 bg-background/80 backdrop-blur-lg border-b border-border">
+    <header className="sticky top-0 z-30 flex items-center justify-between px-4 h-14 frosted-header header-border-gradient">
       {/* Left: Avatar with beacon indicator */}
       <button
         onClick={toggleSideMenu}
-        className="flex items-center"
+        className="flex items-center press-scale"
         aria-label="Открыть меню"
       >
         <div className="relative">
-          <Avatar className="size-8 cursor-pointer hover:opacity-80 transition-opacity">
+          <Avatar className="size-8 cursor-pointer hover:opacity-80 transition-opacity ring-2 ring-primary/20">
             <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
             <AvatarFallback className="text-xs">
               {currentUser.name.slice(0, 2).toUpperCase()}
@@ -69,7 +69,7 @@ export function AppHeader() {
       {/* Center: Feed Filter Dropdown */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-accent transition-colors">
+          <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-accent/70 transition-all press-scale">
             <FilterIconDisplay icon={currentFilterIcon} className="size-3.5 text-primary" />
             <span className="font-semibold text-sm">{currentFilterLabel}</span>
             <ChevronDown className="size-3.5 text-muted-foreground" />
@@ -104,8 +104,8 @@ export function AppHeader() {
         <button
           onClick={() => setSearchOpen(!searchOpen)}
           className={cn(
-            'p-2 rounded-full transition-colors',
-            searchOpen ? 'bg-accent text-primary' : 'hover:bg-accent'
+            'p-2 rounded-full transition-all press-scale',
+            searchOpen ? 'bg-accent text-primary' : 'hover:bg-accent/70'
           )}
           aria-label="Поиск"
         >
@@ -113,12 +113,12 @@ export function AppHeader() {
         </button>
         <button
           onClick={() => setNotificationsOpen(true)}
-          className="relative p-2 rounded-full hover:bg-accent transition-colors"
+          className="relative p-2 rounded-full hover:bg-accent/70 transition-all press-scale"
           aria-label="Уведомления"
         >
           <Bell className="size-5" />
           {unreadNotifications > 0 && (
-            <span className="notification-badge notification-badge-pulse">
+            <span className="notification-badge notification-intense-pulse">
               {unreadNotifications > 99 ? '99+' : unreadNotifications}
             </span>
           )}

@@ -70,7 +70,7 @@ interface VacancyResult {
 type SearchResult = PeopleResult | TagResult | PostResult | ProductResult | VacancyResult
 
 export function SearchScreen() {
-  const { searchOpen, setSearchOpen, searchQuery, setSearchQuery } = useAppStore()
+  const { searchOpen, setSearchOpen, searchQuery, setSearchQuery, setUserProfileOpen, setViewingUserId, closeAllOverlays } = useAppStore()
   const [searchHistory, setSearchHistory] = useState(INITIAL_HISTORY)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -161,6 +161,12 @@ export function SearchScreen() {
       searchResults.posts.length > 0 ||
       searchResults.products.length > 0 ||
       searchResults.vacancies.length > 0)
+
+  const openUserProfile = (userId: string) => {
+    closeAllOverlays()
+    setViewingUserId(userId)
+    setUserProfileOpen(true)
+  }
 
   const handleQuerySubmit = (query: string) => {
     if (!query.trim()) return
@@ -332,7 +338,8 @@ export function SearchScreen() {
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: idx * 0.05 }}
-                          className="flex items-center gap-3 p-2 hover:bg-accent/50 rounded-lg transition-colors"
+                          className="flex items-center gap-3 p-2 hover:bg-accent/50 rounded-lg transition-colors cursor-pointer"
+                          onClick={() => openUserProfile(result.user.id)}
                         >
                           <Avatar className="size-10">
                             <AvatarImage
@@ -352,7 +359,7 @@ export function SearchScreen() {
                               {formatNumber(result.user.followers)} подписчиков
                             </p>
                           </div>
-                          <Button size="sm" variant="outline" className="text-xs h-7">
+                          <Button size="sm" variant="outline" className="text-xs h-7" onClick={(e) => e.stopPropagation()}>
                             Подписаться
                           </Button>
                         </motion.div>

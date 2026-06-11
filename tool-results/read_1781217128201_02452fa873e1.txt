@@ -1,0 +1,695 @@
+     1→'use client'
+     2→
+     3→import { useState, useCallback } from 'react'
+     4→import { motion, AnimatePresence } from 'framer-motion'
+     5→import { Search, ShoppingCart, X, Plus, Minus, Star, ChevronLeft, Heart } from 'lucide-react'
+     6→import { useAppStore } from '@/stores/app-store'
+     7→import { shopProducts, users, type ShopProduct } from '@/lib/mock-data'
+     8→import { formatPrice, cn } from '@/lib/utils-tochka'
+     9→import { Button } from '@/components/ui/button'
+    10→import { Badge } from '@/components/ui/badge'
+    11→import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+    12→import { toast } from 'sonner'
+    13→
+    14→// Categories with icons
+    15→const categories = [
+    16→  { id: 'all', label: 'Все', icon: '✨' },
+    17→  { id: 'творчество', label: 'Творчество', icon: '🎨' },
+    18→  { id: 'техника', label: 'Техника', icon: '💻' },
+    19→  { id: 'одежда', label: 'Одежда', icon: '👗' },
+    20→  { id: 'дом', label: 'Дом', icon: '🏠' },
+    21→  { id: 'еда', label: 'Еда', icon: '🍕' },
+    22→  { id: 'обучение', label: 'Обучение', icon: '📚' },
+    23→  { id: 'игры', label: 'Игры', icon: '🎮' },
+    24→  { id: 'услуги', label: 'Услуги', icon: '💇' },
+    25→  { id: 'мерч', label: 'Мерч', icon: '👕' },
+    26→  { id: 'цифровой', label: 'Цифровой', icon: '💾' },
+    27→  { id: 'музыка', label: 'Музыка', icon: '🎵' },
+    28→]
+    29→
+    30→// Cart item interface
+    31→interface CartItem {
+    32→  product: ShopProduct
+    33→  quantity: number
+    34→}
+    35→
+    36→// Product Card Component
+    37→function ProductCard({
+    38→  product,
+    39→  onAddToCart,
+    40→  onClick,
+    41→}: {
+    42→  product: ShopProduct
+    43→  onAddToCart: (product: ShopProduct) => void
+    44→  onClick: (product: ShopProduct) => void
+    45→}) {
+    46→  const seller = users.find((u) => u.id === product.seller)
+    47→
+    48→  return (
+    49→    <motion.div
+    50→      whileTap={{ scale: 0.97 }}
+    51→      className="bg-card rounded-xl border border-border overflow-hidden shadow-sm"
+    52→    >
+    53→      {/* Product Image */}
+    54→      <button
+    55→        onClick={() => onClick(product)}
+    56→        className="w-full h-[150px] relative overflow-hidden"
+    57→      >
+    58→        <img
+    59→          src={product.images[0]}
+    60→          alt={product.title}
+    61→          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+    62→        />
+    63→        {product.pricePoints > 0 && (
+    64→          <Badge className="absolute top-2 left-2 text-[10px] bg-primary/90 text-white border-0">
+    65→            {product.pricePoints} очков
+    66→          </Badge>
+    67→        )}
+    68→      </button>
+    69→
+    70→      {/* Product Info */}
+    71→      <div className="p-3">
+    72→        <button
+    73→          onClick={() => onClick(product)}
+    74→          className="text-left w-full"
+    75→        >
+    76→          <h3 className="font-semibold text-sm line-clamp-2 leading-tight mb-1">
+    77→            {product.title}
+    78→          </h3>
+    79→        </button>
+    80→
+    81→        {seller && (
+    82→          <p className="text-xs text-muted-foreground mb-1.5 truncate">
+    83→            {seller.name}
+    84→          </p>
+    85→        )}
+    86→
+    87→        {/* Rating */}
+    88→        <div className="flex items-center gap-1 mb-2">
+    89→          <Star className="size-3 fill-yellow-400 text-yellow-400" />
+    90→          <span className="text-xs font-medium">{product.rating}</span>
+    91→          <span className="text-xs text-muted-foreground">
+    92→            ({product.reviewsCount})
+    93→          </span>
+    94→        </div>
+    95→
+    96→        {/* Price */}
+    97→        <div className="flex items-baseline gap-1.5 mb-2">
+    98→          <span className="font-bold text-sm text-foreground">
+    99→            {formatPrice(product.price)}
+   100→          </span>
+   101→          {product.pricePoints > 0 && (
+   102→            <span className="text-xs text-primary font-medium">
+   103→              или {product.pricePoints} очков
+   104→            </span>
+   105→          )}
+   106→        </div>
+   107→
+   108→        {/* Add to Cart Button */}
+   109→        <Button
+   110→          size="sm"
+   111→          className="w-full h-8 text-xs gap-1.5"
+   112→          onClick={(e) => {
+   113→            e.stopPropagation()
+   114→            onAddToCart(product)
+   115→          }}
+   116→        >
+   117→          <ShoppingCart className="size-3" />
+   118→          В корзину
+   119→        </Button>
+   120→      </div>
+   121→    </motion.div>
+   122→  )
+   123→}
+   124→
+   125→// Product Detail Component
+   126→function ProductDetail({
+   127→  product,
+   128→  onClose,
+   129→  onAddToCart,
+   130→}: {
+   131→  product: ShopProduct
+   132→  onClose: () => void
+   133→  onAddToCart: (product: ShopProduct) => void
+   134→}) {
+   135→  const seller = users.find((u) => u.id === product.seller)
+   136→  const [currentImage, setCurrentImage] = useState(0)
+   137→
+   138→  return (
+   139→    <motion.div
+   140→      initial={{ opacity: 0, y: 40 }}
+   141→      animate={{ opacity: 1, y: 0 }}
+   142→      exit={{ opacity: 0, y: 40 }}
+   143→      transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+   144→      className="fixed inset-0 z-50 bg-background flex flex-col"
+   145→    >
+   146→      {/* Header */}
+   147→      <div className="flex items-center justify-between px-4 h-14 border-b border-border">
+   148→        <button
+   149→          onClick={onClose}
+   150→          className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+   151→        >
+   152→          <ChevronLeft className="size-5" />
+   153→          <span className="text-sm">Назад</span>
+   154→        </button>
+   155→        <button className="p-2 rounded-full hover:bg-accent transition-colors">
+   156→          <Heart className="size-5" />
+   157→        </button>
+   158→      </div>
+   159→
+   160→      {/* Content */}
+   161→      <div className="flex-1 overflow-y-auto">
+   162→        {/* Image Gallery */}
+   163→        <div className="relative aspect-square bg-muted">
+   164→          <img
+   165→            src={product.images[currentImage]}
+   166→            alt={product.title}
+   167→            className="w-full h-full object-cover"
+   168→          />
+   169→          {product.images.length > 1 && (
+   170→            <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5">
+   171→              {product.images.map((_, idx) => (
+   172→                <button
+   173→                  key={`img-dot-${product.id}-${idx}`}
+   174→                  onClick={() => setCurrentImage(idx)}
+   175→                  className={cn(
+   176→                    'size-2 rounded-full transition-all',
+   177→                    idx === currentImage ? 'bg-primary w-6' : 'bg-white/50'
+   178→                  )}
+   179→                />
+   180→              ))}
+   181→            </div>
+   182→          )}
+   183→        </div>
+   184→
+   185→        {/* Info */}
+   186→        <div className="p-4">
+   187→          {/* Seller */}
+   188→          {seller && (
+   189→            <div className="flex items-center gap-2 mb-3 pb-3 border-b border-border">
+   190→              <Avatar className="size-8">
+   191→                <AvatarImage src={seller.avatar} alt={seller.name} />
+   192→                <AvatarFallback className="text-xs">
+   193→                  {seller.name.slice(0, 2).toUpperCase()}
+   194→                </AvatarFallback>
+   195→              </Avatar>
+   196→              <div>
+   197→                <p className="text-sm font-medium">{seller.name}</p>
+   198→                <p className="text-xs text-muted-foreground">@{seller.username}</p>
+   199→              </div>
+   200→            </div>
+   201→          )}
+   202→
+   203→          {/* Title */}
+   204→          <h1 className="text-lg font-bold mb-2">{product.title}</h1>
+   205→
+   206→          {/* Rating */}
+   207→          <div className="flex items-center gap-2 mb-3">
+   208→            <div className="flex items-center gap-0.5">
+   209→              {[1, 2, 3, 4, 5].map((star) => (
+   210→                <Star
+   211→                  key={`rating-star-${star}`}
+   212→                  className={cn(
+   213→                    'size-4',
+   214→                    star <= Math.round(product.rating)
+   215→                      ? 'fill-yellow-400 text-yellow-400'
+   216→                      : 'text-muted-foreground/30'
+   217→                  )}
+   218→                />
+   219→              ))}
+   220→            </div>
+   221→            <span className="text-sm font-medium">{product.rating}</span>
+   222→            <span className="text-sm text-muted-foreground">
+   223→              ({product.reviewsCount} отзывов)
+   224→            </span>
+   225→          </div>
+   226→
+   227→          {/* Price */}
+   228→          <div className="flex items-baseline gap-2 mb-4">
+   229→            <span className="text-2xl font-bold">{formatPrice(product.price)}</span>
+   230→            {product.pricePoints > 0 && (
+   231→              <Badge variant="secondary" className="text-xs">
+   232→                или {product.pricePoints} очков
+   233→              </Badge>
+   234→            )}
+   235→          </div>
+   236→
+   237→          {/* Description */}
+   238→          <div className="mb-4">
+   239→            <h3 className="font-semibold text-sm mb-1.5">Описание</h3>
+   240→            <p className="text-sm text-muted-foreground leading-relaxed">
+   241→              {product.description}
+   242→            </p>
+   243→          </div>
+   244→
+   245→          {/* Characteristics */}
+   246→          <div className="mb-4">
+   247→            <h3 className="font-semibold text-sm mb-1.5">Характеристики</h3>
+   248→            <div className="space-y-1.5">
+   249→              <div className="flex justify-between text-sm">
+   250→                <span className="text-muted-foreground">Категория</span>
+   251→                <span className="font-medium capitalize">{product.category}</span>
+   252→              </div>
+   253→              <div className="flex justify-between text-sm">
+   254→                <span className="text-muted-foreground">Рейтинг</span>
+   255→                <span className="font-medium">{product.rating}/5</span>
+   256→              </div>
+   257→              <div className="flex justify-between text-sm">
+   258→                <span className="text-muted-foreground">Отзывы</span>
+   259→                <span className="font-medium">{product.reviewsCount}</span>
+   260→              </div>
+   261→            </div>
+   262→          </div>
+   263→
+   264→          {/* Reviews Preview */}
+   265→          <div className="mb-4">
+   266→            <h3 className="font-semibold text-sm mb-2">Отзывы</h3>
+   267→            <div className="space-y-2">
+   268→              <div className="bg-muted/50 rounded-lg p-3">
+   269→                <div className="flex items-center gap-2 mb-1">
+   270→                  <Avatar className="size-6">
+   271→                    <AvatarFallback className="text-[10px]">АП</AvatarFallback>
+   272→                  </Avatar>
+   273→                  <span className="text-xs font-medium">Алексей П.</span>
+   274→                  <div className="flex gap-0.5 ml-auto">
+   275→                    {[1, 2, 3, 4, 5].map((s) => (
+   276→                      <Star key={`review1-star-${s}`} className="size-2.5 fill-yellow-400 text-yellow-400" />
+   277→                    ))}
+   278→                  </div>
+   279→                </div>
+   280→                <p className="text-xs text-muted-foreground">
+   281→                  Отличный товар! Качество на высоте, рекомендую всем.
+   282→                </p>
+   283→              </div>
+   284→              <div className="bg-muted/50 rounded-lg p-3">
+   285→                <div className="flex items-center gap-2 mb-1">
+   286→                  <Avatar className="size-6">
+   287→                    <AvatarFallback className="text-[10px]">МИ</AvatarFallback>
+   288→                  </Avatar>
+   289→                  <span className="text-xs font-medium">Мария И.</span>
+   290→                  <div className="flex gap-0.5 ml-auto">
+   291→                    {[1, 2, 3, 4].map((s) => (
+   292→                      <Star key={`review2-star-${s}`} className="size-2.5 fill-yellow-400 text-yellow-400" />
+   293→                    ))}
+   294→                    <Star className="size-2.5 text-muted-foreground/30" />
+   295→                  </div>
+   296→                </div>
+   297→                <p className="text-xs text-muted-foreground">
+   298→                  Быстрая доставка, всё соответствует описанию.
+   299→                </p>
+   300→              </div>
+   301→            </div>
+   302→          </div>
+   303→        </div>
+   304→      </div>
+   305→
+   306→      {/* Bottom Action */}
+   307→      <div className="p-4 border-t border-border bg-background">
+   308→        <Button
+   309→          className="w-full h-12 text-base font-semibold"
+   310→          onClick={() => {
+   311→            onAddToCart(product)
+   312→            onClose()
+   313→          }}
+   314→        >
+   315→          Добавить в корзину за {formatPrice(product.price)}
+   316→        </Button>
+   317→      </div>
+   318→    </motion.div>
+   319→  )
+   320→}
+   321→
+   322→// Cart Sheet Component
+   323→function CartSheet({
+   324→  open,
+   325→  onClose,
+   326→  cart,
+   327→  onUpdateQuantity,
+   328→  onRemoveItem,
+   329→}: {
+   330→  open: boolean
+   331→  onClose: () => void
+   332→  cart: CartItem[]
+   333→  onUpdateQuantity: (productId: string, delta: number) => void
+   334→  onRemoveItem: (productId: string) => void
+   335→}) {
+   336→  const total = cart.reduce(
+   337→    (sum, item) => sum + item.product.price * item.quantity,
+   338→    0
+   339→  )
+   340→  const totalPoints = cart.reduce(
+   341→    (sum, item) => sum + item.product.pricePoints * item.quantity,
+   342→    0
+   343→  )
+   344→
+   345→  return (
+   346→    <AnimatePresence>
+   347→      {open && (
+   348→        <>
+   349→          <motion.div
+   350→            initial={{ opacity: 0 }}
+   351→            animate={{ opacity: 1 }}
+   352→            exit={{ opacity: 0 }}
+   353→            className="fixed inset-0 z-50 bg-black/50"
+   354→            onClick={onClose}
+   355→          />
+   356→          <motion.div
+   357→            initial={{ y: '100%' }}
+   358→            animate={{ y: 0 }}
+   359→            exit={{ y: '100%' }}
+   360→            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+   361→            className="fixed inset-x-0 bottom-0 z-50 bg-background rounded-t-2xl max-h-[85vh] flex flex-col"
+   362→          >
+   363→            {/* Header */}
+   364→            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+   365→              <h2 className="font-bold text-lg">Корзина</h2>
+   366→              <button
+   367→                onClick={onClose}
+   368→                className="p-2 rounded-full hover:bg-accent transition-colors"
+   369→              >
+   370→                <X className="size-5" />
+   371→              </button>
+   372→            </div>
+   373→
+   374→            {/* Items */}
+   375→            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+   376→              {cart.length === 0 ? (
+   377→                <div className="text-center py-12">
+   378→                  <ShoppingCart className="size-12 mx-auto text-muted-foreground/30 mb-3" />
+   379→                  <p className="text-muted-foreground">Корзина пуста</p>
+   380→                  <p className="text-xs text-muted-foreground mt-1">
+   381→                    Добавьте товары из каталога
+   382→                  </p>
+   383→                </div>
+   384→              ) : (
+   385→                cart.map((item) => {
+   386→                  const seller = users.find((u) => u.id === item.product.seller)
+   387→                  return (
+   388→                    <div
+   389→                      key={item.product.id}
+   390→                      className="flex gap-3 bg-muted/30 rounded-xl p-3"
+   391→                    >
+   392→                      <img
+   393→                        src={item.product.images[0]}
+   394→                        alt={item.product.title}
+   395→                        className="size-16 rounded-lg object-cover flex-shrink-0"
+   396→                      />
+   397→                      <div className="flex-1 min-w-0">
+   398→                        <h4 className="text-sm font-medium line-clamp-1">
+   399→                          {item.product.title}
+   400→                        </h4>
+   401→                        {seller && (
+   402→                          <p className="text-xs text-muted-foreground">
+   403→                            {seller.name}
+   404→                          </p>
+   405→                        )}
+   406→                        <p className="text-sm font-bold mt-1">
+   407→                          {formatPrice(item.product.price * item.quantity)}
+   408→                        </p>
+   409→                      </div>
+   410→                      <div className="flex flex-col items-center gap-1">
+   411→                        <button
+   412→                          onClick={() =>
+   413→                            onUpdateQuantity(item.product.id, 1)
+   414→                          }
+   415→                          className="size-7 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 transition-colors"
+   416→                        >
+   417→                          <Plus className="size-3.5" />
+   418→                        </button>
+   419→                        <span className="text-sm font-medium w-6 text-center">
+   420→                          {item.quantity}
+   421→                        </span>
+   422→                        <button
+   423→                          onClick={() => {
+   424→                            if (item.quantity <= 1) {
+   425→                              onRemoveItem(item.product.id)
+   426→                            } else {
+   427→                              onUpdateQuantity(item.product.id, -1)
+   428→                            }
+   429→                          }}
+   430→                          className="size-7 rounded-full bg-muted text-muted-foreground flex items-center justify-center hover:bg-muted/80 transition-colors"
+   431→                        >
+   432→                          <Minus className="size-3.5" />
+   433→                        </button>
+   434→                      </div>
+   435→                    </div>
+   436→                  )
+   437→                })
+   438→              )}
+   439→            </div>
+   440→
+   441→            {/* Footer */}
+   442→            {cart.length > 0 && (
+   443→              <div className="p-4 border-t border-border">
+   444→                <div className="flex items-baseline justify-between mb-3">
+   445→                  <span className="text-muted-foreground">Итого:</span>
+   446→                  <div className="text-right">
+   447→                    <span className="text-xl font-bold">
+   448→                      {formatPrice(total)}
+   449→                    </span>
+   450→                    {totalPoints > 0 && (
+   451→                      <p className="text-xs text-primary">
+   452→                        или {totalPoints} очков
+   453→                      </p>
+   454→                    )}
+   455→                  </div>
+   456→                </div>
+   457→                <Button
+   458→                  className="w-full h-12 text-base font-semibold"
+   459→                  onClick={() => {
+   460→                    toast.success('Заказ оформлен!', {
+   461→                      description: `Товаров: ${cart.reduce((s, i) => s + i.quantity, 0)} на сумму ${formatPrice(total)}`,
+   462→                    })
+   463→                    onClose()
+   464→                  }}
+   465→                >
+   466→                  Оформить заказ
+   467→                </Button>
+   468→              </div>
+   469→            )}
+   470→          </motion.div>
+   471→        </>
+   472→      )}
+   473→    </AnimatePresence>
+   474→  )
+   475→}
+   476→
+   477→export function ShopScreen() {
+   478→  const { shopOpen, setShopOpen } = useAppStore()
+   479→  const [activeCategory, setActiveCategory] = useState('all')
+   480→  const [shopTab, setShopTab] = useState<'goods' | 'services'>('goods')
+   481→  const [searchQuery, setSearchQuery] = useState('')
+   482→  const [cart, setCart] = useState<CartItem[]>([])
+   483→  const [cartOpen, setCartOpen] = useState(false)
+   484→  const [selectedProduct, setSelectedProduct] = useState<ShopProduct | null>(null)
+   485→
+   486→  // Filter products by category and search
+   487→  const filteredProducts = shopProducts.filter((p) => {
+   488→    const matchesCategory =
+   489→      activeCategory === 'all' || p.category === activeCategory
+   490→    const matchesSearch =
+   491→      !searchQuery ||
+   492→      p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+   493→      p.description.toLowerCase().includes(searchQuery.toLowerCase())
+   494→    return matchesCategory && matchesSearch
+   495→  })
+   496→
+   497→  // Cart operations
+   498→  const addToCart = useCallback((product: ShopProduct) => {
+   499→    setCart((prev) => {
+   500→      const existing = prev.find((item) => item.product.id === product.id)
+   501→      if (existing) {
+   502→        return prev.map((item) =>
+   503→          item.product.id === product.id
+   504→            ? { ...item, quantity: item.quantity + 1 }
+   505→            : item
+   506→        )
+   507→      }
+   508→      return [...prev, { product, quantity: 1 }]
+   509→    })
+   510→    toast.success('Добавлено в корзину', {
+   511→      description: product.title,
+   512→    })
+   513→  }, [])
+   514→
+   515→  const updateQuantity = useCallback((productId: string, delta: number) => {
+   516→    setCart((prev) =>
+   517→      prev.map((item) =>
+   518→        item.product.id === productId
+   519→          ? { ...item, quantity: Math.max(0, item.quantity + delta) }
+   520→          : item
+   521→      ).filter((item) => item.quantity > 0)
+   522→    )
+   523→  }, [])
+   524→
+   525→  const removeItem = useCallback((productId: string) => {
+   526→    setCart((prev) => prev.filter((item) => item.product.id !== productId))
+   527→  }, [])
+   528→
+   529→  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0)
+   530→
+   531→  return (
+   532→    <AnimatePresence>
+   533→      {shopOpen && (
+   534→        <motion.div
+   535→          initial={{ opacity: 0, x: '100%' }}
+   536→          animate={{ opacity: 1, x: 0 }}
+   537→          exit={{ opacity: 0, x: '100%' }}
+   538→          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+   539→          className="fixed inset-0 z-40 bg-background"
+   540→        >
+   541→          {/* Header */}
+   542→          <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-lg border-b border-border">
+   543→            <div className="flex items-center justify-between px-4 h-14">
+   544→              <button
+   545→                onClick={() => setShopOpen(false)}
+   546→                className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+   547→              >
+   548→                <ChevronLeft className="size-5" />
+   549→              </button>
+   550→              <h1 className="font-bold text-lg">Магазин</h1>
+   551→              <button
+   552→                onClick={() => setCartOpen(true)}
+   553→                className="relative p-2 rounded-full hover:bg-accent transition-colors"
+   554→              >
+   555→                <ShoppingCart className="size-5" />
+   556→                {cartCount > 0 && (
+   557→                  <span className="absolute -top-0.5 -right-0.5 size-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
+   558→                    {cartCount > 99 ? '99+' : cartCount}
+   559→                  </span>
+   560→                )}
+   561→              </button>
+   562→            </div>
+   563→
+   564→            {/* Search Bar */}
+   565→            <div className="px-4 pb-3">
+   566→              <div className="relative">
+   567→                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+   568→                <input
+   569→                  type="text"
+   570→                  placeholder="Поиск товаров..."
+   571→                  value={searchQuery}
+   572→                  onChange={(e) => setSearchQuery(e.target.value)}
+   573→                  className="w-full h-10 pl-9 pr-9 rounded-xl bg-muted/50 border-0 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground"
+   574→                />
+   575→                {searchQuery && (
+   576→                  <button
+   577→                    onClick={() => setSearchQuery('')}
+   578→                    className="absolute right-3 top-1/2 -translate-y-1/2"
+   579→                  >
+   580→                    <X className="size-4 text-muted-foreground" />
+   581→                  </button>
+   582→                )}
+   583→              </div>
+   584→            </div>
+   585→
+   586→            {/* Toggle: Товары / Услуги */}
+   587→            <div className="flex px-4 pb-3 gap-2">
+   588→              <button
+   589→                onClick={() => setShopTab('goods')}
+   590→                className={cn(
+   591→                  'flex-1 h-9 rounded-lg text-sm font-medium transition-all',
+   592→                  shopTab === 'goods'
+   593→                    ? 'bg-primary text-primary-foreground'
+   594→                    : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+   595→                )}
+   596→              >
+   597→                Товары
+   598→              </button>
+   599→              <button
+   600→                onClick={() => setShopTab('services')}
+   601→                className={cn(
+   602→                  'flex-1 h-9 rounded-lg text-sm font-medium transition-all',
+   603→                  shopTab === 'services'
+   604→                    ? 'bg-primary text-primary-foreground'
+   605→                    : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+   606→                )}
+   607→              >
+   608→                Услуги
+   609→              </button>
+   610→            </div>
+   611→
+   612→            {/* Categories */}
+   613→            <div className="flex gap-2 px-4 pb-3 overflow-x-auto no-scrollbar">
+   614→              {categories.map((cat) => (
+   615→                <button
+   616→                  key={cat.id}
+   617→                  onClick={() => setActiveCategory(cat.id)}
+   618→                  className={cn(
+   619→                    'flex-shrink-0 flex items-center gap-1.5 px-3 h-8 rounded-full text-xs font-medium transition-all whitespace-nowrap',
+   620→                    activeCategory === cat.id
+   621→                      ? 'bg-primary text-primary-foreground'
+   622→                      : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+   623→                  )}
+   624→                >
+   625→                  <span>{cat.icon}</span>
+   626→                  {cat.label}
+   627→                </button>
+   628→              ))}
+   629→            </div>
+   630→          </div>
+   631→
+   632→          {/* Product Grid */}
+   633→          <div className="p-4 overflow-y-auto" style={{ paddingBottom: 80 }}>
+   634→            {shopTab === 'goods' ? (
+   635→              filteredProducts.length > 0 ? (
+   636→                <div className="grid grid-cols-2 gap-3">
+   637→                  {filteredProducts.map((product, idx) => (
+   638→                    <motion.div
+   639→                      key={product.id}
+   640→                      initial={{ opacity: 0, y: 20 }}
+   641→                      animate={{ opacity: 1, y: 0 }}
+   642→                      transition={{ delay: idx * 0.05 }}
+   643→                    >
+   644→                      <ProductCard
+   645→                        product={product}
+   646→                        onAddToCart={addToCart}
+   647→                        onClick={setSelectedProduct}
+   648→                      />
+   649→                    </motion.div>
+   650→                  ))}
+   651→                </div>
+   652→              ) : (
+   653→                <div className="text-center py-16">
+   654→                  <p className="text-muted-foreground">Товары не найдены</p>
+   655→                  <p className="text-xs text-muted-foreground mt-1">
+   656→                    Попробуйте изменить фильтры
+   657→                  </p>
+   658→                </div>
+   659→              )
+   660→            ) : (
+   661→              <div className="text-center py-16">
+   662→                <span className="text-4xl mb-3 block">💇</span>
+   663→                <p className="text-muted-foreground font-medium">Услуги скоро появятся</p>
+   664→                <p className="text-xs text-muted-foreground mt-1">
+   665→                  Раздел услуг находится в разработке
+   666→                </p>
+   667→              </div>
+   668→            )}
+   669→          </div>
+   670→        </motion.div>
+   671→      )}
+   672→
+   673→      {/* Product Detail Overlay */}
+   674→      <AnimatePresence>
+   675→        {selectedProduct && (
+   676→          <ProductDetail
+   677→            product={selectedProduct}
+   678→            onClose={() => setSelectedProduct(null)}
+   679→            onAddToCart={addToCart}
+   680→          />
+   681→        )}
+   682→      </AnimatePresence>
+   683→
+   684→      {/* Cart Sheet */}
+   685→      <CartSheet
+   686→        open={cartOpen}
+   687→        onClose={() => setCartOpen(false)}
+   688→        cart={cart}
+   689→        onUpdateQuantity={updateQuantity}
+   690→        onRemoveItem={removeItem}
+   691→      />
+   692→    </AnimatePresence>
+   693→  )
+   694→}
+   695→

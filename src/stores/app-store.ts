@@ -122,6 +122,28 @@ interface AppState {
   volunteerOpen: boolean;
   setVolunteerOpen: (open: boolean) => void;
 
+  // Story viewer
+  storyViewerOpen: boolean;
+  setStoryViewerOpen: (open: boolean) => void;
+  storyViewerIndex: number;
+  setStoryViewerIndex: (index: number) => void;
+
+  // Post detail overlay
+  postDetailOpen: boolean;
+  setPostDetailOpen: (open: boolean) => void;
+  postDetailPostId: string | null;
+  setPostDetailPostId: (id: string | null) => void;
+
+  // Onboarding
+  onboardingOpen: boolean;
+  setOnboardingOpen: (open: boolean) => void;
+
+  // User profile view (another user)
+  viewingUserId: string | null;
+  setViewingUserId: (id: string | null) => void;
+  userProfileOpen: boolean;
+  setUserProfileOpen: (open: boolean) => void;
+
   // Close all overlays
   closeAllOverlays: () => void;
 }
@@ -240,6 +262,28 @@ export const useAppStore = create<AppState>((set) => ({
   volunteerOpen: false,
   setVolunteerOpen: (open) => set({ volunteerOpen: open }),
 
+  // Story viewer
+  storyViewerOpen: false,
+  setStoryViewerOpen: (open) => set({ storyViewerOpen: open }),
+  storyViewerIndex: 0,
+  setStoryViewerIndex: (index) => set({ storyViewerIndex: index }),
+
+  // Post detail overlay
+  postDetailOpen: false,
+  setPostDetailOpen: (open) => set({ postDetailOpen: open }),
+  postDetailPostId: null,
+  setPostDetailPostId: (id) => set({ postDetailPostId: id }),
+
+  // Onboarding
+  onboardingOpen: false,
+  setOnboardingOpen: (open) => set({ onboardingOpen: open }),
+
+  // User profile view (another user)
+  viewingUserId: null,
+  setViewingUserId: (id) => set({ viewingUserId: id }),
+  userProfileOpen: false,
+  setUserProfileOpen: (open) => set({ userProfileOpen: open }),
+
   // Close all overlays
   closeAllOverlays: () => set({
     sideMenuOpen: false,
@@ -254,5 +298,11 @@ export const useAppStore = create<AppState>((set) => ({
     kodexOpen: false,
     walletOpen: false,
     volunteerOpen: false,
+    storyViewerOpen: false,
+    postDetailOpen: false,
+    postDetailPostId: null,
+    onboardingOpen: false,
+    userProfileOpen: false,
+    viewingUserId: null,
   }),
 }));

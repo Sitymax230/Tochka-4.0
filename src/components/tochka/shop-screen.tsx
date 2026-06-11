@@ -529,15 +529,16 @@ export function ShopScreen() {
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0)
 
   return (
-    <AnimatePresence>
-      {shopOpen && (
-        <motion.div
-          initial={{ opacity: 0, x: '100%' }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: '100%' }}
-          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="fixed inset-0 z-40 bg-background"
-        >
+    <>
+      <AnimatePresence>
+        {shopOpen && (
+          <motion.div
+            initial={{ opacity: 0, x: '100%' }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: '100%' }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            className="fixed inset-0 z-40 bg-background"
+          >
           {/* Header */}
           <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-lg border-b border-border">
             <div className="flex items-center justify-between px-4 h-14">
@@ -670,6 +671,8 @@ export function ShopScreen() {
         </motion.div>
       )}
 
+      </AnimatePresence>
+
       {/* Product Detail Overlay */}
       <AnimatePresence>
         {selectedProduct && (
@@ -689,6 +692,6 @@ export function ShopScreen() {
         onUpdateQuantity={updateQuantity}
         onRemoveItem={removeItem}
       />
-    </AnimatePresence>
+    </>
   )
 }

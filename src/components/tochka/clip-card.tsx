@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Heart, MessageCircle, Share2, Coins, Music, Plus, Disc3 } from 'lucide-react'
+import { Heart, MessageCircle, Share2, Coins, Music, Plus, Disc3, Play } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import type { ClipWithUser } from '@/lib/mock-data'
 import { formatNumber, cn } from '@/lib/utils-tochka'
@@ -42,7 +42,7 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
   return (
     <motion.div
       className={cn(
-        'relative overflow-hidden rounded-xl bg-black',
+        'clip-card-wrapper relative overflow-hidden rounded-xl bg-black',
         fullScreen
           ? 'h-[calc(100vh-128px)]'
           : 'h-[calc(100vh-128px)]'
@@ -60,16 +60,24 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
         />
       </div>
 
-      {/* Thumbnail / Video background */}
+      {/* Thumbnail / Video background with parallax effect */}
       <img
         src={clip.thumbnailUrl}
         alt={clip.description}
-        className="absolute inset-0 w-full h-full object-cover"
+        className="clip-parallax-bg absolute inset-0 w-full h-full object-cover"
         loading="lazy"
       />
 
-      {/* Gradient overlay at bottom */}
+      {/* Subtle gradient overlay that intensifies on hover */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/10 pointer-events-none clip-gradient-overlay" />
+
+      {/* Gradient overlay at bottom - always visible */}
       <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
+
+      {/* Pulsing play button - center */}
+      <div className="play-pulse absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/20 pointer-events-none">
+        <Play className="size-6 text-white fill-white ml-0.5" />
+      </div>
 
       {/* Double-tap heart animation - large center heart */}
       <AnimatePresence>
@@ -121,8 +129,8 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
               setSubscribed(!subscribed)
             }}
             className={cn(
-              'absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full flex items-center justify-center border-2 border-black transition-colors',
-              subscribed ? 'bg-muted' : 'bg-primary'
+              'absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full flex items-center justify-center border-2 border-black transition-all duration-200',
+              subscribed ? 'bg-muted scale-90' : 'bg-primary scale-100'
             )}
           >
             {subscribed ? (
@@ -139,12 +147,15 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
             e.stopPropagation()
             handleLike()
           }}
-          className="flex flex-col items-center gap-0.5"
+          className="flex flex-col items-center gap-0.5 press-scale"
         >
           <motion.div
             whileTap={{ scale: 1.3 }}
             transition={{ type: 'spring', stiffness: 400 }}
-            className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center"
+            className={cn(
+              'w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center transition-colors duration-200',
+              liked ? 'bg-red-500/25' : 'bg-white/15'
+            )}
           >
             <Heart
               className={cn(
@@ -161,9 +172,9 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
         {/* Comments */}
         <button
           onClick={(e) => e.stopPropagation()}
-          className="flex flex-col items-center gap-0.5"
+          className="flex flex-col items-center gap-0.5 press-scale"
         >
-          <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
             <MessageCircle className="size-6 text-white" />
           </div>
           <span className="text-white text-[11px] font-medium drop-shadow-md">
@@ -174,9 +185,9 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
         {/* Share */}
         <button
           onClick={(e) => e.stopPropagation()}
-          className="flex flex-col items-center gap-0.5"
+          className="flex flex-col items-center gap-0.5 press-scale"
         >
-          <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
             <Share2 className="size-6 text-white" />
           </div>
           <span className="text-white text-[11px] font-medium drop-shadow-md">
@@ -187,9 +198,9 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
         {/* Donate */}
         <button
           onClick={(e) => e.stopPropagation()}
-          className="flex flex-col items-center gap-0.5"
+          className="flex flex-col items-center gap-0.5 press-scale"
         >
-          <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md flex items-center justify-center">
             <Coins className="size-6 text-white" />
           </div>
           <span className="text-white text-[11px] font-medium drop-shadow-md">
@@ -209,7 +220,7 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
         {clip.musicTrack && (
           <div className="flex items-center gap-2 mt-2">
             {/* Spinning disc icon */}
-            <div className="shrink-0 w-5 h-5 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center spin-slow">
+            <div className="shrink-0 w-5 h-5 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center spin-slow">
               <Disc3 className="size-4 text-white/80" />
             </div>
             <div className="overflow-hidden max-w-[180px]">

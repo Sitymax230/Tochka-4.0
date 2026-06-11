@@ -185,7 +185,14 @@ function UserPlus({ className }: { className?: string }) {
 // Infinite Scroll Loading Indicator
 // ============================================
 
-function LoadingIndicator() {
+function LoadingIndicator({ isLoading }: { isLoading?: boolean }) {
+  if (!isLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <p className="text-xs text-muted-foreground/50">● ● ●</p>
+      </div>
+    )
+  }
   return (
     <div className="flex items-center justify-center py-6">
       <motion.div
@@ -320,7 +327,7 @@ function FeedContent() {
           </div>
         ))}
 
-        <LoadingIndicator />
+        <LoadingIndicator isLoading={isRefreshing} />
       </div>
     )
   }
@@ -344,7 +351,7 @@ function FeedContent() {
             )}
           </div>
         ))}
-        <LoadingIndicator />
+        <LoadingIndicator isLoading={isRefreshing} />
       </div>
     )
   }
@@ -360,7 +367,7 @@ function FeedContent() {
         {postsWithUsers.map((post, idx) => (
           <PostCard key={post.id} post={post} index={idx} isPinned={idx === 0} />
         ))}
-        <LoadingIndicator />
+        <LoadingIndicator isLoading={isRefreshing} />
       </div>
     )
   }
@@ -376,7 +383,7 @@ function FeedContent() {
         {clipsWithUsers.map((clip) => (
           <ClipCard key={clip.id} clip={clip} />
         ))}
-        <LoadingIndicator />
+        <LoadingIndicator isLoading={isRefreshing} />
       </div>
     )
   }
@@ -392,7 +399,7 @@ function FeedContent() {
         {clips.map((clip) => (
           <VideoCard key={clip.id} clip={clip} />
         ))}
-        <LoadingIndicator />
+        <LoadingIndicator isLoading={isRefreshing} />
       </div>
     )
   }
@@ -408,7 +415,7 @@ function FeedContent() {
         {audioTracks.map((track) => (
           <AudioCard key={track.id} track={track} />
         ))}
-        <LoadingIndicator />
+        <LoadingIndicator isLoading={isRefreshing} />
       </div>
     )
   }
@@ -429,7 +436,7 @@ function FeedContent() {
         ) : (
           <EmptyState filter="district" />
         )}
-        <LoadingIndicator />
+        <LoadingIndicator isLoading={isRefreshing} />
       </div>
     )
   }
