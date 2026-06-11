@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Heart, MessageCircle, Share2, Coins, Music, Plus } from 'lucide-react'
+import { Heart, MessageCircle, Share2, Coins, Music, Plus, Disc3 } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import type { ClipWithUser } from '@/lib/mock-data'
 import { formatNumber, cn } from '@/lib/utils-tochka'
@@ -29,7 +29,7 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
         setLikeCount((c) => c + 1)
       }
       setShowHeart(true)
-      setTimeout(() => setShowHeart(false), 800)
+      setTimeout(() => setShowHeart(false), 1000)
     }
     lastTapRef.current = now
   }
@@ -40,7 +40,7 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
   }
 
   return (
-    <div
+    <motion.div
       className={cn(
         'relative overflow-hidden rounded-xl bg-black',
         fullScreen
@@ -48,11 +48,14 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
           : 'h-[calc(100vh-128px)]'
       )}
       onClick={handleDoubleTap}
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
     >
-      {/* Progress bar at top */}
-      <div className="absolute top-0 left-0 right-0 z-20 h-0.5 bg-white/20">
+      {/* Progress bar at top - gradient violet to pink */}
+      <div className="absolute top-0 left-0 right-0 z-20 h-1 bg-white/20">
         <div
-          className="h-full bg-white transition-all duration-300"
+          className="h-full progress-gradient transition-all duration-300"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -68,22 +71,43 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
       {/* Gradient overlay at bottom */}
       <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
 
-      {/* Double-tap heart animation */}
+      {/* Double-tap heart animation - large center heart */}
       <AnimatePresence>
         {showHeart && (
           <motion.div
             className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none"
             initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1.2, opacity: 1 }}
-            exit={{ scale: 1.5, opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            animate={{ scale: [0, 1.4, 1.2], opacity: [0, 1, 1] }}
+            exit={{ scale: 1.8, opacity: 0 }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
           >
-            <Heart className="size-24 text-white fill-white drop-shadow-lg" />
+            <motion.div
+              initial={{ scale: 1 }}
+              animate={{ scale: [1, 1.1, 1] }}
+              transition={{ duration: 0.3, repeat: 1 }}
+            >
+              <Heart className="size-28 text-white fill-white drop-shadow-2xl" strokeWidth={1.5} />
+            </motion.div>
+            {/* Burst particles */}
+            {[...Array(6)].map((_, i) => (
+              <motion.div
+                key={i}
+                className="absolute w-2 h-2 rounded-full bg-white/80"
+                initial={{ scale: 0, x: 0, y: 0, opacity: 1 }}
+                animate={{
+                  scale: [0, 1],
+                  x: Math.cos((i * 60) * Math.PI / 180) * 80,
+                  y: Math.sin((i * 60) * Math.PI / 180) * 80,
+                  opacity: [1, 0],
+                }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
+              />
+            ))}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Right side action buttons */}
+      {/* Right side action buttons - with background circles */}
       <div className="absolute right-3 bottom-24 flex flex-col items-center gap-5 z-10">
         {/* Avatar + subscribe */}
         <div className="relative">
@@ -117,10 +141,14 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
           }}
           className="flex flex-col items-center gap-0.5"
         >
-          <motion.div whileTap={{ scale: 1.3 }} transition={{ type: 'spring', stiffness: 400 }}>
+          <motion.div
+            whileTap={{ scale: 1.3 }}
+            transition={{ type: 'spring', stiffness: 400 }}
+            className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center"
+          >
             <Heart
               className={cn(
-                'size-7 drop-shadow-md transition-colors',
+                'size-6 transition-colors',
                 liked ? 'text-red-500 fill-red-500' : 'text-white'
               )}
             />
@@ -135,7 +163,9 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
           onClick={(e) => e.stopPropagation()}
           className="flex flex-col items-center gap-0.5"
         >
-          <MessageCircle className="size-7 text-white drop-shadow-md" />
+          <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center">
+            <MessageCircle className="size-6 text-white" />
+          </div>
           <span className="text-white text-[11px] font-medium drop-shadow-md">
             {formatNumber(clip.commentsCount)}
           </span>
@@ -146,7 +176,9 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
           onClick={(e) => e.stopPropagation()}
           className="flex flex-col items-center gap-0.5"
         >
-          <Share2 className="size-7 text-white drop-shadow-md" />
+          <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center">
+            <Share2 className="size-6 text-white" />
+          </div>
           <span className="text-white text-[11px] font-medium drop-shadow-md">
             {formatNumber(clip.sharesCount)}
           </span>
@@ -157,7 +189,9 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
           onClick={(e) => e.stopPropagation()}
           className="flex flex-col items-center gap-0.5"
         >
-          <Coins className="size-7 text-white drop-shadow-md" />
+          <div className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center">
+            <Coins className="size-6 text-white" />
+          </div>
           <span className="text-white text-[11px] font-medium drop-shadow-md">
             Донат
           </span>
@@ -173,8 +207,11 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
           {clip.description}
         </p>
         {clip.musicTrack && (
-          <div className="flex items-center gap-1.5 mt-1.5">
-            <Music className="size-3 text-white/80 shrink-0" />
+          <div className="flex items-center gap-2 mt-2">
+            {/* Spinning disc icon */}
+            <div className="shrink-0 w-5 h-5 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center spin-slow">
+              <Disc3 className="size-4 text-white/80" />
+            </div>
             <div className="overflow-hidden max-w-[180px]">
               <motion.p
                 className="text-white/80 text-[11px] whitespace-nowrap"
@@ -186,17 +223,20 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
             </div>
           </div>
         )}
-        {clip.isDuel && (
-          <div className="inline-block mt-1.5 px-2 py-0.5 rounded-full bg-red-500/80 text-white text-[10px] font-bold uppercase tracking-wide">
-            Дуэль
-          </div>
-        )}
-        {clip.isRemix && (
-          <div className="inline-block mt-1.5 px-2 py-0.5 rounded-full bg-blue-500/80 text-white text-[10px] font-bold uppercase tracking-wide">
-            Ремикс
-          </div>
-        )}
+        {/* Badges */}
+        <div className="flex gap-2 mt-2">
+          {clip.isDuel && (
+            <div className="duel-badge bg-red-500/70 text-white">
+              Дуэль
+            </div>
+          )}
+          {clip.isRemix && (
+            <div className="remix-badge bg-blue-500/70 text-white">
+              Ремикс
+            </div>
+          )}
+        </div>
       </div>
-    </div>
+    </motion.div>
   )
 }

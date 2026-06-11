@@ -27,12 +27,12 @@ export function StoriesRow() {
         {/* My Story item */}
         <button
           onClick={() => handleStoryClick('Вы')}
-          className="flex flex-col items-center gap-1 shrink-0 cursor-pointer"
+          className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
         >
           <div className="relative">
             <div
               className={cn(
-                myStoryPosted ? 'story-ring' : 'story-ring-viewed'
+                myStoryPosted ? 'story-ring-animated' : 'story-ring-viewed'
               )}
             >
               <div className="story-ring-inner">
@@ -42,14 +42,14 @@ export function StoriesRow() {
                 </Avatar>
               </div>
             </div>
-            {/* Plus icon overlay */}
+            {/* Plus icon overlay - pulsing animation */}
             {!myStoryPosted && (
-              <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center border-2 border-background">
+              <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center border-2 border-background plus-pulse">
                 <Plus className="size-3 text-primary-foreground" strokeWidth={3} />
               </div>
             )}
           </div>
-          <span className="text-[11px] text-muted-foreground truncate w-16 text-center leading-tight">
+          <span className="text-[11px] text-muted-foreground truncate max-w-[64px] text-center leading-tight">
             Моя сторис
           </span>
         </button>
@@ -59,17 +59,27 @@ export function StoriesRow() {
           <button
             key={story.id}
             onClick={() => handleStoryClick(story.user.name)}
-            className="flex flex-col items-center gap-1 shrink-0 cursor-pointer"
+            className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group"
           >
-            <div className={story.viewed ? 'story-ring-viewed' : 'story-ring'}>
+            <div className={story.viewed ? 'story-ring-viewed' : 'story-ring-animated'}>
               <div className="story-ring-inner">
-                <Avatar className="size-14">
+                <Avatar
+                  className={cn(
+                    'size-14 transition-opacity',
+                    story.viewed && 'opacity-60'
+                  )}
+                >
                   <AvatarImage src={story.user.avatar} alt={story.user.name} />
                   <AvatarFallback>{story.user.name.slice(0, 2)}</AvatarFallback>
                 </Avatar>
               </div>
             </div>
-            <span className="text-[11px] text-muted-foreground truncate w-16 text-center leading-tight">
+            <span
+              className={cn(
+                'text-[11px] truncate max-w-[64px] text-center leading-tight',
+                story.viewed ? 'text-muted-foreground/50' : 'text-muted-foreground'
+              )}
+            >
               {story.user.name.split(' ')[0]}
             </span>
           </button>

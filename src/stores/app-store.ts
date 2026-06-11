@@ -101,6 +101,18 @@ interface AppState {
   // Admin panel
   adminPanelOpen: boolean;
   setAdminPanelOpen: (open: boolean) => void;
+
+  // Business screen
+  businessOpen: boolean;
+  setBusinessOpen: (open: boolean) => void;
+
+  // Rooms screen
+  roomsOpen: boolean;
+  setRoomsOpen: (open: boolean) => void;
+
+  // Kodex screen
+  kodexOpen: boolean;
+  setKodexOpen: (open: boolean) => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -196,4 +208,16 @@ export const useAppStore = create<AppState>((set) => ({
   // Admin panel
   adminPanelOpen: false,
   setAdminPanelOpen: (open) => set({ adminPanelOpen: open }),
+
+  // Business screen
+  businessOpen: false,
+  setBusinessOpen: (open) => set({ businessOpen: open }),
+
+  // Rooms screen
+  roomsOpen: false,
+  setRoomsOpen: (open) => set({ roomsOpen: open }),
+
+  // Kodex screen
+  kodexOpen: false,
+  setKodexOpen: (open) => set({ kodexOpen: open }),
 }));

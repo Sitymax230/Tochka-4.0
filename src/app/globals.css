@@ -504,3 +504,423 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ============================================
+   TOCHKA ENHANCED ANIMATIONS & UTILITIES
+   ============================================ */
+
+/* --- Tochka Pulse Animation --- */
+@keyframes tochka-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.tochka-pulse {
+  animation: tochka-pulse 2s ease-in-out infinite;
+}
+
+/* --- Glass Morphism Utility --- */
+.glass {
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dark .glass {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* --- Card Hover Effect --- */
+.tochka-card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tochka-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px oklch(0 0 0 / 10%), 0 4px 10px oklch(0 0 0 / 5%);
+}
+
+.dark .tochka-card-hover:hover {
+  box-shadow: 0 8px 25px oklch(0 0 0 / 30%), 0 4px 10px oklch(0 0 0 / 15%);
+}
+
+/* --- Animated Gradient Border (Rotating) --- */
+@keyframes border-rotate {
+  0% { --border-angle: 0deg; }
+  100% { --border-angle: 360deg; }
+}
+
+.tochka-border-glow {
+  position: relative;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  background-origin: border-box;
+}
+
+.tochka-border-glow::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--border-angle, 0deg),
+    #6C5CE7,
+    #a29bfe,
+    #fd79a8,
+    #6C5CE7
+  );
+  z-index: -1;
+  animation: border-spin 3s linear infinite;
+}
+
+@keyframes border-spin {
+  to { --border-angle: 360deg; }
+}
+
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* --- Skeleton Loading with Shimmer --- */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.tochka-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--muted) 25%,
+    oklch(0.85 0.02 270) 37%,
+    var(--muted) 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+.dark .tochka-skeleton {
+  background: linear-gradient(
+    90deg,
+    oklch(0.22 0.03 270) 25%,
+    oklch(0.28 0.03 270) 37%,
+    oklch(0.22 0.03 270) 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* --- Floating Action Button --- */
+.fab {
+  box-shadow: 0 6px 20px oklch(0.488 0.243 264.376 / 40%);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fab:hover {
+  transform: scale(1.08);
+  box-shadow: 0 8px 28px oklch(0.488 0.243 264.376 / 55%);
+}
+
+.fab:active {
+  transform: scale(0.95);
+}
+
+/* --- Enhanced Notification Badge Pulse --- */
+@keyframes badge-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 oklch(0.577 0.245 27.325 / 40%);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 6px oklch(0.577 0.245 27.325 / 0%);
+  }
+}
+
+.notification-badge-pulse {
+  animation: badge-pulse 2s ease-in-out infinite;
+}
+
+/* --- Feed Card Entrance Animation --- */
+@keyframes feed-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.feed-card-enter {
+  animation: feed-enter 0.4s ease-out both;
+}
+
+/* --- Tab Indicator Animation --- */
+@keyframes tab-slide {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.tab-indicator {
+  animation: tab-slide 0.25s ease-out;
+  transform-origin: left center;
+}
+
+/* --- Gradient Animation for Headers --- */
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.tochka-gradient-animated {
+  background: linear-gradient(135deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7);
+  background-size: 300% 300%;
+  animation: gradient-shift 6s ease infinite;
+}
+
+/* --- Spinning Disc Animation --- */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin-slow {
+  animation: spin-slow 4s linear infinite;
+}
+
+/* --- Story Ring Rotation for Unviewed --- */
+@keyframes story-ring-rotate {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.story-ring-animated {
+  background: linear-gradient(
+    90deg,
+    #6C5CE7,
+    #a29bfe,
+    #fd79a8,
+    #6C5CE7,
+    #a29bfe,
+    #fd79a8
+  );
+  background-size: 200% 100%;
+  animation: story-ring-rotate 3s linear infinite;
+  padding: 2.5px;
+  border-radius: 50%;
+}
+
+/* --- Menu Item Hover Accent --- */
+.menu-item-accent {
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.menu-item-accent::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%) scaleY(0);
+  width: 3px;
+  height: 60%;
+  border-radius: 0 3px 3px 0;
+  background: var(--primary);
+  transition: transform 0.2s ease;
+}
+
+.menu-item-accent:hover::before {
+  transform: translateY(-50%) scaleY(1);
+}
+
+/* --- Plus Button Pulse --- */
+@keyframes plus-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 oklch(0.488 0.243 264.376 / 40%);
+  }
+  50% {
+    box-shadow: 0 0 0 8px oklch(0.488 0.243 264.376 / 0%);
+  }
+}
+
+.plus-pulse {
+  animation: plus-pulse 2s ease-in-out infinite;
+}
+
+/* --- Create Button Glow --- */
+@keyframes create-glow {
+  0%, 100% {
+    box-shadow: 0 4px 12px oklch(0.488 0.243 264.376 / 40%);
+  }
+  50% {
+    box-shadow: 0 4px 20px oklch(0.488 0.243 264.376 / 60%), 0 0 30px oklch(0.488 0.243 264.376 / 20%);
+  }
+}
+
+.create-btn-glow {
+  animation: create-glow 3s ease-in-out infinite;
+}
+
+/* --- Geo Tag Pill --- */
+.geo-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  background: oklch(0.488 0.243 264.376 / 8%);
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.dark .geo-tag-pill {
+  background: oklch(0.488 0.243 264.376 / 15%);
+}
+
+/* --- Reaction Pop Animation --- */
+@keyframes reaction-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.reaction-pop {
+  animation: reaction-pop 0.3s ease-out;
+}
+
+/* --- Progress Bar Gradient --- */
+.progress-gradient {
+  background: linear-gradient(90deg, #6C5CE7, #fd79a8);
+  border-radius: 999px;
+}
+
+/* --- Action Button Hover BG --- */
+.action-btn-hover {
+  transition: all 0.15s ease;
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.action-btn-hover:hover {
+  background: var(--muted);
+}
+
+/* --- Beacon Dot --- */
+.beacon-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #2ECC71;
+  border: 2px solid var(--background);
+  position: absolute;
+  bottom: 0;
+  right: 0;
+}
+
+@keyframes beacon-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4); }
+  50% { box-shadow: 0 0 0 4px rgba(46, 204, 113, 0); }
+}
+
+.beacon-dot {
+  animation: beacon-pulse 2s ease-in-out infinite;
+}
+
+/* --- Image Placeholder Gradient --- */
+.image-placeholder {
+  background: linear-gradient(135deg, oklch(0.488 0.243 264.376 / 20%), oklch(0.627 0.265 303.9 / 20%), oklch(0.577 0.245 27.325 / 20%));
+  position: relative;
+  overflow: hidden;
+}
+
+.image-placeholder::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 10px,
+    oklch(0 0 0 / 3%) 10px,
+    oklch(0 0 0 / 3%) 20px
+  );
+}
+
+/* --- Carousel Bar Indicators (Instagram-style) --- */
+.carousel-bar {
+  height: 2px;
+  border-radius: 1px;
+  background: oklch(1 0 0 / 30%);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.carousel-bar.active {
+  background: oklch(1 0 0 / 30%);
+}
+
+.carousel-bar .fill {
+  height: 100%;
+  border-radius: 1px;
+  background: white;
+  transition: width 0.3s ease;
+}
+
+/* --- Duel/Remix Badge with Animated Border --- */
+.duel-badge {
+  position: relative;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  overflow: hidden;
+}
+
+.duel-badge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #e74c3c, #fd79a8, #6C5CE7, #e74c3c);
+  background-size: 300% 300%;
+  animation: gradient-shift 3s ease infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.remix-badge {
+  position: relative;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  overflow: hidden;
+}
+
+.remix-badge::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #3498db, #a29bfe, #6C5CE7, #3498db);
+  background-size: 300% 300%;
+  animation: gradient-shift 3s ease infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}

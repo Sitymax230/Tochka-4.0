@@ -1,29 +1,30 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { MoreHorizontal, MapPin, MessageCircle, Share2, Coins } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { MoreHorizontal, MapPin, MessageCircle, Share2, Coins, Bookmark, Link2, Flag, EyeOff } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
 import type { PostWithUser } from '@/lib/mock-data'
-import { formatRelativeTime, formatNumber, cn } from '@/lib/utils-tochka'
+import { formatRelativeTime, formatNumber, cn, getKodexLevelColor } from '@/lib/utils-tochka'
 
 interface PostCardProps {
   post: PostWithUser
 }
 
 const REACTION_EMOJIS = [
-  { key: 'fire' as const, emoji: '🔥' },
-  { key: 'laugh' as const, emoji: '😂' },
-  { key: 'heart' as const, emoji: '❤️' },
-  { key: 'hundred' as const, emoji: '💯' },
-  { key: 'handshake' as const, emoji: '🤝' },
+  { key: 'fire' as const, emoji: '🔥', activeBg: 'bg-orange-100 dark:bg-orange-500/20', activeColor: 'text-orange-600 dark:text-orange-400' },
+  { key: 'laugh' as const, emoji: '😂', activeBg: 'bg-yellow-100 dark:bg-yellow-500/20', activeColor: 'text-yellow-600 dark:text-yellow-400' },
+  { key: 'heart' as const, emoji: '❤️', activeBg: 'bg-red-100 dark:bg-red-500/20', activeColor: 'text-red-600 dark:text-red-400' },
+  { key: 'hundred' as const, emoji: '💯', activeBg: 'bg-purple-100 dark:bg-purple-500/20', activeColor: 'text-purple-600 dark:text-purple-400' },
+  { key: 'handshake' as const, emoji: '🤝', activeBg: 'bg-emerald-100 dark:bg-emerald-500/20', activeColor: 'text-emerald-600 dark:text-emerald-400' },
 ]
 
 export function PostCard({ post }: PostCardProps) {
   const [expanded, setExpanded] = useState(false)
   const [reactions, setReactions] = useState(post.reactions)
   const [activeReactions, setActiveReactions] = useState<Set<string>>(new Set())
+  const [moreMenuOpen, setMoreMenuOpen] = useState(false)
 
   const handleReaction = (key: string) => {
     setReactions((prev) => ({
@@ -45,7 +46,12 @@ export function PostCard({ post }: PostCardProps) {
   const displayText = expanded || !isLongText ? post.text : post.text.slice(0, 200)
 
   return (
-    <div className="tochka-card overflow-hidden">
+    <motion.div
+      className="tochka-card overflow-hidden tochka-card-hover"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
+    >
       {/* Header */}
       <div className="flex items-start gap-3 p-4 pb-0">
         <Avatar className="size-9 shrink-0">
@@ -57,23 +63,66 @@ export function PostCard({ post }: PostCardProps) {
             <span className="font-semibold text-sm leading-tight truncate">
               {post.user.name}
             </span>
+            {/* Kodex level dot */}
+            <span
+              className="size-2.5 rounded-full shrink-0 ring-1 ring-white/50 dark:ring-white/30"
+              style={{ backgroundColor: getKodexLevelColor(post.user.kodexLevel) }}
+              title={post.user.kodexLevelName}
+            />
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
             <span>@{post.user.username}</span>
             <span>·</span>
             <span>{formatRelativeTime(post.timestamp)}</span>
-            {post.geoTag && (
+          </div>
+          {/* Geo tag pill */}
+          {post.geoTag && (
+            <div className="geo-tag-pill mt-1 w-fit">
+              <MapPin className="size-3" />
+              <span className="truncate max-w-[120px]">{post.geoTag}</span>
+            </div>
+          )}
+        </div>
+        {/* More button with dropdown */}
+        <div className="relative shrink-0">
+          <button
+            className="p-1.5 rounded-full hover:bg-muted transition-colors"
+            onClick={() => setMoreMenuOpen(!moreMenuOpen)}
+          >
+            <MoreHorizontal className="size-5 text-muted-foreground" />
+          </button>
+          <AnimatePresence>
+            {moreMenuOpen && (
               <>
-                <span>·</span>
-                <MapPin className="size-3" />
-                <span className="truncate">{post.geoTag}</span>
+                <div className="fixed inset-0 z-40" onClick={() => setMoreMenuOpen(false)} />
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: -4 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute right-0 top-full mt-1 z-50 w-48 bg-popover border border-border rounded-xl shadow-lg overflow-hidden"
+                >
+                  <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-accent transition-colors">
+                    <Bookmark className="size-4 text-muted-foreground" />
+                    <span>Сохранить</span>
+                  </button>
+                  <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-accent transition-colors">
+                    <Link2 className="size-4 text-muted-foreground" />
+                    <span>Скопировать ссылку</span>
+                  </button>
+                  <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-accent transition-colors">
+                    <Flag className="size-4 text-muted-foreground" />
+                    <span>Пожаловаться</span>
+                  </button>
+                  <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-accent transition-colors text-destructive">
+                    <EyeOff className="size-4" />
+                    <span>Не интересно</span>
+                  </button>
+                </motion.div>
               </>
             )}
-          </div>
+          </AnimatePresence>
         </div>
-        <button className="p-1 rounded-full hover:bg-muted transition-colors shrink-0">
-          <MoreHorizontal className="size-5 text-muted-foreground" />
-        </button>
       </div>
 
       {/* Text content */}
@@ -97,14 +146,19 @@ export function PostCard({ post }: PostCardProps) {
       {post.images.length > 0 && (
         <div className="mt-2 px-4">
           {post.images.length === 1 ? (
-            // Single image
+            // Single image with gradient placeholder fallback
             <div className="relative overflow-hidden rounded-xl">
-              <img
-                src={post.images[0]}
-                alt="Post image"
-                className="w-full h-auto object-cover max-h-96"
-                loading="lazy"
-              />
+              <div className="image-placeholder aspect-[3/2]">
+                <img
+                  src={post.images[0]}
+                  alt="Post image"
+                  className="absolute inset-0 w-full h-full object-cover"
+                  loading="lazy"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = 'none'
+                  }}
+                />
+              </div>
             </div>
           ) : (
             // Carousel
@@ -116,50 +170,75 @@ export function PostCard({ post }: PostCardProps) {
       {/* Separator */}
       <Separator className="mt-3" />
 
-      {/* Reaction row */}
+      {/* Reaction row - pill-shaped buttons */}
       <div className="flex items-center gap-1 px-3 py-2 overflow-x-auto no-scrollbar">
-        {REACTION_EMOJIS.map(({ key, emoji }) => (
-          <motion.button
-            key={key}
-            onClick={() => handleReaction(key)}
-            className={cn(
-              'reaction-btn',
-              activeReactions.has(key) && 'active'
-            )}
-            whileTap={{ scale: 1.2 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-          >
-            <span className="text-base">{emoji}</span>
-            <span className="text-xs">{formatNumber(reactions[key])}</span>
-          </motion.button>
-        ))}
+        {REACTION_EMOJIS.map(({ key, emoji, activeBg, activeColor }) => {
+          const isActive = activeReactions.has(key)
+          return (
+            <motion.button
+              key={key}
+              onClick={() => handleReaction(key)}
+              className={cn(
+                'flex items-center gap-1 px-2.5 py-1 rounded-full text-sm transition-all duration-200',
+                isActive
+                  ? cn(activeBg, activeColor, 'font-medium')
+                  : 'text-muted-foreground hover:bg-muted'
+              )}
+              whileTap={{ scale: 1.15 }}
+              animate={isActive ? { scale: [1, 1.15, 1] } : {}}
+              transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+            >
+              <span className="text-base">{emoji}</span>
+              <span className="text-xs">{formatNumber(reactions[key])}</span>
+            </motion.button>
+          )
+        })}
       </div>
 
       {/* Action row */}
-      <div className="flex items-center gap-4 px-4 pb-3 text-muted-foreground">
-        <button className="flex items-center gap-1.5 text-xs hover:text-foreground transition-colors">
+      <div className="flex items-center gap-1 px-3 pb-3 text-muted-foreground">
+        <button className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors">
           <MessageCircle className="size-4" />
           <span>{formatNumber(post.commentsCount)}</span>
         </button>
-        <button className="flex items-center gap-1.5 text-xs hover:text-foreground transition-colors">
+        <button className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors">
           <Share2 className="size-4" />
           <span>{formatNumber(post.sharesCount)}</span>
         </button>
-        <button className="flex items-center gap-1.5 text-xs hover:text-foreground transition-colors">
+        <button className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors">
           <Coins className="size-4" />
           <span>Донат</span>
         </button>
       </div>
-    </div>
+    </motion.div>
   )
 }
 
-// Internal image carousel component
+// Internal image carousel component with Instagram-style bar indicators
 function ImageCarousel({ images }: { images: string[] }) {
   const [current, setCurrent] = useState(0)
 
   return (
     <div className="relative">
+      {/* Bar indicators at top */}
+      {images.length > 1 && (
+        <div className="flex gap-1 mb-2 px-0.5">
+          {images.map((_, i) => (
+            <div
+              key={i}
+              className="carousel-bar flex-1"
+            >
+              <div
+                className={cn(
+                  'fill transition-all duration-300',
+                  i < current ? 'w-full' : i === current ? 'w-full' : 'w-0'
+                )}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="overflow-hidden rounded-xl">
         <div
           className="flex transition-transform duration-300 ease-out"
@@ -167,32 +246,21 @@ function ImageCarousel({ images }: { images: string[] }) {
         >
           {images.map((img, i) => (
             <div key={i} className="w-full shrink-0">
-              <img
-                src={img}
-                alt={`Image ${i + 1}`}
-                className="w-full h-auto object-cover max-h-96"
-                loading="lazy"
-              />
+              <div className="image-placeholder aspect-[3/2] relative">
+                <img
+                  src={img}
+                  alt={`Image ${i + 1}`}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  loading="lazy"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).style.display = 'none'
+                  }}
+                />
+              </div>
             </div>
           ))}
         </div>
       </div>
-
-      {/* Dot indicators */}
-      {images.length > 1 && (
-        <div className="flex justify-center gap-1.5 mt-2">
-          {images.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setCurrent(i)}
-              className={cn(
-                'w-1.5 h-1.5 rounded-full transition-all',
-                i === current ? 'bg-primary w-4' : 'bg-muted-foreground/30'
-              )}
-            />
-          ))}
-        </div>
-      )}
 
       {/* Swipe hint arrows */}
       {images.length > 1 && (
@@ -200,7 +268,7 @@ function ImageCarousel({ images }: { images: string[] }) {
           {current > 0 && (
             <button
               onClick={() => setCurrent((c) => c - 1)}
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 flex items-center justify-center text-white hover:bg-black/60 transition-colors"
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 flex items-center justify-center text-white hover:bg-black/60 transition-colors backdrop-blur-sm"
             >
               ‹
             </button>
@@ -208,7 +276,7 @@ function ImageCarousel({ images }: { images: string[] }) {
           {current < images.length - 1 && (
             <button
               onClick={() => setCurrent((c) => c + 1)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 flex items-center justify-center text-white hover:bg-black/60 transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/40 flex items-center justify-center text-white hover:bg-black/60 transition-colors backdrop-blur-sm"
             >
               ›
             </button>

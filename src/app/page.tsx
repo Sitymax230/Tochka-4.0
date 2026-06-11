@@ -1,5 +1,7 @@
 'use client'
 
+import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useAppStore } from '@/stores/app-store'
 import { SideMenu } from '@/components/tochka/side-menu'
 import { AppHeader } from '@/components/tochka/app-header'
@@ -15,14 +17,115 @@ import { SearchScreen } from '@/components/tochka/search-screen'
 import { NotificationsScreen } from '@/components/tochka/notifications-screen'
 import { ShopScreen } from '@/components/tochka/shop-screen'
 import { AdminPanel } from '@/components/tochka/admin-panel'
+import { BusinessScreen } from '@/components/tochka/business-screen'
+import { RoomsScreen } from '@/components/tochka/rooms-screen'
+import { KodexScreen } from '@/components/tochka/kodex-screen'
+
+// Splash Screen Component
+function SplashScreen() {
+  return (
+    <motion.div
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-background"
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.5, ease: 'easeInOut' }}
+    >
+      {/* Logo circle with gradient */}
+      <motion.div
+        className="relative"
+        initial={{ scale: 0, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.6, ease: 'easeOut', delay: 0.1 }}
+      >
+        <div className="w-24 h-24 rounded-full tochka-gradient flex items-center justify-center shadow-2xl">
+          <motion.div
+            className="w-20 h-20 rounded-full bg-background flex items-center justify-center"
+            initial={{ scale: 0.8 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.4, delay: 0.3 }}
+          >
+            <span className="tochka-gradient-text text-3xl font-black">Т</span>
+          </motion.div>
+        </div>
+        {/* Outer glow ring */}
+        <motion.div
+          className="absolute inset-0 rounded-full"
+          style={{
+            background: 'conic-gradient(from 0deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7)',
+          }}
+          initial={{ opacity: 0.3, scale: 1.2 }}
+          animate={{ opacity: [0.3, 0.6, 0.3], scale: [1.2, 1.3, 1.2] }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        />
+      </motion.div>
+
+      {/* App name */}
+      <motion.h1
+        className="text-3xl font-black mt-6 tochka-gradient-text"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.4 }}
+      >
+        Точка
+      </motion.h1>
+
+      {/* Tagline */}
+      <motion.p
+        className="text-sm text-muted-foreground mt-2 text-center px-8"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, delay: 0.6 }}
+      >
+        Весь интернет. Все люди. Одна Точка
+      </motion.p>
+
+      {/* Loading indicator */}
+      <motion.div
+        className="mt-8 flex gap-1.5"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.8 }}
+      >
+        {[0, 1, 2].map((i) => (
+          <motion.div
+            key={i}
+            className="w-2 h-2 rounded-full bg-primary"
+            animate={{
+              scale: [1, 1.3, 1],
+              opacity: [0.4, 1, 0.4],
+            }}
+            transition={{
+              duration: 0.8,
+              repeat: Infinity,
+              delay: i * 0.2,
+              ease: 'easeInOut',
+            }}
+          />
+        ))}
+      </motion.div>
+    </motion.div>
+  )
+}
 
 export default function Home() {
   const { activeTab, audioPlayerOpen } = useAppStore()
+  const [showSplash, setShowSplash] = useState(true)
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowSplash(false)
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [])
 
   const bottomPadding = audioPlayerOpen ? 120 : 64
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      {/* Splash Screen */}
+      <AnimatePresence>
+        {showSplash && <SplashScreen />}
+      </AnimatePresence>
+
       {/* Side Menu */}
       <SideMenu />
 
@@ -43,6 +146,15 @@ export default function Home() {
 
       {/* Admin Panel Overlay */}
       <AdminPanel />
+
+      {/* Business Overlay */}
+      <BusinessScreen />
+
+      {/* Rooms Overlay */}
+      <RoomsScreen />
+
+      {/* Kodex Overlay */}
+      <KodexScreen />
 
       {/* App Header - shown on Home tab */}
       {activeTab === 'home' && <AppHeader />}

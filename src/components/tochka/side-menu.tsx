@@ -13,6 +13,10 @@ import {
   Bell,
   Shield,
   LogOut,
+  Heart,
+  Briefcase,
+  Mic,
+  Trophy,
 } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { getKodexLevelProgress, getKodexLevelBadgeClass, formatNumber } from '@/lib/utils-tochka'
@@ -26,23 +30,28 @@ import { cn } from '@/lib/utils'
 interface MenuItem {
   icon: React.ElementType
   label: string
+  section?: string
   action?: () => void
   toggle?: boolean
 }
 
 export function SideMenu() {
-  const { sideMenuOpen, setSideMenuOpen, currentUser, setAdminPanelOpen, setShopOpen, setNotificationsOpen } = useAppStore()
+  const { sideMenuOpen, setSideMenuOpen, currentUser, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen } = useAppStore()
   const { theme, setTheme } = useTheme()
   const isAdmin = currentUser.badges.includes('admin')
 
   const kodexProgress = getKodexLevelProgress(currentUser.kodexPoints)
 
   const menuItems: MenuItem[] = [
-    { icon: FileText, label: 'Мои черновики' },
-    { icon: Store, label: 'Кодекс-магазин', action: () => { setSideMenuOpen(false); setShopOpen(true) } },
+    { icon: FileText, label: 'Мои черновики', section: 'Контент' },
+    { icon: Briefcase, label: '💼 Дело', action: () => { setSideMenuOpen(false); setBusinessOpen(true) } },
+    { icon: Mic, label: '🎙️ Комнаты', action: () => { setSideMenuOpen(false); setRoomsOpen(true) } },
+    { icon: Trophy, label: '🏆 Кодекс', action: () => { setSideMenuOpen(false); setKodexOpen(true) } },
+    { icon: Store, label: 'Кодекс-магазин', action: () => { setSideMenuOpen(false); setShopOpen(true) }, section: 'Социальное' },
     { icon: Star, label: 'Избранное' },
+    { icon: Heart, label: 'Закладки' },
     { icon: Target, label: 'Цели и сезон' },
-    { icon: Palette, label: 'Стать креатором' },
+    { icon: Palette, label: 'Стать креатором', section: 'Настройки' },
     { icon: Settings, label: 'Настройки' },
     {
       icon: theme === 'dark' ? Sun : Moon,
@@ -57,6 +66,9 @@ export function SideMenu() {
     { icon: Shield, label: 'Администрирование', action: () => { setSideMenuOpen(false); setAdminPanelOpen(true) } },
   ]
 
+  // Track which items have section headers
+  let lastSection = ''
+
   return (
     <Sheet open={sideMenuOpen} onOpenChange={setSideMenuOpen}>
       <SheetContent side="left" className="w-[300px] sm:w-[340px] p-0 flex flex-col">
@@ -65,8 +77,8 @@ export function SideMenu() {
           <SheetDescription className="sr-only">Навигационное меню приложения</SheetDescription>
         </SheetHeader>
 
-        {/* User Profile Header */}
-        <div className="tochka-gradient p-6 pt-12 pb-5">
+        {/* User Profile Header - Animated gradient */}
+        <div className="tochka-gradient-animated p-6 pt-12 pb-5">
           <div className="flex items-center gap-3">
             <Avatar className="size-14 border-2 border-white/30">
               <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
@@ -90,16 +102,18 @@ export function SideMenu() {
             </div>
           </div>
 
-          {/* Kodex Progress Bar */}
+          {/* Kodex Progress Bar - Gradient fill */}
           <div className="mt-4">
             <div className="flex justify-between items-center text-[11px] text-white/80 mb-1.5">
               <span>Уровень {currentUser.kodexLevel}</span>
               <span>{kodexProgress.percentage}% до след.</span>
             </div>
-            <Progress
-              value={kodexProgress.percentage}
-              className="h-1.5 bg-white/20 [&>div]:bg-white"
-            />
+            <div className="h-2 bg-white/20 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full progress-gradient transition-all duration-500"
+                style={{ width: `${kodexProgress.percentage}%` }}
+              />
+            </div>
           </div>
 
           {/* Stats Row */}
@@ -111,38 +125,49 @@ export function SideMenu() {
 
         {/* Menu Items */}
         <div className="flex-1 overflow-y-auto py-2">
-          {menuItems.map((item) => (
-            <button
-              key={item.label}
-              onClick={item.action}
-              className="flex items-center gap-3 w-full px-5 py-3 text-sm text-foreground hover:bg-accent transition-colors"
-            >
-              <item.icon className="size-5 text-muted-foreground" />
-              <span>{item.label}</span>
-              {item.toggle && (
-                <div className="ml-auto">
-                  {theme === 'dark' ? (
-                    <Moon className="size-4 text-primary" />
-                  ) : (
-                    <Sun className="size-4 text-yellow-500" />
+          {menuItems.map((item) => {
+            const showSection = item.section && item.section !== lastSection
+            if (item.section) lastSection = item.section
+
+            return (
+              <div key={item.label}>
+                {showSection && (
+                  <p className="px-5 py-2 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+                    {item.section}
+                  </p>
+                )}
+                <button
+                  onClick={item.action}
+                  className="menu-item-accent flex items-center gap-3 w-full px-5 py-3 text-sm text-foreground hover:bg-accent transition-all"
+                >
+                  <item.icon className="size-5 text-muted-foreground" />
+                  <span>{item.label}</span>
+                  {item.toggle && (
+                    <div className="ml-auto">
+                      {theme === 'dark' ? (
+                        <Moon className="size-4 text-primary" />
+                      ) : (
+                        <Sun className="size-4 text-yellow-500" />
+                      )}
+                    </div>
                   )}
-                </div>
-              )}
-            </button>
-          ))}
+                </button>
+              </div>
+            )
+          })}
 
           {/* Admin Section */}
           {isAdmin && (
             <>
               <Separator className="my-2" />
-              <p className="px-5 py-1.5 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+              <p className="px-5 py-2 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
                 Администрирование
               </p>
               {adminItems.map((item) => (
                 <button
                   key={item.label}
                   onClick={item.action}
-                  className="flex items-center gap-3 w-full px-5 py-3 text-sm text-foreground hover:bg-accent transition-colors"
+                  className="menu-item-accent flex items-center gap-3 w-full px-5 py-3 text-sm text-foreground hover:bg-accent transition-all"
                 >
                   <item.icon className="size-5 text-primary" />
                   <span>{item.label}</span>
@@ -153,7 +178,7 @@ export function SideMenu() {
 
           <Separator className="my-2" />
 
-          <button className="flex items-center gap-3 w-full px-5 py-3 text-sm text-destructive hover:bg-destructive/10 transition-colors">
+          <button className="menu-item-accent flex items-center gap-3 w-full px-5 py-3 text-sm text-destructive hover:bg-destructive/10 transition-all">
             <LogOut className="size-5" />
             <span>Выйти</span>
           </button>

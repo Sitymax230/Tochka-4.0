@@ -26,6 +26,7 @@ import { PostCard } from './post-card'
 import { ClipCard } from './clip-card'
 import { VideoCard } from './video-card'
 import { AudioCard } from './audio-card'
+import { DuelsSection } from './duels-section'
 
 // ============================================
 // Feed Filter Tabs
@@ -86,6 +87,12 @@ function FeedContent() {
         {postsWithUsers.map((post, idx) => (
           <div key={post.id}>
             <PostCard post={post} />
+            {/* Insert a duel after the 4th post */}
+            {idx === 3 && (
+              <div className="mt-4">
+                <DuelsSection />
+              </div>
+            )}
             {/* Insert a clip card every 3 posts */}
             {(idx + 1) % 3 === 0 && clipsWithUsers[(idx + 1) / 3 - 1] && (
               <div className="mt-4">

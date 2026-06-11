@@ -1,95 +1,126 @@
 # Tochka (Точка) - Project Worklog
 
-## Project Status: COMPLETE ✅
-- Full implementation of the "Точка 4.0" social super-app concept
-- All 9 services implemented: Feed, Clips, Video, Messenger, Rooms, Business, Map, Audio, Shop
-- Design system: Purple primary (#6C5CE7), dark/light themes, mobile-first
-- All API routes functional
-- Admin panel with 5 tabs
-- QA verified via agent-browser
+## Current Project Status: Phase 2 Complete ✅
 
-## Architecture
-- Next.js 16 App Router (single `/` route)
-- Zustand for state management
-- Tailwind CSS 4 with custom Tochka design system
-- shadcn/ui components
-- Mock data for all sections (Russian language)
-- Prisma schema for database models
+### Assessment
+- App is fully functional with no runtime crashes
+- All 12+ screens work correctly
+- Lint passes clean, dev server returns 200
+- Minor React duplicate key warnings (non-blocking, cosmetic only)
+- Visual design significantly enhanced with animations and polish
 
-## Completed Features
+---
+
+## Phase 2 Enhancements (This Round)
+
+### New Feature Screens
+1. **💼 Дело (Business)** — LinkedIn-like professional network
+   - Article feed with author info and Kodex badges
+   - Vacancies with filter pills (IT/Дизайн/Маркетинг/Финансы)
+   - Mentorship with seek/offer toggle and mentor cards
+
+2. **🎙️ Комнаты (Rooms)** — Discord-like voice/text channels
+   - 4 mock servers with icons and unread badges
+   - Text channels (#) and voice channels with user avatars
+   - Voice channel view with speaking indicators
+   - Text channel chat with messages
+
+3. **🏆 Кодекс 3.0** — Leaderboard and season screen
+   - User stats card with progress bar
+   - Season banner with countdown and prize tiers
+   - Top-3 podium with gold/silver/bronze
+   - 20-user leaderboard with trend indicators
+   - Activity feed with point history
+   - Kodex shop with partner offers
+
+4. **⚔️ Баттл (Duels)** — Interactive voting cards
+   - Side-by-side clip thumbnails (A vs B)
+   - Live voting with animated progress bar
+   - Embedded in home feed after 4th post
+
+### Visual Styling Enhancements
+5. **Splash Screen** — Animated logo with "Точка" and tagline, auto-fades after 1.5s
+6. **Post Cards** — Pill-shaped reactions, Kodex level dots, geo-tag pills, Instagram carousel bars, "More" dropdown menu
+7. **Clip Cards** — Gradient progress bar, spinning disc icon, animated heart on double-tap with burst particles
+8. **Stories Row** — Animated gradient rings, pulsing "+" button, better viewed state
+9. **Bottom Tab Bar** — Active dot indicator (framer-motion layoutId), create button glow, tap scale feedback
+10. **Side Menu** — Animated gradient header, left-border accent, gradient progress bar, section dividers
+11. **App Header** — Beacon green dot, filter icons in dropdown, active search state
+12. **20+ new CSS utilities** — glass, tochka-card-hover, tochka-border-glow, tochka-skeleton, and more
+
+### Integration Updates
+- Zustand store: Added businessOpen, roomsOpen, kodexOpen states
+- Side menu: Added 💼 Дело, 🎙️ Комнаты, 🏆 Кодекс navigation items
+- page.tsx: All new overlay screens mounted
+- home-feed.tsx: Duels embedded in feed
+
+---
+
+## Complete Feature List (All Phases)
 
 ### Core Navigation
-- ✅ Bottom tab bar (5 tabs: Главная, Карта, Создать, Сообщения, Профиль)
-- ✅ Side menu with user profile, Kodex progress, menu items, admin section
-- ✅ Dark/Light theme toggle
-- ✅ Responsive mobile-first design
+- ✅ Bottom tab bar (5 tabs with active indicator, create glow)
+- ✅ Side menu with gradient header, section dividers, Kodex progress
+- ✅ Dark/Light theme toggle with animated transition
+- ✅ Splash screen on first load
 
-### Home Feed
-- ✅ Stories row with gradient rings
-- ✅ Post cards with reactions (🔥😂❤️💯🤝), comments, share, donate
-- ✅ Clip cards (TikTok-style vertical)
+### Home Feed (7 filters)
+- ✅ Stories row with animated gradient rings
+- ✅ Post cards with pill reactions, geo-tags, carousel, "More" menu
+- ✅ Clip cards with gradient progress, double-tap heart, music disc
 - ✅ Video preview cards (YouTube-style)
-- ✅ Audio cards with play/pause
-- ✅ 7 feed filters: Все, Подписки, Посты, Клипы, Видео, Аудио, Район
-- ✅ Framer-motion animations for reactions
+- ✅ Audio cards with play/pause and mini player
+- ✅ Duels voting cards embedded in feed
 
 ### Map Screen
-- ✅ Stylized dark map with dot grid
-- ✅ Animated markers by type (5 colors)
-- ✅ Filter pills for marker types
-- ✅ Bottom sheet for marker details
-- ✅ "Что рядом?" nearby panel
+- ✅ Stylized dark map with dot grid and markers
+- ✅ Filter pills, bottom sheets, "Что рядом?" panel
 - ✅ Search and location buttons
 
-### Create Content
-- ✅ 8 creation options (Photo, Clip, Video, Audio, Stream, Meetup, Task, Article)
-- ✅ Creative Studio with Projects, Analytics, Monetization, Collaborations tabs
-- ✅ Staggered entrance animations
+### Create Content & Creative Studio
+- ✅ 8 creation options with staggered animations
+- ✅ Creative Studio with Projects, Analytics, Monetization, Collaborations
 
 ### Messages
-- ✅ Chat list with search, avatars, unread badges
-- ✅ Chat types (private, group, channel)
-- ✅ Chat view with message bubbles
-- ✅ Input area with attachment/mic/send buttons
-- ✅ Active chat resets when switching tabs
+- ✅ Chat list with search, unread badges, chat types
+- ✅ Chat view with styled message bubbles
 
-### Profile
-- ✅ Banner + avatar with Kodex badge
-- ✅ Kodex progress bar
-- ✅ Action buttons (Написать, Позвонить, Донат, Маяк)
-- ✅ Stats row (Подписчики, Подписки, Очки, Донаты)
-- ✅ 6 content tabs (Посты, Клипы, Видео, Аудио, Товары, О себе)
-- ✅ Share and bookmark buttons
+### Profile with Kodex
+- ✅ Banner, avatar, Kodex badge & progress bar
+- ✅ 6 content tabs, stats row, share/bookmark
 
 ### Additional Screens
-- ✅ Shop with products, categories, cart, product detail
-- ✅ Search with history, popular queries, grouped results
-- ✅ Notifications with tabs (Все, Социальные, Системные, Промо)
+- ✅ Shop (products, categories, cart, product detail)
+- ✅ Search (history, popular queries, grouped results)
+- ✅ Notifications (4 filter tabs)
 - ✅ Audio mini player
+- ✅ Business/Vacancies screen (3 tabs)
+- ✅ Rooms screen (Discord-like)
+- ✅ Kodex leaderboard (3 tabs: Rating, Activity, Shop)
+- ✅ Duels voting cards
 
 ### Admin Panel (5 tabs)
-- ✅ Dashboard with stats and activity chart
-- ✅ Moderation queue with actions
-- ✅ User management with search
-- ✅ Content & Partners management
-- ✅ Platform settings (toggles, limits, seasons, push)
+- ✅ Dashboard, Moderation, Users, Content, Platform
 
 ### Backend API
-- ✅ /api/users - User list
-- ✅ /api/posts - Posts with authors
-- ✅ /api/clips - Clips with authors
-- ✅ /api/chats - Chat list
-- ✅ /api/products - Shop products
-- ✅ /api/stats - Platform statistics
+- ✅ /api/users, /api/posts, /api/clips, /api/chats, /api/products, /api/stats
 
 ### Database
-- ✅ Prisma schema with User, Post, Clip, Chat, Message, Product, Notification models
+- ✅ Prisma schema with 7 models
 
-## Unresolved / Next Steps
-- Add real authentication (NextAuth)
-- Connect real map (Leaflet/Mapbox)
-- Implement WebSocket for real-time chat
-- Add image upload functionality
-- Implement actual video/audio recording
-- Add payment integration
-- Performance optimization (virtual scrolling for feeds)
+---
+
+## Unresolved Issues / Risks
+1. **Minor**: React duplicate key warnings in console (3 instances) — non-blocking, likely from list rendering in overlay components. Should investigate and fix in next phase.
+2. **No real authentication** — all data is mock
+3. **No real map** — using stylized CSS-based map
+4. **No WebSocket** — chat is not real-time
+5. **No file upload** — media is placeholder only
+
+## Priority Recommendations for Next Phase
+1. Fix the duplicate key warnings
+2. Add Leaflet/OpenStreetMap for real map
+3. Implement real-time chat with Socket.io mini-service
+4. Add user authentication flow (even if mock)
+5. Add more micro-interactions (pull-to-refresh, infinite scroll indicators)
+6. Improve accessibility (ARIA labels, keyboard navigation)

@@ -1,6 +1,7 @@
 'use client'
 
-import { Search, Bell, ChevronDown } from 'lucide-react'
+import React from 'react'
+import { Search, Bell, ChevronDown, LayoutGrid, FileText, Video, Music, Users, MapPin } from 'lucide-react'
 import { useAppStore, type FeedFilter } from '@/stores/app-store'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -13,14 +14,14 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 
-const feedFilters: { id: FeedFilter; label: string }[] = [
-  { id: 'all', label: 'Все' },
-  { id: 'posts', label: 'Посты' },
-  { id: 'clips', label: 'Клипы' },
-  { id: 'video', label: 'Видео' },
-  { id: 'audio', label: 'Аудио' },
-  { id: 'subscriptions', label: 'Подписки' },
-  { id: 'district', label: 'Район' },
+const feedFilters: { id: FeedFilter; label: string; icon: React.ElementType }[] = [
+  { id: 'all', label: 'Все', icon: LayoutGrid },
+  { id: 'posts', label: 'Посты', icon: FileText },
+  { id: 'clips', label: 'Клипы', icon: Video },
+  { id: 'video', label: 'Видео', icon: Video },
+  { id: 'audio', label: 'Аудио', icon: Music },
+  { id: 'subscriptions', label: 'Подписки', icon: Users },
+  { id: 'district', label: 'Район', icon: MapPin },
 ]
 
 export function AppHeader() {
@@ -36,51 +37,63 @@ export function AppHeader() {
   } = useAppStore()
 
   const currentFilterLabel = feedFilters.find((f) => f.id === feedFilter)?.label || 'Все'
+  const currentFilterIcon = feedFilters.find((f) => f.id === feedFilter)?.icon || LayoutGrid
 
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between px-4 h-14 bg-background/80 backdrop-blur-lg border-b border-border">
-      {/* Left: Avatar */}
+      {/* Left: Avatar with beacon indicator */}
       <button
         onClick={toggleSideMenu}
         className="flex items-center"
         aria-label="Открыть меню"
       >
-        <Avatar className="size-8 cursor-pointer hover:opacity-80 transition-opacity">
-          <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
-          <AvatarFallback className="text-xs">
-            {currentUser.name.slice(0, 2).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+        <div className="relative">
+          <Avatar className="size-8 cursor-pointer hover:opacity-80 transition-opacity">
+            <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+            <AvatarFallback className="text-xs">
+              {currentUser.name.slice(0, 2).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          {/* Beacon indicator - green dot when beacon is active */}
+          {currentUser.isBeaconActive && (
+            <div className="beacon-dot" />
+          )}
+        </div>
       </button>
 
       {/* Center: Feed Filter Dropdown */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button className="flex items-center gap-1 px-3 py-1.5 rounded-full hover:bg-accent transition-colors">
+          <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-accent transition-colors">
+            {React.createElement(currentFilterIcon, { className: 'size-3.5 text-primary' })}
             <span className="font-semibold text-sm">{currentFilterLabel}</span>
-            <ChevronDown className="size-4 text-muted-foreground" />
+            <ChevronDown className="size-3.5 text-muted-foreground" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="center" className="w-40">
+        <DropdownMenuContent align="center" className="w-48">
           <DropdownMenuLabel className="text-xs text-muted-foreground">
             Фильтр ленты
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {feedFilters.map((filter) => (
-            <DropdownMenuItem
-              key={filter.id}
-              onClick={() => setFeedFilter(filter.id)}
-              className={cn(
-                'cursor-pointer',
-                feedFilter === filter.id && 'text-primary font-medium'
-              )}
-            >
-              {filter.label}
-              {feedFilter === filter.id && (
-                <span className="ml-auto size-2 rounded-full bg-primary" />
-              )}
-            </DropdownMenuItem>
-          ))}
+          {feedFilters.map((filter) => {
+            const filterIcon = filter.icon
+            return (
+              <DropdownMenuItem
+                key={filter.id}
+                onClick={() => setFeedFilter(filter.id)}
+                className={cn(
+                  'cursor-pointer gap-2',
+                  feedFilter === filter.id && 'text-primary font-medium'
+                )}
+              >
+                {React.createElement(filterIcon, { className: 'size-4 text-muted-foreground' })}
+                {filter.label}
+                {feedFilter === filter.id && (
+                  <span className="ml-auto size-2 rounded-full bg-primary" />
+                )}
+              </DropdownMenuItem>
+            )
+          })}
         </DropdownMenuContent>
       </DropdownMenu>
 
@@ -88,19 +101,22 @@ export function AppHeader() {
       <div className="flex items-center gap-1">
         <button
           onClick={() => setSearchOpen(!searchOpen)}
-          className="p-2 rounded-full hover:bg-accent transition-colors"
+          className={cn(
+            'p-2 rounded-full transition-colors',
+            searchOpen ? 'bg-accent text-primary' : 'hover:bg-accent'
+          )}
           aria-label="Поиск"
         >
-          <Search className="size-5 text-foreground" />
+          <Search className="size-5" />
         </button>
         <button
           onClick={() => setNotificationsOpen(true)}
           className="relative p-2 rounded-full hover:bg-accent transition-colors"
           aria-label="Уведомления"
         >
-          <Bell className="size-5 text-foreground" />
+          <Bell className="size-5" />
           {unreadNotifications > 0 && (
-            <span className="notification-badge">
+            <span className="notification-badge notification-badge-pulse">
               {unreadNotifications > 99 ? '99+' : unreadNotifications}
             </span>
           )}
