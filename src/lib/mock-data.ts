@@ -1,0 +1,1265 @@
+// ============================================
+// TOCHKA (Точка) - Comprehensive Mock Data
+// All text in Russian, realistic content
+// ============================================
+
+// --------------------------------------------
+// Users (15+)
+// --------------------------------------------
+export interface User {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string;
+  kodexLevel: number;
+  kodexLevelName: 'Новичок' | 'Активист' | 'Мастер' | 'Эксперт' | 'Легенда';
+  kodexPoints: number;
+  badges: string[];
+  followers: number;
+  following: number;
+  bio: string;
+  isBeaconActive: boolean;
+  interests: string[];
+}
+
+export const users: User[] = [
+  {
+    id: 'user-1',
+    name: 'Алексей Петров',
+    username: 'alexey_p',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Алексей',
+    kodexLevel: 3,
+    kodexLevelName: 'Мастер',
+    kodexPoints: 2450,
+    badges: ['early_adopter', 'content_creator', 'beacon_pioneer'],
+    followers: 1234,
+    following: 567,
+    bio: 'Создатель контента | Фотограф | Москва 📍',
+    isBeaconActive: true,
+    interests: ['фото', 'путешествия', 'технологии', 'музыка'],
+  },
+  {
+    id: 'user-2',
+    name: 'Мария Иванова',
+    username: 'masha_iva',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Мария',
+    kodexLevel: 4,
+    kodexLevelName: 'Эксперт',
+    kodexPoints: 5800,
+    badges: ['early_adopter', 'top_clips', 'audio_star', 'community_leader'],
+    followers: 15400,
+    following: 892,
+    bio: 'Видеоблогер 🎬 | Рассказываю про дизайн и жизнь | СПб 🌉',
+    isBeaconActive: false,
+    interests: ['видео', 'дизайн', 'лайфстайл', 'клипы'],
+  },
+  {
+    id: 'user-3',
+    name: 'Дмитрий Козлов',
+    username: 'dim_kozlov',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Дмитрий',
+    kodexLevel: 2,
+    kodexLevelName: 'Активист',
+    kodexPoints: 870,
+    badges: ['task_master'],
+    followers: 342,
+    following: 210,
+    bio: 'Разработчик | Гик | Казань 🏗️',
+    isBeaconActive: true,
+    interests: ['программирование', 'игры', 'наука'],
+  },
+  {
+    id: 'user-4',
+    name: 'Елена Смирнова',
+    username: 'elena_smile',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Елена',
+    kodexLevel: 5,
+    kodexLevelName: 'Легенда',
+    kodexPoints: 12500,
+    badges: ['early_adopter', 'top_clips', 'audio_star', 'community_leader', 'legend'],
+    followers: 87300,
+    following: 312,
+    bio: 'Подкастер 🎙️ | Пишу о психологии | 100K скоро ✨',
+    isBeaconActive: true,
+    interests: ['психология', 'подкасты', 'книги', 'медитация'],
+  },
+  {
+    id: 'user-5',
+    name: 'Артём Волков',
+    username: 'artem_volk',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Артём',
+    kodexLevel: 3,
+    kodexLevelName: 'Мастер',
+    kodexPoints: 3100,
+    badges: ['content_creator', 'geo_explorer'],
+    followers: 4200,
+    following: 445,
+    bio: 'Стрит-фотограф 📸 | Беру город в кадр | Екатеринбург',
+    isBeaconActive: false,
+    interests: ['фото', 'уличная съёмка', 'город', 'архитектура'],
+  },
+  {
+    id: 'user-6',
+    name: 'Анна Кузнецова',
+    username: 'anna_kuz',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Анна',
+    kodexLevel: 1,
+    kodexLevelName: 'Новичок',
+    kodexPoints: 150,
+    badges: [],
+    followers: 45,
+    following: 120,
+    bio: 'Новенькая тут 😊 | Краснодар 🌞',
+    isBeaconActive: false,
+    interests: ['музыка', 'кино', 'еда'],
+  },
+  {
+    id: 'user-7',
+    name: 'Игорь Новиков',
+    username: 'igor_novikov',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Игорь',
+    kodexLevel: 4,
+    kodexLevelName: 'Эксперт',
+    kodexPoints: 6200,
+    badges: ['content_creator', 'beacon_pioneer', 'shop_owner'],
+    followers: 9800,
+    following: 234,
+    bio: 'Предприниматель 💼 | Мой магазин в Точке | Новосибирск',
+    isBeaconActive: true,
+    interests: ['бизнес', 'стартапы', 'маркетинг', 'книги'],
+  },
+  {
+    id: 'user-8',
+    name: 'Ольга Попова',
+    username: 'olya_popova',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Ольга',
+    kodexLevel: 3,
+    kodexLevelName: 'Мастер',
+    kodexPoints: 2800,
+    badges: ['audio_star', 'content_creator'],
+    followers: 6100,
+    following: 380,
+    bio: 'Музыкант 🎵 | Пишу песни | Нижний Новгород',
+    isBeaconActive: false,
+    interests: ['музыка', 'песни', 'концерты', 'гитара'],
+  },
+  {
+    id: 'user-9',
+    name: 'Сергей Морозов',
+    username: 'sergey_moroz',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Сергей',
+    kodexLevel: 2,
+    kodexLevelName: 'Активист',
+    kodexPoints: 620,
+    badges: ['task_master'],
+    followers: 189,
+    following: 340,
+    bio: 'Спортсмен 🏋️ | Фитнес и мотивация | Самара',
+    isBeaconActive: true,
+    interests: ['спорт', 'фитнес', 'здоровье', 'мотивация'],
+  },
+  {
+    id: 'user-10',
+    name: 'Наталья Лебедева',
+    username: 'nat_lebedeva',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Наталья',
+    kodexLevel: 3,
+    kodexLevelName: 'Мастер',
+    kodexPoints: 1950,
+    badges: ['geo_explorer', 'content_creator'],
+    followers: 3700,
+    following: 290,
+    bio: 'Тревел-блог 🌍 | Была в 30 странах | Ростов-на-Дону',
+    isBeaconActive: false,
+    interests: ['путешествия', 'фото', 'еда', 'культура'],
+  },
+  {
+    id: 'user-11',
+    name: 'Кирилл Соколов',
+    username: 'kirill_sok',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Кирилл',
+    kodexLevel: 2,
+    kodexLevelName: 'Активист',
+    kodexPoints: 950,
+    badges: ['duel_winner'],
+    followers: 560,
+    following: 410,
+    bio: 'Снимаю клипы 📱 | Дуэли и ремиксы | Воронеж',
+    isBeaconActive: true,
+    interests: ['клипы', 'юмор', 'тренды', 'челленджи'],
+  },
+  {
+    id: 'user-12',
+    name: 'Виктория Федорова',
+    username: 'vika_fed',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Виктория',
+    kodexLevel: 5,
+    kodexLevelName: 'Легенда',
+    kodexPoints: 15000,
+    badges: ['early_adopter', 'top_clips', 'community_leader', 'legend', 'beacon_pioneer'],
+    followers: 120000,
+    following: 98,
+    bio: 'Легенда Точки ⭐ | Первый миллион клипов | Москва',
+    isBeaconActive: true,
+    interests: ['клипы', 'тренды', 'мода', 'бьюти'],
+  },
+  {
+    id: 'user-13',
+    name: 'Павел Егоров',
+    username: 'pavel_egorov',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Павел',
+    kodexLevel: 1,
+    kodexLevelName: 'Новичок',
+    kodexPoints: 80,
+    badges: [],
+    followers: 23,
+    following: 78,
+    bio: 'Начинающий блогер | Учу языки 🌐',
+    isBeaconActive: false,
+    interests: ['языки', 'учёба', 'аниме'],
+  },
+  {
+    id: 'user-14',
+    name: 'Дарья Тарасова',
+    username: 'dasha_taras',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Дарья',
+    kodexLevel: 4,
+    kodexLevelName: 'Эксперт',
+    kodexPoints: 7200,
+    badges: ['content_creator', 'audio_star', 'shop_owner'],
+    followers: 22500,
+    following: 156,
+    bio: 'Арт-директор 🎨 | Магазин мерча | Челябинск',
+    isBeaconActive: false,
+    interests: ['дизайн', 'арт', 'мерч', 'иллюстрации'],
+  },
+  {
+    id: 'user-15',
+    name: 'Руслан Гилязов',
+    username: 'ruslan_gil',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Руслан',
+    kodexLevel: 3,
+    kodexLevelName: 'Мастер',
+    kodexPoints: 2100,
+    badges: ['geo_explorer', 'beacon_pioneer'],
+    followers: 2800,
+    following: 540,
+    bio: 'Киберспорт 🎮 | Стримлю матчи | Казань',
+    isBeaconActive: true,
+    interests: ['киберспорт', 'игры', 'стримы', 'технологии'],
+  },
+  {
+    id: 'user-16',
+    name: 'Валерия Орлова',
+    username: 'lera_orlova',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Валерия',
+    kodexLevel: 2,
+    kodexLevelName: 'Активист',
+    kodexPoints: 730,
+    badges: ['task_master', 'content_creator'],
+    followers: 890,
+    following: 310,
+    bio: 'Фуд-блог 🍕 | Рецепты и рестораны | Сочи',
+    isBeaconActive: false,
+    interests: ['еда', 'рецепты', 'рестораны', 'вино'],
+  },
+];
+
+// --------------------------------------------
+// Stories (8+)
+// --------------------------------------------
+export interface Story {
+  id: string;
+  userId: string;
+  viewed: boolean;
+  timestamp: string;
+}
+
+export const stories: Story[] = [
+  { id: 'story-1', userId: 'user-2', viewed: false, timestamp: '2025-03-04T09:15:00Z' },
+  { id: 'story-2', userId: 'user-4', viewed: false, timestamp: '2025-03-04T08:30:00Z' },
+  { id: 'story-3', userId: 'user-5', viewed: false, timestamp: '2025-03-04T07:45:00Z' },
+  { id: 'story-4', userId: 'user-8', viewed: true, timestamp: '2025-03-04T06:20:00Z' },
+  { id: 'story-5', userId: 'user-12', viewed: false, timestamp: '2025-03-04T10:00:00Z' },
+  { id: 'story-6', userId: 'user-9', viewed: true, timestamp: '2025-03-04T05:10:00Z' },
+  { id: 'story-7', userId: 'user-14', viewed: false, timestamp: '2025-03-04T11:30:00Z' },
+  { id: 'story-8', userId: 'user-15', viewed: false, timestamp: '2025-03-04T12:00:00Z' },
+  { id: 'story-9', userId: 'user-1', viewed: true, timestamp: '2025-03-04T04:00:00Z' },
+];
+
+// --------------------------------------------
+// Posts (10+)
+// --------------------------------------------
+export interface Post {
+  id: string;
+  userId: string;
+  text: string;
+  images: string[];
+  reactions: {
+    fire: number;
+    laugh: number;
+    heart: number;
+    hundred: number;
+    handshake: number;
+  };
+  commentsCount: number;
+  sharesCount: number;
+  timestamp: string;
+  geoTag?: string;
+  tags: string[];
+}
+
+export const posts: Post[] = [
+  {
+    id: 'post-1',
+    userId: 'user-1',
+    text: 'Утро в Москве никогда не надоедает 🌇 Каждый раз нахожу новые ракурсы для съёмки. Сегодня решил пофоткать с высоты — вид обалденный!',
+    images: ['https://picsum.photos/seed/post1a/600/400', 'https://picsum.photos/seed/post1b/600/400'],
+    reactions: { fire: 45, laugh: 3, heart: 28, hundred: 12, handshake: 5 },
+    commentsCount: 18,
+    sharesCount: 7,
+    timestamp: '2025-03-04T08:30:00Z',
+    geoTag: 'Москва, Россия',
+    tags: ['фото', 'утро', 'Москва'],
+  },
+  {
+    id: 'post-2',
+    userId: 'user-2',
+    text: 'Новый клип уже в разделе «Клипы»! 🎬 Снимали весь день с командой. Думала, что не успею смонтировать, но результат стоит каждой минуты. Заходите смотреть!',
+    images: ['https://picsum.photos/seed/post2/600/400'],
+    reactions: { fire: 89, laugh: 12, heart: 67, hundred: 34, handshake: 8 },
+    commentsCount: 42,
+    sharesCount: 23,
+    timestamp: '2025-03-04T07:15:00Z',
+    tags: ['клипы', 'съёмка', 'творчество'],
+  },
+  {
+    id: 'post-3',
+    userId: 'user-4',
+    text: 'Выпуск подкаста «Внутри себя» уже доступен в разделе Аудио! 🎙️ Сегодня говорим о том, как справляться с выгоранием. Спойлер: иногда нужно просто остановиться.',
+    images: [],
+    reactions: { fire: 156, laugh: 5, heart: 203, hundred: 45, handshake: 67 },
+    commentsCount: 89,
+    sharesCount: 34,
+    timestamp: '2025-03-04T06:00:00Z',
+    tags: ['подкаст', 'психология', 'выгорание'],
+  },
+  {
+    id: 'post-4',
+    userId: 'user-5',
+    text: 'Уличная фотография — это про моменты, которые больше не повторятся 📸 Поймал вот этот кадр на Арбате. Старик играл на скрипке, а вокруг него танцевали голуби.',
+    images: ['https://picsum.photos/seed/post4/600/400', 'https://picsum.photos/seed/post4b/600/400', 'https://picsum.photos/seed/post4c/600/400'],
+    reactions: { fire: 78, laugh: 2, heart: 95, hundred: 23, handshake: 11 },
+    commentsCount: 31,
+    sharesCount: 19,
+    timestamp: '2025-03-04T05:45:00Z',
+    geoTag: 'Арбат, Москва',
+    tags: ['стритфото', 'моменты', 'Арбат'],
+  },
+  {
+    id: 'post-5',
+    userId: 'user-7',
+    text: 'Открыл свой магазин в Точке! 🛍️ Теперь мерч с моими дизайнами можно купить прямо здесь, в разделе Магазин. Первые 10 покупателей — скидка 20%!',
+    images: ['https://picsum.photos/seed/post5/600/400'],
+    reactions: { fire: 234, laugh: 8, heart: 156, hundred: 67, handshake: 45 },
+    commentsCount: 76,
+    sharesCount: 52,
+    timestamp: '2025-03-04T04:30:00Z',
+    tags: ['магазин', 'мерч', 'скидки', 'дизайн'],
+  },
+  {
+    id: 'post-6',
+    userId: 'user-10',
+    text: 'Третья неделя в Азии 🌏 Вьетнам поразил кухней — фо на завтрак, бань ми на обед, и всё это за копейки. Кто-нибудь был? Делитесь впечатлениями!',
+    images: ['https://picsum.photos/seed/post6a/600/400', 'https://picsum.photos/seed/post6b/600/400'],
+    reactions: { fire: 56, laugh: 14, heart: 89, hundred: 8, handshake: 23 },
+    commentsCount: 37,
+    sharesCount: 11,
+    timestamp: '2025-03-03T18:00:00Z',
+    geoTag: 'Ханой, Вьетнам',
+    tags: ['путешествия', 'Вьетнам', 'еда'],
+  },
+  {
+    id: 'post-7',
+    userId: 'user-9',
+    text: 'День 30 челленджа 💪 Ни разу не пропустил тренировку! Кто со мной на следующий месяц? Ставьте 🔥 если готовы!',
+    images: ['https://picsum.photos/seed/post7/600/400'],
+    reactions: { fire: 312, laugh: 5, heart: 45, hundred: 89, handshake: 34 },
+    commentsCount: 53,
+    sharesCount: 28,
+    timestamp: '2025-03-03T16:20:00Z',
+    tags: ['спорт', 'челлендж', 'мотивация', 'фитнес'],
+  },
+  {
+    id: 'post-8',
+    userId: 'user-15',
+    text: 'Только что закончился матч — это было НЕЧТО! 🎮 Овертайм, решающий раунд, и наша команда выхватила победу! Горд быть частью этого ростера.',
+    images: [],
+    reactions: { fire: 167, laugh: 23, heart: 34, hundred: 78, handshake: 12 },
+    commentsCount: 45,
+    sharesCount: 15,
+    timestamp: '2025-03-03T22:30:00Z',
+    tags: ['киберспорт', 'победа', 'турнир'],
+  },
+  {
+    id: 'post-9',
+    userId: 'user-14',
+    text: 'Новая коллекция иллюстраций готова 🎨 Работала над ней три месяца. Каждая картинка — это эмоция, которую трудно описать словами. Смотрите в карусели!',
+    images: ['https://picsum.photos/seed/post9a/600/400', 'https://picsum.photos/seed/post9b/600/400', 'https://picsum.photos/seed/post9c/600/400', 'https://picsum.photos/seed/post9d/600/400'],
+    reactions: { fire: 198, laugh: 3, heart: 267, hundred: 56, handshake: 34 },
+    commentsCount: 61,
+    sharesCount: 42,
+    timestamp: '2025-03-03T14:00:00Z',
+    tags: ['иллюстрации', 'арт', 'коллекция'],
+  },
+  {
+    id: 'post-10',
+    userId: 'user-16',
+    text: 'Рецепт дня: хачапури по-аджарски 🧀 Лодочка из теста, сулугуни, масло — и духовка сделает своё дело. Рецепт в карусели, сохраняйте!',
+    images: ['https://picsum.photos/seed/post10a/600/400', 'https://picsum.photos/seed/post10b/600/400'],
+    reactions: { fire: 89, laugh: 7, heart: 145, hundred: 23, handshake: 12 },
+    commentsCount: 29,
+    sharesCount: 67,
+    timestamp: '2025-03-03T11:30:00Z',
+    tags: ['рецепт', 'еда', 'хачапури', 'готовка'],
+  },
+  {
+    id: 'post-11',
+    userId: 'user-3',
+    text: 'Наконец-то доделал свой пет-проект! 🚀 Приложение для трекинга привычек на React Native. Открытый код — ссылка в профиле. Буду рад фидбеку!',
+    images: ['https://picsum.photos/seed/post11/600/400'],
+    reactions: { fire: 56, laugh: 2, heart: 34, hundred: 23, handshake: 18 },
+    commentsCount: 22,
+    sharesCount: 9,
+    timestamp: '2025-03-03T09:00:00Z',
+    tags: ['разработка', 'петпроект', 'ReactNative', 'опенсорс'],
+  },
+  {
+    id: 'post-12',
+    userId: 'user-8',
+    text: '🎤 Записала новый трек! Акустическая версия — только голос и гитара. Послушайте в разделе Аудио и скажите, как вам? Каждое мнение важно ❤️',
+    images: ['https://picsum.photos/seed/post12/600/400'],
+    reactions: { fire: 78, laugh: 1, heart: 123, hundred: 15, handshake: 9 },
+    commentsCount: 34,
+    sharesCount: 18,
+    timestamp: '2025-03-02T20:00:00Z',
+    tags: ['музыка', 'акустика', 'новый_трек'],
+  },
+];
+
+// --------------------------------------------
+// Clips (8+)
+// --------------------------------------------
+export interface Clip {
+  id: string;
+  userId: string;
+  description: string;
+  thumbnailUrl: string;
+  musicTrack: string;
+  reactions: {
+    fire: number;
+    laugh: number;
+    heart: number;
+    hundred: number;
+    handshake: number;
+  };
+  commentsCount: number;
+  sharesCount: number;
+  isDuel?: boolean;
+  isRemix?: boolean;
+}
+
+export const clips: Clip[] = [
+  {
+    id: 'clip-1',
+    userId: 'user-2',
+    description: 'Как я снимаю клипы 🎬 За кулисами',
+    thumbnailUrl: 'https://picsum.photos/seed/clip1/400/700',
+    musicTrack: 'Скриптонит — Цепи',
+    reactions: { fire: 2340, laugh: 567, heart: 1890, hundred: 456, handshake: 123 },
+    commentsCount: 89,
+    sharesCount: 67,
+  },
+  {
+    id: 'clip-2',
+    userId: 'user-12',
+    description: 'Новый танец 🔥 Повторяй за мной!',
+    thumbnailUrl: 'https://picsum.photos/seed/clip2/400/700',
+    musicTrack: 'Miyagi & Andy Panda — Патрон',
+    reactions: { fire: 15600, laugh: 890, heart: 12300, hundred: 3400, handshake: 567 },
+    commentsCount: 456,
+    sharesCount: 234,
+  },
+  {
+    id: 'clip-3',
+    userId: 'user-11',
+    description: 'Дуэль! Кто лучше? Голосуй 👇',
+    thumbnailUrl: 'https://picsum.photos/seed/clip3/400/700',
+    musicTrack: 'Instasamka — За деньги да',
+    reactions: { fire: 4500, laugh: 1200, heart: 2300, hundred: 890, handshake: 345 },
+    commentsCount: 234,
+    sharesCount: 156,
+    isDuel: true,
+  },
+  {
+    id: 'clip-4',
+    userId: 'user-11',
+    description: 'Ремикс клипа @vika_fed 🔄 Моя версия!',
+    thumbnailUrl: 'https://picsum.photos/seed/clip4/400/700',
+    musicTrack: 'OBLADAET — GOSSIP',
+    reactions: { fire: 1200, laugh: 345, heart: 890, hundred: 234, handshake: 78 },
+    commentsCount: 56,
+    sharesCount: 34,
+    isRemix: true,
+  },
+  {
+    id: 'clip-5',
+    userId: 'user-9',
+    description: 'Тренировка дня 💪 100 отжиманий!',
+    thumbnailUrl: 'https://picsum.photos/seed/clip5/400/700',
+    musicTrack: 'Motivation Mix — Energy Beat',
+    reactions: { fire: 3400, laugh: 123, heart: 567, hundred: 1200, handshake: 234 },
+    commentsCount: 78,
+    sharesCount: 45,
+  },
+  {
+    id: 'clip-6',
+    userId: 'user-16',
+    description: 'Рецепт за 30 секунд 🍳 Паста карбонара',
+    thumbnailUrl: 'https://picsum.photos/seed/clip6/400/700',
+    musicTrack: 'Lofi Cooking Beat',
+    reactions: { fire: 890, laugh: 67, heart: 1450, hundred: 123, handshake: 89 },
+    commentsCount: 34,
+    sharesCount: 89,
+  },
+  {
+    id: 'clip-7',
+    userId: 'user-14',
+    description: 'Скоростная иллюстрация 🎨 От наброска до финала',
+    thumbnailUrl: 'https://picsum.photos/seed/clip7/400/700',
+    musicTrack: 'Chillhop — Midnight',
+    reactions: { fire: 2100, laugh: 34, heart: 3400, hundred: 567, handshake: 123 },
+    commentsCount: 67,
+    sharesCount: 78,
+  },
+  {
+    id: 'clip-8',
+    userId: 'user-15',
+    description: 'Лучший момент турнира 🎮 ЭЙС!',
+    thumbnailUrl: 'https://picsum.photos/seed/clip8/400/700',
+    musicTrack: 'Epic Gaming Mix — Drop',
+    reactions: { fire: 5600, laugh: 890, heart: 1200, hundred: 2300, handshake: 345 },
+    commentsCount: 123,
+    sharesCount: 89,
+  },
+];
+
+// --------------------------------------------
+// Chats (6+)
+// --------------------------------------------
+export interface Chat {
+  id: string;
+  type: 'private' | 'group' | 'channel';
+  name: string;
+  avatar: string;
+  lastMessage: string;
+  lastMessageTime: string;
+  unreadCount: number;
+  members: string[];
+}
+
+export const chats: Chat[] = [
+  {
+    id: 'chat-1',
+    type: 'private',
+    name: 'Мария Иванова',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Мария',
+    lastMessage: 'Привет! Посмотри мой новый клип 😊',
+    lastMessageTime: '2025-03-04T10:30:00Z',
+    unreadCount: 2,
+    members: ['user-1', 'user-2'],
+  },
+  {
+    id: 'chat-2',
+    type: 'group',
+    name: 'Креативная команда',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Креатив',
+    lastMessage: 'Встречаемся завтра в 15:00 для съёмки',
+    lastMessageTime: '2025-03-04T09:45:00Z',
+    unreadCount: 5,
+    members: ['user-1', 'user-2', 'user-5', 'user-8', 'user-14'],
+  },
+  {
+    id: 'chat-3',
+    type: 'private',
+    name: 'Дмитрий Козлов',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Дмитрий',
+    lastMessage: 'Залил новый код, глянь пушреквест',
+    lastMessageTime: '2025-03-04T08:15:00Z',
+    unreadCount: 1,
+    members: ['user-1', 'user-3'],
+  },
+  {
+    id: 'chat-4',
+    type: 'channel',
+    name: 'Точка Официальный',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Tochka',
+    lastMessage: '🎉 Новая функция: Гео-Истории! Делитесь моментами на карте.',
+    lastMessageTime: '2025-03-04T07:00:00Z',
+    unreadCount: 0,
+    members: ['user-1', 'user-2', 'user-3', 'user-4', 'user-5', 'user-6', 'user-7', 'user-8', 'user-9', 'user-10'],
+  },
+  {
+    id: 'chat-5',
+    type: 'group',
+    name: 'Фотографы Москвы',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Фотомосква',
+    lastMessage: 'Кто идёт на фотопрогулку в выходные?',
+    lastMessageTime: '2025-03-03T22:30:00Z',
+    unreadCount: 3,
+    members: ['user-1', 'user-5', 'user-10', 'user-3'],
+  },
+  {
+    id: 'chat-6',
+    type: 'private',
+    name: 'Елена Смирнова',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Елена',
+    lastMessage: 'Можешь дать интервью для моего подкаста? 🎙️',
+    lastMessageTime: '2025-03-03T19:00:00Z',
+    unreadCount: 0,
+    members: ['user-1', 'user-4'],
+  },
+  {
+    id: 'chat-7',
+    type: 'group',
+    name: 'Киберспорт Казань',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Киберспорт',
+    lastMessage: 'GG! Отличная игра была сегодня 🎮',
+    lastMessageTime: '2025-03-03T23:30:00Z',
+    unreadCount: 12,
+    members: ['user-15', 'user-3', 'user-11'],
+  },
+];
+
+// --------------------------------------------
+// Messages (per chat, 10+ messages each)
+// --------------------------------------------
+export interface Message {
+  id: string;
+  chatId: string;
+  senderId: string;
+  text: string;
+  timestamp: string;
+  type: 'text' | 'image' | 'voice' | 'system';
+}
+
+export const messages: Message[] = [
+  // Chat 1 - Private with Мария
+  { id: 'msg-1-1', chatId: 'chat-1', senderId: 'user-2', text: 'Привет, Алексей! 👋', timestamp: '2025-03-04T10:00:00Z', type: 'text' },
+  { id: 'msg-1-2', chatId: 'chat-1', senderId: 'user-1', text: 'Привет, Маша! Как дела?', timestamp: '2025-03-04T10:02:00Z', type: 'text' },
+  { id: 'msg-1-3', chatId: 'chat-1', senderId: 'user-2', text: 'Всё супер! Закончила новый клип', timestamp: '2025-03-04T10:05:00Z', type: 'text' },
+  { id: 'msg-1-4', chatId: 'chat-1', senderId: 'user-2', text: 'https://picsum.photos/seed/clipmsg/600/400', timestamp: '2025-03-04T10:06:00Z', type: 'image' },
+  { id: 'msg-1-5', chatId: 'chat-1', senderId: 'user-1', text: 'Ого, выглядит круто! 🎬', timestamp: '2025-03-04T10:10:00Z', type: 'text' },
+  { id: 'msg-1-6', chatId: 'chat-1', senderId: 'user-2', text: 'Спасибо! Целый день снимали', timestamp: '2025-03-04T10:12:00Z', type: 'text' },
+  { id: 'msg-1-7', chatId: 'chat-1', senderId: 'user-1', text: 'Где снимали?', timestamp: '2025-03-04T10:15:00Z', type: 'text' },
+  { id: 'msg-1-8', chatId: 'chat-1', senderId: 'user-2', text: 'На Петроградке, в старых дворах', timestamp: '2025-03-04T10:18:00Z', type: 'text' },
+  { id: 'msg-1-9', chatId: 'chat-1', senderId: 'user-2', text: '🎙️ Голосовое сообщение', timestamp: '2025-03-04T10:20:00Z', type: 'voice' },
+  { id: 'msg-1-10', chatId: 'chat-1', senderId: 'user-2', text: 'Привет! Посмотри мой новый клип 😊', timestamp: '2025-03-04T10:30:00Z', type: 'text' },
+
+  // Chat 2 - Креативная команда
+  { id: 'msg-2-1', chatId: 'chat-2', senderId: 'user-5', text: 'Народ, есть идея для совместного проекта!', timestamp: '2025-03-04T08:00:00Z', type: 'text' },
+  { id: 'msg-2-2', chatId: 'chat-2', senderId: 'user-14', text: 'Рассказывай! 🎨', timestamp: '2025-03-04T08:05:00Z', type: 'text' },
+  { id: 'msg-2-3', chatId: 'chat-2', senderId: 'user-5', text: 'Хочу сделать фоторепортаж с иллюстрациями от Дарьи', timestamp: '2025-03-04T08:10:00Z', type: 'text' },
+  { id: 'msg-2-4', chatId: 'chat-2', senderId: 'user-8', text: 'А я могу написать саундтрек! 🎵', timestamp: '2025-03-04T08:15:00Z', type: 'text' },
+  { id: 'msg-2-5', chatId: 'chat-2', senderId: 'user-2', text: 'Круто! Я сниму бекстейдж 🎬', timestamp: '2025-03-04T08:20:00Z', type: 'text' },
+  { id: 'msg-2-6', chatId: 'chat-2', senderId: 'user-1', text: 'Я в деле! Когда начинаем?', timestamp: '2025-03-04T09:00:00Z', type: 'text' },
+  { id: 'msg-2-7', chatId: 'chat-2', senderId: 'user-5', text: 'Давайте завтра встретимся и обсудим', timestamp: '2025-03-04T09:15:00Z', type: 'text' },
+  { id: 'msg-2-8', chatId: 'chat-2', senderId: 'user-14', text: 'Мне подходит! Я свободна после 14:00', timestamp: '2025-03-04T09:20:00Z', type: 'text' },
+  { id: 'msg-2-9', chatId: 'chat-2', senderId: 'user-2', text: 'Давайте в 15:00 в кафе на Невском?', timestamp: '2025-03-04T09:30:00Z', type: 'text' },
+  { id: 'msg-2-10', chatId: 'chat-2', senderId: 'user-5', text: 'Встречаемся завтра в 15:00 для съёмки', timestamp: '2025-03-04T09:45:00Z', type: 'text' },
+  { id: 'msg-2-11', chatId: 'chat-2', senderId: 'user-1', text: '🎉 Отлично, жду!', timestamp: '2025-03-04T09:50:00Z', type: 'text' },
+
+  // Chat 3 - Private with Дмитрий
+  { id: 'msg-3-1', chatId: 'chat-3', senderId: 'user-3', text: 'Привет! Сделал рефакторинг модуля авторизации', timestamp: '2025-03-04T07:00:00Z', type: 'text' },
+  { id: 'msg-3-2', chatId: 'chat-3', senderId: 'user-1', text: 'О, круто! Что изменилось?', timestamp: '2025-03-04T07:30:00Z', type: 'text' },
+  { id: 'msg-3-3', chatId: 'chat-3', senderId: 'user-3', text: 'Перешёл на JWT refresh tokens, плюс добавил rate limiting', timestamp: '2025-03-04T07:35:00Z', type: 'text' },
+  { id: 'msg-3-4', chatId: 'chat-3', senderId: 'user-1', text: 'Звучит солидно. Тесты написал?', timestamp: '2025-03-04T07:40:00Z', type: 'text' },
+  { id: 'msg-3-5', chatId: 'chat-3', senderId: 'user-3', text: 'Конечно! 42 теста, все зелёные ✅', timestamp: '2025-03-04T07:45:00Z', type: 'text' },
+  { id: 'msg-3-6', chatId: 'chat-3', senderId: 'user-1', text: 'Молодец! Создавай PR', timestamp: '2025-03-04T08:00:00Z', type: 'text' },
+  { id: 'msg-3-7', chatId: 'chat-3', senderId: 'user-3', text: 'Уже создал, вот ссылка', timestamp: '2025-03-04T08:05:00Z', type: 'text' },
+  { id: 'msg-3-8', chatId: 'chat-3', senderId: 'user-3', text: 'https://picsum.photos/seed/code/600/400', timestamp: '2025-03-04T08:10:00Z', type: 'image' },
+  { id: 'msg-3-9', chatId: 'chat-3', senderId: 'user-1', text: 'Посмотрю сегодня вечером', timestamp: '2025-03-04T08:12:00Z', type: 'text' },
+  { id: 'msg-3-10', chatId: 'chat-3', senderId: 'user-3', text: 'Залил новый код, глянь пушреквест', timestamp: '2025-03-04T08:15:00Z', type: 'text' },
+
+  // Chat 4 - Точка Официальный (channel)
+  { id: 'msg-4-1', chatId: 'chat-4', senderId: 'system', text: '📢 Добро пожаловать в официальный канал Точки!', timestamp: '2025-03-01T10:00:00Z', type: 'system' },
+  { id: 'msg-4-2', chatId: 'chat-4', senderId: 'system', text: '🆕 Обновление 4.1: Добавлены Гео-Истории и маячки!', timestamp: '2025-03-02T09:00:00Z', type: 'system' },
+  { id: 'msg-4-3', chatId: 'chat-4', senderId: 'system', text: '🎯 Новый челлендж: «Мой город в кадре». Участвуйте и получайте баллы Кодекса!', timestamp: '2025-03-03T08:00:00Z', type: 'system' },
+  { id: 'msg-4-4', chatId: 'chat-4', senderId: 'system', text: '🎉 Новая функция: Гео-Истории! Делитесь моментами на карте.', timestamp: '2025-03-04T07:00:00Z', type: 'system' },
+
+  // Chat 5 - Фотографы Москвы
+  { id: 'msg-5-1', chatId: 'chat-5', senderId: 'user-5', text: 'Ребята, кто хочет на фотопрогулку?', timestamp: '2025-03-03T20:00:00Z', type: 'text' },
+  { id: 'msg-5-2', chatId: 'chat-5', senderId: 'user-10', text: 'Я всегда за! 📸', timestamp: '2025-03-03T20:05:00Z', type: 'text' },
+  { id: 'msg-5-3', chatId: 'chat-5', senderId: 'user-3', text: 'Куда планируете?', timestamp: '2025-03-03T20:10:00Z', type: 'text' },
+  { id: 'msg-5-4', chatId: 'chat-5', senderId: 'user-5', text: 'Думаю, Замоскворечье — там потрясающие дворы', timestamp: '2025-03-03T20:15:00Z', type: 'text' },
+  { id: 'msg-5-5', chatId: 'chat-5', senderId: 'user-10', text: 'Отличный выбор! Там ещё старые церкви красивые', timestamp: '2025-03-03T21:00:00Z', type: 'text' },
+  { id: 'msg-5-6', chatId: 'chat-5', senderId: 'user-1', text: 'Я смогу присоединиться после обеда', timestamp: '2025-03-03T21:30:00Z', type: 'text' },
+  { id: 'msg-5-7', chatId: 'chat-5', senderId: 'user-5', text: 'Давайте в 14:00 у метро Павелецкая', timestamp: '2025-03-03T22:00:00Z', type: 'text' },
+  { id: 'msg-5-8', chatId: 'chat-5', senderId: 'user-3', text: ' ок, меня устраивает', timestamp: '2025-03-03T22:15:00Z', type: 'text' },
+  { id: 'msg-5-9', chatId: 'chat-5', senderId: 'user-10', text: 'Беру плёночный Зенит! 🎞️', timestamp: '2025-03-03T22:20:00Z', type: 'text' },
+  { id: 'msg-5-10', chatId: 'chat-5', senderId: 'user-5', text: 'Кто идёт на фотопрогулку в выходные?', timestamp: '2025-03-03T22:30:00Z', type: 'text' },
+];
+
+// --------------------------------------------
+// Map Points (10+)
+// --------------------------------------------
+export interface MapPoint {
+  id: string;
+  type: 'geoStory' | 'beacon' | 'meetup' | 'task' | 'shop';
+  lat: number;
+  lng: number;
+  title: string;
+  description: string;
+  userId?: string;
+  active?: boolean;
+}
+
+export const mapPoints: MapPoint[] = [
+  {
+    id: 'map-1',
+    type: 'geoStory',
+    lat: 55.7558,
+    lng: 37.6173,
+    title: 'Закат на Красной площади',
+    description: 'Невероятные цвета неба сегодня вечером',
+    userId: 'user-1',
+    active: true,
+  },
+  {
+    id: 'map-2',
+    type: 'beacon',
+    lat: 55.7601,
+    lng: 37.6186,
+    title: 'Алексей здесь 📍',
+    description: 'Фотосъёмка в центре Москвы',
+    userId: 'user-1',
+    active: true,
+  },
+  {
+    id: 'map-3',
+    type: 'meetup',
+    lat: 55.7580,
+    lng: 37.6240,
+    title: 'Встреча фотографов',
+    description: 'Фотопрогулка по Замоскворечью, суббота 14:00',
+    userId: 'user-5',
+    active: true,
+  },
+  {
+    id: 'map-4',
+    type: 'task',
+    lat: 55.7504,
+    lng: 37.6175,
+    title: 'Задание: Сфотографируй арку',
+    description: 'Найди и сфотографируй самую красивую арку в районе. Награда: 50 баллов Кодекса',
+    active: true,
+  },
+  {
+    id: 'map-5',
+    type: 'shop',
+    lat: 55.7415,
+    lng: 37.6156,
+    title: 'Мерч Дарьи 🎨',
+    description: 'Футболки, худи и принты с авторскими иллюстрациями',
+    userId: 'user-14',
+    active: true,
+  },
+  {
+    id: 'map-6',
+    type: 'geoStory',
+    lat: 55.7330,
+    lng: 37.5885,
+    title: 'Стрит-арт на Винзаводе',
+    description: 'Новая выставка уличного искусства',
+    userId: 'user-5',
+    active: true,
+  },
+  {
+    id: 'map-7',
+    type: 'beacon',
+    lat: 55.7617,
+    lng: 37.6300,
+    title: 'Руслан стримит 🎮',
+    description: 'Киберспортивный стрим из антикафе',
+    userId: 'user-15',
+    active: true,
+  },
+  {
+    id: 'map-8',
+    type: 'meetup',
+    lat: 55.7680,
+    lng: 37.6100,
+    title: 'Джем сессион 🎵',
+    description: 'Открытая музыкальная сессия в баре на Чистых прудах',
+    userId: 'user-8',
+    active: true,
+  },
+  {
+    id: 'map-9',
+    type: 'task',
+    lat: 55.7520,
+    lng: 37.6320,
+    title: 'Задание: Запиши звук города',
+    description: 'Запиши 30 секунд уличных звуков. Награда: 30 баллов Кодекса',
+    active: false,
+  },
+  {
+    id: 'map-10',
+    type: 'geoStory',
+    lat: 55.7460,
+    lng: 37.6040,
+    title: 'Золотая осень в Парке Горького',
+    description: 'Последние тёплые дни этой осенью',
+    userId: 'user-10',
+    active: true,
+  },
+  {
+    id: 'map-11',
+    type: 'beacon',
+    lat: 55.7540,
+    lng: 37.6210,
+    title: 'Сергей тренируется 💪',
+    description: 'Тренировка на воркаут-площадке',
+    userId: 'user-9',
+    active: true,
+  },
+];
+
+// --------------------------------------------
+// Shop Products (8+)
+// --------------------------------------------
+export interface ShopProduct {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  pricePoints: number;
+  seller: string;
+  images: string[];
+  category: string;
+  rating: number;
+  reviewsCount: number;
+}
+
+export const shopProducts: ShopProduct[] = [
+  {
+    id: 'product-1',
+    title: 'Футболка «Точка» Limited Edition',
+    description: 'Эксклюзивная футболка с логотипом Точки. 100% хлопок, принт не выцветает.',
+    price: 2490,
+    pricePoints: 500,
+    seller: 'user-14',
+    images: ['https://picsum.photos/seed/product1/400/400'],
+    category: 'мерч',
+    rating: 4.8,
+    reviewsCount: 124,
+  },
+  {
+    id: 'product-2',
+    title: 'Худи «Кодекс Мастера»',
+    description: 'Тёплое худи для создателей контента. Доступно в 5 цветах.',
+    price: 4990,
+    pricePoints: 1000,
+    seller: 'user-14',
+    images: ['https://picsum.photos/seed/product2/400/400'],
+    category: 'мерч',
+    rating: 4.9,
+    reviewsCount: 89,
+  },
+  {
+    id: 'product-3',
+    title: 'Пресет-пак для Lightroom «Город»',
+    description: '10 профессиональных пресетов для городской фотографии. Мгновенная доставка.',
+    price: 990,
+    pricePoints: 200,
+    seller: 'user-5',
+    images: ['https://picsum.photos/seed/product3/400/400'],
+    category: 'цифровой',
+    rating: 4.7,
+    reviewsCount: 234,
+  },
+  {
+    id: 'product-4',
+    title: 'Акустический мини-альбом «Тишина»',
+    description: '5 треков в формате FLAC и MP3. Акустическая музыка для спокойных вечеров.',
+    price: 599,
+    pricePoints: 150,
+    seller: 'user-8',
+    images: ['https://picsum.photos/seed/product4/400/400'],
+    category: 'музыка',
+    rating: 4.9,
+    reviewsCount: 56,
+  },
+  {
+    id: 'product-5',
+    title: 'Шаблоны для Stories «Нeon»',
+    description: '25 неоновых шаблонов для историй. Совместимы с Canva и Figma.',
+    price: 790,
+    pricePoints: 180,
+    seller: 'user-2',
+    images: ['https://picsum.photos/seed/product5/400/400'],
+    category: 'цифровой',
+    rating: 4.6,
+    reviewsCount: 178,
+  },
+  {
+    id: 'product-6',
+    title: 'Кружка «Маячок активен» ☕',
+    description: 'Керамическая кружка с термоиндикатором. При наливании горячей воды маячок загорается!',
+    price: 1290,
+    pricePoints: 300,
+    seller: 'user-14',
+    images: ['https://picsum.photos/seed/product6/400/400'],
+    category: 'мерч',
+    rating: 4.5,
+    reviewsCount: 67,
+  },
+  {
+    id: 'product-7',
+    title: 'Курс «Монтаж за 7 дней»',
+    description: 'Видеокурс по монтажу в DaVinci Resolve. 21 урок + домашние задания.',
+    price: 3490,
+    pricePoints: 700,
+    seller: 'user-2',
+    images: ['https://picsum.photos/seed/product7/400/400'],
+    category: 'обучение',
+    rating: 4.8,
+    reviewsCount: 312,
+  },
+  {
+    id: 'product-8',
+    title: 'Стикерпак «Жизнь Точки» 🌟',
+    description: '40 уникальных стикеров для Telegram и WhatsApp. Мгновенная доставка.',
+    price: 299,
+    pricePoints: 80,
+    seller: 'user-14',
+    images: ['https://picsum.photos/seed/product8/400/400'],
+    category: 'цифровой',
+    rating: 4.4,
+    reviewsCount: 445,
+  },
+  {
+    id: 'product-9',
+    title: 'Постер «Карта Точки» 🗺️',
+    description: 'А2 постер с иллюстрированной картой Москвы в стиле Точки. Печать на премиум-бумаге.',
+    price: 1990,
+    pricePoints: 400,
+    seller: 'user-14',
+    images: ['https://picsum.photos/seed/product9/400/400'],
+    category: 'мерч',
+    rating: 4.7,
+    reviewsCount: 34,
+  },
+];
+
+// --------------------------------------------
+// Audio Tracks (6+)
+// --------------------------------------------
+export interface AudioTrack {
+  id: string;
+  title: string;
+  author: string;
+  coverUrl: string;
+  duration: number; // seconds
+  category: 'podcast' | 'story' | 'narrative';
+}
+
+export const audioTracks: AudioTrack[] = [
+  {
+    id: 'audio-1',
+    title: 'Внутри себя: Выгорание',
+    author: 'Елена Смирнова',
+    coverUrl: 'https://picsum.photos/seed/audio1/300/300',
+    duration: 2400,
+    category: 'podcast',
+  },
+  {
+    id: 'audio-2',
+    title: 'Один день в Токио',
+    author: 'Наталья Лебедева',
+    coverUrl: 'https://picsum.photos/seed/audio2/300/300',
+    duration: 480,
+    category: 'story',
+  },
+  {
+    id: 'audio-3',
+    title: 'Как начать свой бизнес',
+    author: 'Игорь Новиков',
+    coverUrl: 'https://picsum.photos/seed/audio3/300/300',
+    duration: 3600,
+    category: 'podcast',
+  },
+  {
+    id: 'audio-4',
+    title: 'Тишина: Акустический сет',
+    author: 'Ольга Попова',
+    coverUrl: 'https://picsum.photos/seed/audio4/300/300',
+    duration: 720,
+    category: 'story',
+  },
+  {
+    id: 'audio-5',
+    title: 'Городские легенды Москвы',
+    author: 'Артём Волков',
+    coverUrl: 'https://picsum.photos/seed/audio5/300/300',
+    duration: 1800,
+    category: 'narrative',
+  },
+  {
+    id: 'audio-6',
+    title: 'Путь к Мастеру: История Кодекса',
+    author: 'Виктория Федорова',
+    coverUrl: 'https://picsum.photos/seed/audio6/300/300',
+    duration: 1200,
+    category: 'narrative',
+  },
+  {
+    id: 'audio-7',
+    title: 'Киберспорт: Из хобби в профессию',
+    author: 'Руслан Гилязов',
+    coverUrl: 'https://picsum.photos/seed/audio7/300/300',
+    duration: 2700,
+    category: 'podcast',
+  },
+];
+
+// --------------------------------------------
+// Notifications (10+)
+// --------------------------------------------
+export interface Notification {
+  id: string;
+  type: 'social' | 'system' | 'promo';
+  icon: string;
+  text: string;
+  timestamp: string;
+  read: boolean;
+}
+
+export const notifications: Notification[] = [
+  {
+    id: 'notif-1',
+    type: 'social',
+    icon: 'heart',
+    text: 'Мария Иванова оценила ваш пост 🔥',
+    timestamp: '2025-03-04T10:30:00Z',
+    read: false,
+  },
+  {
+    id: 'notif-2',
+    type: 'social',
+    icon: 'comment',
+    text: 'Дмитрий Козлов прокомментировал ваш пост: «Отличное фото!»',
+    timestamp: '2025-03-04T09:45:00Z',
+    read: false,
+  },
+  {
+    id: 'notif-3',
+    type: 'social',
+    icon: 'follow',
+    text: 'Елена Смирнова подписалась на вас',
+    timestamp: '2025-03-04T09:00:00Z',
+    read: false,
+  },
+  {
+    id: 'notif-4',
+    type: 'system',
+    icon: 'kodex',
+    text: '🎉 Поздравляем! Вы достигли уровня «Мастер»! Получено 500 баллов Кодекса.',
+    timestamp: '2025-03-04T08:00:00Z',
+    read: false,
+  },
+  {
+    id: 'notif-5',
+    type: 'social',
+    icon: 'duel',
+    text: 'Кирилл Соколов вызвал вас на дуэль клипов!',
+    timestamp: '2025-03-04T07:30:00Z',
+    read: false,
+  },
+  {
+    id: 'notif-6',
+    type: 'system',
+    icon: 'beacon',
+    text: '📍 Рядом с вами активирован маячок Артёма Волкова',
+    timestamp: '2025-03-04T07:00:00Z',
+    read: true,
+  },
+  {
+    id: 'notif-7',
+    type: 'promo',
+    icon: 'sale',
+    text: '🛍️ Скидка 20% в магазине Дарьи Тарасовой! Только сегодня.',
+    timestamp: '2025-03-04T06:00:00Z',
+    read: true,
+  },
+  {
+    id: 'notif-8',
+    type: 'social',
+    icon: 'share',
+    text: 'Ваш клип поделились 15 раз! Отличная популярность 🚀',
+    timestamp: '2025-03-03T22:00:00Z',
+    read: true,
+  },
+  {
+    id: 'notif-9',
+    type: 'system',
+    icon: 'update',
+    text: '🔄 Обновление 4.1: Гео-Истории, маячки и новый дизайн магазина',
+    timestamp: '2025-03-03T18:00:00Z',
+    read: true,
+  },
+  {
+    id: 'notif-10',
+    type: 'social',
+    icon: 'mention',
+    text: 'Виктория Федорова упомянула вас в посте',
+    timestamp: '2025-03-03T15:00:00Z',
+    read: true,
+  },
+  {
+    id: 'notif-11',
+    type: 'promo',
+    icon: 'challenge',
+    text: '🎯 Новый челлендж: «Мой город в кадре»! Участвуйте и выигрывайте баллы Кодекса',
+    timestamp: '2025-03-03T12:00:00Z',
+    read: true,
+  },
+  {
+    id: 'notif-12',
+    type: 'social',
+    icon: 'reaction',
+    text: '23 человека оценили вашу гео-историю «Закат на Красной площади»',
+    timestamp: '2025-03-03T10:00:00Z',
+    read: true,
+  },
+];
+
+// --------------------------------------------
+// Vacancies (4+)
+// --------------------------------------------
+export interface Vacancy {
+  id: string;
+  title: string;
+  company: string;
+  salary: string;
+  location: string;
+  tags: string[];
+}
+
+export const vacancies: Vacancy[] = [
+  {
+    id: 'vac-1',
+    title: 'Frontend-разработчик (React)',
+    company: 'Точка Лабс',
+    salary: '200 000 — 350 000 ₽',
+    location: 'Москва / Удалённо',
+    tags: ['React', 'TypeScript', 'Next.js'],
+  },
+  {
+    id: 'vac-2',
+    title: 'UI/UX Дизайнер',
+    company: 'Точка Лабс',
+    salary: '150 000 — 250 000 ₽',
+    location: 'Санкт-Петербург / Удалённо',
+    tags: ['Figma', 'Дизайн-системы', 'Мобильный дизайн'],
+  },
+  {
+    id: 'vac-3',
+    title: 'Модератор контента',
+    company: 'Точка Лабс',
+    salary: '80 000 — 120 000 ₽',
+    location: 'Удалённо',
+    tags: ['Модерация', 'Комьюнити', 'Аналитика'],
+  },
+  {
+    id: 'vac-4',
+    title: 'Backend-разработчик (Go)',
+    company: 'Точка Лабс',
+    salary: '250 000 — 400 000 ₽',
+    location: 'Москва / Удалённо',
+    tags: ['Go', 'PostgreSQL', 'Микросервисы'],
+  },
+  {
+    id: 'vac-5',
+    title: 'SMM-менеджер',
+    company: 'Креативное агентство «Вектор»',
+    salary: '90 000 — 150 000 ₽',
+    location: 'Казань',
+    tags: ['SMM', 'Контент-план', 'Аналитика'],
+  },
+];
+
+// --------------------------------------------
+// Helper: Get user by ID
+// --------------------------------------------
+export function getUserById(id: string): User | undefined {
+  return users.find((u) => u.id === id);
+}
+
+// --------------------------------------------
+// Helper: Get messages by chat ID
+// --------------------------------------------
+export function getMessagesByChatId(chatId: string): Message[] {
+  return messages.filter((m) => m.chatId === chatId);
+}
+
+// --------------------------------------------
+// Helper: Get stories with user data
+// --------------------------------------------
+export interface StoryWithUser extends Story {
+  user: User;
+}
+
+export function getStoriesWithUsers(): StoryWithUser[] {
+  return stories
+    .map((story) => {
+      const user = getUserById(story.userId);
+      if (!user) return null;
+      return { ...story, user };
+    })
+    .filter((s): s is StoryWithUser => s !== null);
+}
+
+// --------------------------------------------
+// Helper: Get posts with user data
+// --------------------------------------------
+export interface PostWithUser extends Post {
+  user: User;
+}
+
+export function getPostsWithUsers(): PostWithUser[] {
+  return posts
+    .map((post) => {
+      const user = getUserById(post.userId);
+      if (!user) return null;
+      return { ...post, user };
+    })
+    .filter((p): p is PostWithUser => p !== null);
+}
+
+// --------------------------------------------
+// Helper: Get clips with user data
+// --------------------------------------------
+export interface ClipWithUser extends Clip {
+  user: User;
+}
+
+export function getClipsWithUsers(): ClipWithUser[] {
+  return clips
+    .map((clip) => {
+      const user = getUserById(clip.userId);
+      if (!user) return null;
+      return { ...clip, user };
+    })
+    .filter((c): c is ClipWithUser => c !== null);
+}

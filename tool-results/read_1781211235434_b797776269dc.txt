@@ -1,0 +1,588 @@
+     1→# Tochka (Точка) - Project Worklog
+     2→
+     3→## Project Status
+     4→- Starting fresh implementation of the "Точка 4.0" social super-app concept
+     5→- All-in-one platform: Feed, Clips, Video, Messenger, Rooms, Business, Map, Audio, Shop
+     6→- Design system: Purple primary (#6C5CE7), dark/light themes, mobile-first
+     7→
+     8→## Current Goals
+     9→1. Build complete UI with all 9 services and Kodex system
+    10→2. Implement bottom tab bar navigation, side menu, dark/light theme
+    11→3. Create mock data and API routes
+    12→4. Full interactivity with Zustand state management
+    13→
+    14→## Architecture
+    15→- Next.js 16 App Router (single `/` route)
+    16→- Zustand for state management
+    17→- Tailwind CSS 4 with custom Tochka design system
+    18→- shadcn/ui components
+    19→- Mock data for all sections
+    20→
+    21→## Progress
+    22→- [x] Phase 1: Foundation (theme, stores, layout shell) — Task 1 completed
+    23→- [x] Phase 2: Home Feed (stories, posts, clips) — Task 3 completed
+    24→- [x] Phase 3: Map screen — Task 4 completed
+    25→- [x] Phase 4: Create Content & Creative Studio — Task 5 completed
+    26→- [x] Phase 5: Messages — Task 5 completed
+    27→- [x] Phase 6: Profile with Kodex — Task 4 completed
+    28→- [x] Phase 7: Shop, Audio, Search, Notifications
+    29→- [x] Phase 8: Backend API
+    30→- [x] Phase 9: Admin Panel
+    31→- [ ] Phase 10: Final QA & Polish
+    32→
+    33→---
+    34→
+    35→## Task 1: Foundation Files — Completed
+    36→
+    37→**Date**: 2025-03-04
+    38→**Agent**: Foundation Agent
+    39→
+    40→### Files Created/Updated:
+    41→
+    42→1. **`src/app/globals.css`** — Custom Tochka design system theme
+    43→   - Replaced all shadcn color variables with Tochka violet theme (#6C5CE7 primary)
+    44→   - Light theme: white background, #F8F9FA cards, proper text colors
+    45→   - Dark theme: #1A1A2E background, #16213E cards
+    46→   - All colors in oklch format as required
+    47→   - Custom CSS classes added:
+    48→     - `.tochka-gradient` / `.tochka-gradient-text` — brand gradient (violet to light violet)
+    49→     - `.tochka-card` — rounded 12px card with bg, border, shadow
+    50→     - `.story-ring` / `.story-ring-viewed` / `.story-ring-inner` — story avatar rings
+    51→     - `.post-card` — feed post styling with hover
+    52→     - `.reaction-btn` — interactive reaction buttons
+    53→     - `.tochka-chip` — filter/tag chips
+    54→     - `.kodex-badge-*` — level badges (1-5)
+    55→     - `.bottom-tab-bar` / `.bottom-tab-item` / `.bottom-tab-create` — bottom navigation
+    56→     - `.audio-player-mini` / `.audio-progress-bar` — mini audio player
+    57→     - `.notification-badge` / `.unread-dot` — notification indicators
+    58→     - `.page-transition` — fade-in animation
+    59→     - Custom scrollbar (thin, violet thumb) for Webkit and Firefox
+    60→     - `.safe-bottom` — safe area padding
+    61→     - `.no-scrollbar` — hide scrollbar utility
+    62→
+    63→2. **`src/stores/app-store.ts`** — Zustand store with complete app state
+    64→   - Navigation: activeTab (home/map/create/messages/profile)
+    65→   - Side menu: open/close state
+    66→   - Feed: filter state (all/posts/clips/video/audio/subscriptions/district)
+    67→   - Theme: light/dark/auto
+    68→   - Current user: mock user Алексей Петров with Kodex level 3
+    69→   - Notifications: unread counts
+    70→   - Content creation: create modal, creative studio
+    71→   - Search: open state, query
+    72→   - Chat: active chat ID
+    73→   - Profile: viewing profile ID
+    74→   - Map filters: geoStories, beacon, meetups, tasks, shops
+    75→   - Audio player: open, current track, playing state
+    76→
+    77→3. **`src/lib/mock-data.ts`** — Comprehensive Russian-language mock data
+    78→   - 16 users with realistic Russian names, bios, interests, Kodex levels
+    79→   - 9 stories with viewed/unviewed states
+    80→   - 12 posts with Russian text, images, reactions, comments, shares, geo tags
+    81→   - 8 clips with music tracks, duel/remix flags
+    82→   - 7 chats (private, group, channel types)
+    83→   - 40+ messages across all chats
+    84→   - 11 map points (geoStory, beacon, meetup, task, shop types)
+    85→   - 9 shop products with prices in rubles and Kodex points
+    86→   - 7 audio tracks (podcast, story, narrative categories)
+    87→   - 12 notifications (social, system, promo types)
+    88→   - 5 vacancies with Russian salary ranges and tags
+    89→   - Helper functions: getUserById, getMessagesByChatId, getStoriesWithUsers, getPostsWithUsers, getClipsWithUsers
+    90→
+    91→4. **`src/lib/utils-tochka.ts`** — Helper utilities
+    92→   - `formatRelativeTime()` — Russian relative time ("5 мин назад", "2 часа назад", etc.)
+    93→   - `formatNumber()` — Number formatting with K/M/B suffixes
+    94→   - `getKodexLevelName()` — Returns Russian level name (Новичок-Легенда)
+    95→   - `getKodexLevelProgress()` — Calculates level progress with thresholds
+    96→   - `getKodexLevelColor()` — Returns color for each level
+    97→   - `getKodexLevelBadgeClass()` — Returns CSS class for level badge
+    98→   - `formatDuration()` — Seconds to mm:ss or h:mm:ss
+    99→   - `formatPrice()` — Number to Russian ruble format ("2 490 ₽")
+   100→   - `formatChatTime()` — Smart chat timestamp formatting
+   101→   - `truncateText()` — Text truncation with ellipsis
+   102→   - Re-exports `cn` from utils.ts
+   103→
+   104→---
+   105→
+   106→## Task 2: Main App Layout — Completed
+   107→
+   108→**Date**: 2025-03-04
+   109→**Agent**: Layout Agent
+   110→
+   111→### Files Created:
+   112→
+   113→1. **`src/components/tochka/bottom-tab-bar.tsx`** — Mobile bottom tab bar navigation
+   114→   - 5 tabs: Главная (Home), Карта (Map), Создать (Create), Сообщения (Messages), Профиль (Profile)
+   115→   - Lucide icons: Home, Map, Plus, MessageCircle, User
+   116→   - Center "Create" button: gradient background circle, elevated above bar (-mt-4), opens create modal
+   117→   - Active tab: Primary color (#6C5CE7) with indicator line
+   118→   - Inactive tabs: muted-foreground color
+   119→   - Messages tab: unread badge from store (unreadMessages)
+   120→   - Create button calls setCreateModalOpen(true) instead of setActiveTab (modal overlay behavior)
+   121→   - Uses CSS classes: bottom-tab-bar, bottom-tab-item, bottom-tab-create, notification-badge
+   122→   - Fixed at bottom, backdrop blur, safe area padding
+   123→
+   124→2. **`src/components/tochka/side-menu.tsx`** — Left side drawer menu
+   125→   - Uses shadcn Sheet component (side="left")
+   126→   - Header: gradient background, user avatar, name, username, Kodex level badge, progress bar, stats
+   127→   - Menu items with Lucide icons:
+   128→     - Мои черновики (FileText), Кодекс-магазин (Store), Избранное (Star)
+   129→     - Цели и сезон (Target), Стать креатором (Palette), Настройки (Settings)
+   130→     - Тёмная/Светлая тема toggle (Moon/Sun) — uses next-themes
+   131→     - Уведомления (Bell)
+   132→   - Admin section: conditionally shown when user has 'admin' badge (Shield icon)
+   133→   - Logout button (destructive color)
+   134→   - Footer: "Точка 4.0" version, "Весь интернет. Все люди. Одна Точка" slogan
+   135→   - Connects to store: sideMenuOpen, setSideMenuOpen, currentUser
+   136→
+   137→3. **`src/components/tochka/app-header.tsx`** — Top header bar (Home tab)
+   138→   - Left: User avatar (32px) — clicks open side menu via toggleSideMenu
+   139→   - Center: Feed filter dropdown using shadcn DropdownMenu
+   140→     - Options: Все, Посты, Клипы, Видео, Аудио, Подписки, Район
+   141→     - Active filter highlighted with primary color and dot indicator
+   142→   - Right: Search icon (Search) + Notification bell (Bell) with red badge
+   143→   - Sticky header with backdrop blur, border-bottom
+   144→   - Uses store: feedFilter, setFeedFilter, toggleSideMenu, searchOpen, setSearchOpen, unreadNotifications
+   145→
+   146→4. **`src/components/tochka/audio-mini-player.tsx`** — Mini audio player bar
+   147→   - Appears above bottom tab bar when audioPlayerOpen && currentAudioTrack
+   148→   - Thin progress bar at top (2px, primary color)
+   149→   - Left: Album cover (40px, rounded-lg), title (truncated), author
+   150→   - Center: Play/Pause toggle button (primary color)
+   151→   - Right: Close button (X icon)
+   152→   - Uses CSS classes: audio-player-mini, audio-progress-bar
+   153→   - Connects to store: audioPlayerOpen, setAudioPlayerOpen, currentAudioTrack, isAudioPlaying, setIsAudioPlaying
+   154→
+   155→5. **`src/components/tochka/placeholder-sections.tsx`** — Placeholder screens for tabs
+   156→   - Generic PlaceholderScreen component with icon, title, description, gradient, "В разработке" badge
+   157→   - Individual exports: HomeFeed, MapScreen, CreateContent, MessagesScreen, ProfileScreen
+   158→   - (Note: real implementations exist in separate files — these serve as fallbacks)
+   159→
+   160→### Files Updated:
+   161→
+   162→6. **`src/components/tochka/home-feed.tsx`** — Refactored to be content-only
+   163→   - Removed embedded AppHeader and BottomTabBar (now provided by page.tsx shell)
+   164→   - Removed unused imports (Menu, Bell, Search, Home, Map, PlusSquare, MessageCircle, User)
+   165→   - Exported FeedFilterTabs for potential external use
+   166→   - HomeFeed now renders just: FeedFilterTabs + StoriesRow + FeedContent
+   167→   - Added page-transition animation wrapper
+   168→
+   169→7. **`src/app/page.tsx`** — Main page assembly
+   170→   - Renders the complete app shell: SideMenu, AppHeader (home tab), main content, AudioMiniPlayer, BottomTabBar
+   171→   - Content switches based on activeTab from Zustand store
+   172→   - Integrates with real section components: HomeFeed, MapScreen, MessagesScreen, ProfileScreen
+   173→   - CreateContentScreen and CreativeStudio mounted as always-present overlays (modal behavior)
+   174→   - Map and Messages screens get fixed height (calc(100vh - 64px)) for full-screen layouts
+   175→   - Dynamic bottom padding: 64px for tab bar, +56px if audio player is open
+   176→   - Uses 'use client' directive
+   177→
+   178→8. **`src/app/layout.tsx`** — Updated root layout
+   179→   - Title: "Точка — Весь интернет. Все люди. Одна Точка"
+   180→   - Language: "ru" (Russian)
+   181→   - Added ThemeProvider from next-themes (attribute="class", defaultTheme="system", enableSystem)
+   182→   - Switched from old Toaster to Sonner-based Toaster (already uses next-themes)
+   183→   - suppressHydrationWarning on html element for theme support
+   184→
+   185→---
+   186→
+   187→## Task 4: Map Screen & Profile Screen — Completed
+   188→
+   189→**Date**: 2025-03-04
+   190→**Agent**: Map & Profile Agent
+   191→
+   192→### Files Created:
+   193→
+   194→1. **`src/components/tochka/kodex-badge.tsx`** — Reusable Kodex level badge component
+   195→   - Displays level number, level name, and color indicator dot
+   196→   - Level 1 (Новичок): Yellow
+   197→   - Level 2 (Активист): Green
+   198→   - Level 3 (Мастер): Violet/Blue (#6C5CE7)
+   199→   - Level 4 (Эксперт): Purple
+   200→   - Level 5 (Легенда): Gold/Orange
+   201→   - Size variants: sm, md, lg (different padding, font sizes, dot sizes)
+   202→   - Optional showLabel prop (defaults to true, shows "Ур. X — Name")
+   203→   - Uses inline styles with getKodexLevelColor() for dynamic theming
+   204→   - Pill/badge style with semi-transparent background and colored border
+   205→
+   206→2. **`src/components/tochka/map-screen.tsx`** — Interactive Map screen
+   207→   - **Stylized map background**: Dark gradient with CSS grid pattern (radial-gradient dots), simulated road lines, park areas, water features, center radial glow
+   208→   - **Map markers**: Colored dots at absolute positions using percentage-based layout
+   209→     - 🔴 Гео-сторис (red #E74C3C) with Play icon
+   210→     - 🔵 Маяк (blue #3498db) with Radio icon
+   211→     - 🟢 Точки сбора (green #2ECC71) with Users icon
+   212→     - 🟡 Задания (yellow #F1C40F) with Trophy icon
+   213→     - 🟠 Магазины (orange #e67e22) with ShoppingBag icon
+   214→   - **Animated pulse**: Each marker has framer-motion pulse animation (scale+opacity loop)
+   215→   - **Hover labels**: Tooltip on hover showing point title
+   216→   - **Filter pills**: Horizontal scrollable pills at top-left, toggling mapFilters from store
+   217→   - **Search bar**: Top search input with X clear button
+   218→   - **"Что рядом?" button**: Bottom-left floating button opening nearby points list
+   219→   - **My location button**: Bottom-right floating circle with crosshair icon
+   220→   - **Marker detail bottom sheet**: Slides up with framer-motion spring animation
+   221→     - Drag handle, close button
+   222→     - Type-specific content:
+   223→       - GeoStory: Video preview with timer, user avatar, "Смотреть" button
+   224→       - Beacon: User card with avatar/interests/online status, "Позвать" button
+   225→       - Meetup: Time/participants, organizer, "Присоединиться" button
+   226→       - Task: Reward points display, active status, "Взять задание" button
+   227→       - Shop: Category card, "Перейти" button
+   228→   - **Nearby bottom sheet**: List of all filtered points with type badges, clickable to open detail
+   229→   - All data from mock-data.ts mapPoints
+   230→
+   231→3. **`src/components/tochka/profile-screen.tsx`** — User Profile screen
+   232→   - **Profile Header**:
+   233→     - 120px banner with tochka-gradient + overlay pattern
+   234→     - 80px Avatar overlapping banner by 40px, with 3px violet border
+   235→     - Name (text-xl bold), username (text-muted-foreground)
+   236→     - KodexBadge component with level from store
+   237→     - Progress bar (1px height) with points text "X / Y очков"
+   238→   - **Action buttons row**: Написать (outline), Позвонить (outline), Донат (primary), Маяк (violet primary)
+   239→   - **Stats row**: 4-column grid — Подписчики, Подписки, Очки Кодекса, Донаты with formatNumber()
+   240→   - **Content Tabs**: 6 tabs using shadcn Tabs component
+   241→     - Violet (#6C5CE7) underline indicator for active tab
+   242→     - Icons for each tab: Grid3X3, Film, Video, Headphones, ShoppingBag, User
+   243→     - AnimatePresence for smooth tab transitions
+   244→   - **Tab Content**:
+   245→     - Посты: 3-column grid of colored gradient placeholders with post icons
+   246→     - Клипы: 3-column grid with 3:4 aspect ratio, Play icon overlays, duration labels
+   247→     - Видео: Larger aspect-video cards with play buttons and titles
+   248→     - Аудио: List of audio tracks with play/pause toggle, duration, from audioTracks data
+   249→     - Товары: 2-column grid of product cards from shopProducts data with prices
+   250→     - О себе: Bio text, interests as colored tags, skills, links with ExternalLink icons, "Редактировать профиль" button
+   251→   - **Footer**: "Поделиться профилем" (outline) + "В избранное" (toggleable bookmark)
+   252→   - Uses useAppStore currentUser for all data
+   253→
+   254→---
+   255→
+   256→## Task 5: Messages, Create Content & Creative Studio — Completed
+   257→
+   258→**Date**: 2025-03-05
+   259→**Agent**: Messages & Creator Agent
+   260→
+   261→### Files Created:
+   262→
+   263→1. **`src/components/tochka/messages-screen.tsx`** — Messages section with chat list and chat view
+   264→   - **Chat List View** (when activeChatId is null):
+   265→     - Header: "Сообщения" title (left), search button (right)
+   266→     - Search bar: Filters chats by name, rounded input with search icon
+   267→     - Chat list items with:
+   268→       - 48px avatar (group chats show overlapping double avatars)
+   269→       - Name (15pt SemiBold) with chat type icon (Lock for private, Users for group, Megaphone for channel)
+   270→       - Last message preview (13pt, text-secondary, truncated)
+   271→       - Timestamp using formatChatTime()
+   272→       - Unread count badge (primary color circle with number)
+   273→       - Separator between items
+   274→     - Swipe hint text at bottom: "Свайп влево для действий"
+   275→     - framer-motion whileTap scale effect on chat items
+   276→   - **Chat View** (when activeChatId is set):
+   277→     - Header: Back button, chat avatar, name, member count, call/video icons
+   278→     - Messages area with ScrollArea:
+   279→       - Incoming: Left-aligned, card bg with border, rounded-2xl with squared bottom-left
+   280→       - Outgoing: Right-aligned, primary bg with white text, rounded-2xl with squared bottom-right
+   281→       - Max width 75% of screen
+   282→       - Timestamp inside bubble (small, semi-transparent)
+   283→       - System messages: Centered, small pill with text-secondary
+   284→       - Date separators: "Сегодня", "Вчера", or full date
+   285→       - Group chats show sender name above incoming messages
+   286→       - Image messages: Rendered as <img> with rounded corners
+   287→       - Voice messages: Play button, waveform bars, duration
+   288→     - Input area: Plus button (attachments), rounded input, mic/send button toggle
+   289→     - Auto-scroll to bottom on chat open
+   290→     - Back button sets activeChatId to null
+   291→   - Determines outgoing by checking senderId === currentUser.id
+   292→
+   293→2. **`src/components/tochka/create-content.tsx`** — Content creation overlay modal
+   294→   - Dark overlay background (black/60, backdrop-blur) with click-to-close
+   295→   - Bottom sheet style with rounded top corners and drag handle
+   296→   - Header: "Создать" title with X close button
+   297→   - 4x2 grid of creation option buttons:
+   298→     - 📷 Фото/Пост, 🎬 Клип, 🎥 Видео, 🎤 Аудио
+   299→     - 📡 Трансляция, 📍 Точка сбора, ✅ Задание, 📝 Статья
+   300→     - Each: emoji icon, label, subtle card bg with hover/tap animations
+   301→     - Staggered entrance animation (0.04s delay per item)
+   302→     - Click shows sonner toast: "Функция Х будет доступна скоро"
+   303→   - "Творческая студия" button at bottom: gradient border effect, opens creative studio
+   304→   - framer-motion spring slide-up animation
+   305→
+   306→3. **`src/components/tochka/creative-studio.tsx`** — Full-screen Creative Studio for creators
+   307→   - Own bottom tab bar with 4 tabs: Проекты, Аналитика, Доход, Коллаб.
+   308→   - Animated tab indicator (layoutId spring animation)
+   309→   - **Projects tab**: Grid of draft/published content cards with:
+   310→     - Type icon (FileVideo/FileText), title, status badge (green=Опубликован, gray=Черновик)
+   311→     - View count for published items, date
+   312→   - **Analytics tab**:
+   313→     - Period selector: 7 дней / 30 дней / 90 дней (toggle pills)
+   314→     - Views bar chart: 14 bars with animated heights
+   315→     - 4 metric cards: Просмотров, Подписчиков, Доход, Вовлечённость (with colored icons)
+   316→   - **Monetization tab**:
+   317→     - Earnings summary card with violet gradient (15 600 ₽ total, +12% growth)
+   318→     - Donation settings card with status badge and monthly total
+   319→     - Partner program card with referral count and income
+   320→     - "Вывести средства" button with gradient
+   321→   - **Collaborations tab**:
+   322→     - Incoming requests: User avatar, name, collaboration type, Accept/Reject buttons
+   323→     - Outgoing requests: User avatar, name, type, "Ожидает" badge
+   324→     - "Найти коллаборацию" gradient button
+   325→   - Full-screen slide-up animation, back button closes studio
+   326→
+   327→4. **`src/app/page.tsx`** — Updated main page assembly
+   328→   - Bottom tab bar with 5 tabs (Home, Map, Create, Messages, Profile)
+   329→   - Messages tab shows MessagesScreen component
+   330→   - Create tab opens CreateContentScreen overlay
+   331→   - CreativeStudio renders as full-screen overlay
+   332→   - Home/Map/Profile show placeholder screens
+   333→   - Messages tab shows unread badge count
+   334→
+   335→### Files Fixed:
+   336→- **`src/components/tochka/home-feed.tsx`** — Fixed missing `Plus` import from lucide-react (was using `PlusCircle` instead)
+   337→
+   338→---
+   339→
+   340→## Task 3: Home Feed (Stories, Posts, Clips) — Completed
+   341→
+   342→**Date**: 2025-03-05
+   343→**Agent**: Home Feed Agent
+   344→
+   345→### Files Created:
+   346→
+   347→1. **`src/components/tochka/stories-row.tsx`** — Horizontal scrollable stories row
+   348→   - First item: "Моя сторис" — shows current user avatar with grey ring + plus icon overlay (if no story posted), gradient ring if posted
+   349→   - Other items: Circular avatars with gradient ring (unviewed) or grey ring (viewed), username below (11pt, truncated)
+   350→   - Ring: 2.5px gradient from #6C5CE7 to #a29bfe using CSS classes `story-ring`, `story-ring-viewed`, `story-ring-inner`
+   351→   - Avatar inside: 56x56px (size-14)
+   352→   - Horizontal scroll with no-scrollbar class
+   353→   - Each story item clickable — on click shows sonner toast "Сторис пользователя X"
+   354→   - Padding: 16px horizontal, 8px top
+   355→   - Uses `getStoriesWithUsers()` from mock data and `currentUser` from app store
+   356→
+   357→2. **`src/components/tochka/post-card.tsx`** — Social media post card
+   358→   - **Header row**: Avatar (36px), name (SemiBold 14pt), username + time + geo tag (Secondary 13pt), "..." menu button on right
+   359→   - **Content**:
+   360→     - Text with max 5 lines, "ещё" button to expand
+   361→     - Media: single image (full width, 12px radius) or carousel with dot indicators and navigation arrows
+   362→   - **Footer**:
+   363→     - Separator line
+   364→     - Reaction row: 🔥 fire, 😂 laugh, ❤️ heart, 💯 hundred, 🤝 handshake with counts
+   365→     - Action row: 💬 comments, ↗️ Share, 🪙 Donate buttons
+   366→   - Each reaction is clickable — clicking toggles the reaction and increments/decrements count
+   367→   - framer-motion `whileTap` scale animation (1.2x) on reactions
+   368→   - Active reactions highlighted with primary color and background
+   369→   - Internal `ImageCarousel` component with swipe navigation and dot indicators
+   370→
+   371→3. **`src/components/tochka/clip-card.tsx`** — TikTok-style vertical clip card
+   372→   - Full-screen height: `calc(100vh - 128px)`
+   373→   - Black background with gradient overlay at bottom (black/80 → transparent)
+   374→   - Thumbnail/image fills the card
+   375→   - Progress bar at top (2px, white)
+   376→   - Right side vertical action buttons: avatar + subscribe toggle, ❤️ likes, 💬 comments, ↗️ share, 🪙 donate
+   377→   - Bottom info: Author name (Bold), description (2 lines max, white with 0.9 opacity), music track with note icon (scrolling text animation)
+   378→   - Duel/Remix badges (red/blue pills)
+   379→   - Double-tap to like with heart animation (framer-motion scale spring)
+   380→   - Like button with fill toggle (red when active)
+   381→
+   382→4. **`src/components/tochka/video-card.tsx`** — YouTube-style video preview card
+   383→   - Thumbnail with play button overlay (appears on hover) and duration badge
+   384→   - Channel avatar, title (2 lines max with line-clamp), author name
+   385→   - Views count + time ago metadata
+   386→   - Uses `getUserById()` for author info and `Clip` type for data
+   387→
+   388→5. **`src/components/tochka/audio-card.tsx`** — Audio track card
+   389→   - Cover art (80x80px, rounded-xl)
+   390→   - Category label (Подкаст/История/Аудиокнига), title, author, duration
+   391→   - Play/Pause toggle button (circular, primary color)
+   392→   - Clicking play sets the track in the store's audio player (currentAudioTrack, isAudioPlaying, audioPlayerOpen)
+   393→   - Animated "now playing" bars indicator when track is playing
+   394→   - Uses `useAppStore` for audio state management
+   395→
+   396→6. **`src/components/tochka/home-feed.tsx`** — Main home feed component
+   397→   - **AppHeader**: Sticky header with menu button, "Точка" gradient text, search + notification buttons with badge
+   398→   - **FeedFilterTabs**: Horizontal scrollable filter chips (Все, Подписки, Посты, Клипы, Видео, Аудио, Район)
+   399→   - **FeedContent**: Dynamic content based on feed filter:
+   400→     - 'all': Mix of posts + clip card every 3 posts
+   401→     - 'posts': Only post cards
+   402→     - 'clips': Only clip cards (full-screen vertical)
+   403→     - 'video': Video preview cards
+   404→     - 'audio': Audio track cards
+   405→     - 'subscriptions': Posts with "Подписки" label
+   406→     - 'district': Posts with geo tags, labeled "Районная лента"
+   407→   - **BottomTabBar**: Fixed bottom navigation (Home, Map, Create, Messages, Profile) with notification badges
+   408→
+   409→7. **`src/app/page.tsx`** — Updated to render HomeFeed component
+   410→
+   411→---
+   412→
+   413→## Task 8: Shop, Search, and Notifications — Completed
+   414→
+   415→**Date**: 2025-03-05
+   416→**Agent**: Shop/Search/Notifications Agent
+   417→
+   418→### Files Created:
+   419→
+   420→1. **`src/components/tochka/shop-screen.tsx`** — Full-featured marketplace/shop screen
+   421→   - **Header**: "Магазин" title with back button, search bar with clear, cart icon with badge count
+   422→   - **Toggle**: "Товары / Услуги" segmented control (violet active, muted inactive)
+   423→   - **Categories**: Horizontal scrollable pills with emoji icons:
+   424→     - ✨ Все, 🎨 Творчество, 💻 Техника, 👗 Одежда, 🏠 Дом, 🍕 Еда, 📚 Обучение, 🎮 Игры, 💇 Услуги, 👕 Мерч, 💾 Цифровой, 🎵 Музыка
+   425→   - **Product Grid**: 2-column responsive grid of product cards
+   426→     - Image (150px height, rounded) with points badge overlay
+   427→     - Title (2 lines max, SemiBold), seller name (text-muted-foreground)
+   428→     - Star rating with count
+   429→     - Price in ₽ with "или X очков" alternative
+   430→     - "В корзину" button with ShoppingCart icon
+   431→   - **Product Detail**: Full-screen overlay (framer-motion slide-in)
+   432→     - Back button + heart/favorite button header
+   433→     - Aspect-square image gallery with dot navigation
+   434→     - Seller info with avatar, name, username
+   435→     - Full star rating display
+   436→     - Price with points alternative Badge
+   437→     - Description section, Characteristics table
+   438→     - Reviews preview (2 mock reviews with avatars and star ratings)
+   439→     - Full-width "Добавить в корзину за X ₽" primary button
+   440→   - **Cart**: Bottom sheet overlay (framer-motion spring animation)
+   441→     - Empty state with ShoppingCart icon
+   442→     - Cart items: thumbnail + title + seller + price + quantity controls (+/-)
+   443→     - Remove item when quantity reaches 0
+   444→     - Total price + points alternative at bottom
+   445→     - "Оформить заказ" button with sonner toast on success
+   446→   - **Services tab**: Placeholder with "Услуги скоро появятся" message
+   447→   - All data from `shopProducts` in mock-data.ts
+   448→   - Cart state managed locally with useState
+   449→   - Toast notifications on add-to-cart and order placement
+   450→
+   451→2. **`src/components/tochka/search-screen.tsx`** — Full-screen search overlay
+   452→   - **Search Input**: 44px height rounded input with magnifying glass icon, clear button, "Отмена" (Cancel) text button
+   453→   - **Default State** (no query):
+   454→     - "История поиска" section: list of 5 recent queries with Clock icon and X delete button per item, "Очистить" button
+   455→     - "Популярные запросы" section: 8 popular tag pills (#москва 12.5K, #фото 8.3K, #музыка 6.7K, #вайб 5.1K, #путешествия 4.9K, #еда 4.2K, #спорт 3.8K, #арт 3.5K)
+   456→     - Staggered entrance animations on both sections
+   457→   - **Active Search** (with query):
+   458→     - Results grouped in sections with icons and count badges:
+   459→       - **Люди** (Users icon): Avatar + highlighted name + username + follower count + "Подписаться" button
+   460→       - **Теги** (Hash icon): Tag pills with violet background + count
+   461→       - **Посты** (FileText icon): Author avatar + name + highlighted text preview
+   462→       - **Товары** (ShoppingBag icon): Thumbnail + highlighted title + price
+   463→       - **Вакансии** (Briefcase icon): Title + company + salary
+   464→     - Each section header shows icon + name + count Badge
+   465→     - Animated fade-in results with staggered delays
+   466→     - Matched text highlighted with primary color + bg-primary/10
+   467→   - **No Results State**: Search icon + "Ничего не найдено" + "Попробуйте изменить запрос"
+   468→   - Auto-focuses input on open via useEffect with ref
+   469→   - Clears query on close
+   470→   - Uses store's searchOpen, setSearchOpen, searchQuery, setSearchQuery
+   471→   - Search history managed locally with useState
+   472→   - Searches across users, posts, products, vacancies from mock-data
+   473→
+   474→3. **`src/components/tochka/notifications-screen.tsx`** — Full-screen notifications overlay
+   475→   - **Header**: "Уведомления" title with unread count badge, close (X) button
+   476→   - **Tab Filters**: 4 equal-width toggle buttons:
+   477→     - Все | Социальные | Системные | Промо
+   478→     - Violet active, muted inactive
+   479→   - **Notification List** (from mock-data notifications):
+   480→     Each notification item:
+   481→     - Icon: Type-specific colored circle with icon:
+   482→       - ❤️ social: Heart (red), MessageCircle (blue), UserPlus (green), Swords (orange), Share2 (cyan), AtSign (purple)
+   483→       - ⚙️ system: Zap/kodex (yellow), MapPin/beacon (blue), RefreshCw/update (gray)
+   484→       - 🎁 promo: Gift (pink), Target/challenge (emerald)
+   485→     - Text content with font-semibold for unread
+   486→     - Relative time using formatRelativeTime()
+   487→     - Unread indicator: blue dot on left side
+   488→     - Dismiss X button: animated slide-out with framer-motion
+   489→   - **Empty State**: Type-specific icon + "Нет уведомлений" + category name
+   490→   - Dismissed notifications tracked with Set<string> state
+   491→   - All data from `notifications` in mock-data.ts
+   492→
+   493→### Files Updated:
+   494→
+   495→4. **`src/stores/app-store.ts`** — Added new state properties
+   496→   - `notificationsOpen: boolean` + `setNotificationsOpen` — controls notifications overlay
+   497→   - `shopOpen: boolean` + `setShopOpen` — controls shop overlay
+   498→   - `adminPanelOpen: boolean` + `setAdminPanelOpen` — admin panel state (referenced by side-menu)
+   499→
+   500→5. **`src/components/tochka/app-header.tsx`** — Connected notifications button to store
+   501→   - Added `setNotificationsOpen` from useAppStore
+   502→   - Bell icon now calls `setNotificationsOpen(true)` on click
+   503→
+   504→6. **`src/components/tochka/side-menu.tsx`** — Added shop and notifications actions
+   505→   - Added `setShopOpen` and `setNotificationsOpen` from useAppStore
+   506→   - "Кодекс-магазин" menu item now opens shop: `setSideMenuOpen(false); setShopOpen(true)`
+   507→   - "Уведомления" menu item now opens notifications: `setSideMenuOpen(false); setNotificationsOpen(true)`
+   508→
+   509→7. **`src/app/page.tsx`** — Added new overlay components
+   510→   - Imported `SearchScreen`, `NotificationsScreen`, `ShopScreen`
+   511→   - All three mounted as always-present overlays (conditionally visible based on store state)
+   512→   - SearchScreen and NotificationsScreen render full-screen overlays
+   513→   - ShopScreen renders as slide-in overlay from right
+   514→
+   515→---
+   516→
+   517→## Task 9-10: Admin Panel & Backend API — Completed
+   518→
+   519→**Date**: 2025-03-05
+   520→**Agent**: Admin Panel & API Agent
+   521→
+   522→### Files Created:
+   523→
+   524→1. **`src/components/tochka/admin-panel.tsx`** — Full-screen admin panel overlay with 5 tabs
+   525→   - **Tab 1: Дашборд (Dashboard)**
+   526→     - 4 stat cards in 2x2 grid: DAU (12 450), MAU (89 300), Новые за день (342), Доход (₽1.2M)
+   527→     - Each card with colored icon container and formatted values
+   528→     - Animated bar chart showing weekly activity (7 bars with primary color, framer-motion height animation)
+   529→     - Recent activity feed (5 items) with icons and timestamps
+   530→   - **Tab 2: Модерация (Moderation)**
+   531→     - Filter chips: Тип (Все, Спам, Оскорбления, Запрещённый контент), Статус (Новые, В обработке)
+   532→     - Auto-filter keyword management: add/remove keywords with input + Enter/button
+   533→     - Pre-populated keywords: казино, скидкa, подписка
+   534→     - Report queue (5 mock items) with type icon, content preview, reporter, reason, timestamp
+   535→     - Action buttons per report: Заблокировать (red/destructive), Предупредить (yellow outline), Отклонить жалобу (green outline)
+   536→   - **Tab 3: Пользователи (Users)**
+   537→     - Search input by ID/username
+   538→     - User list with avatar, name, Kodex level badge, badge count, chevron
+   539→     - Click to expand user detail card (AnimatePresence animated):
+   540→       - Avatar, name, username, Kodex level badge with color, XP count
+   541→       - Violation history (3 mock entries with dates, reasons, actions)
+   542→       - Action buttons: Заблокировать (destructive), Очки (outline), Бейдж (outline)
+   543→   - **Tab 4: Контент (Content & Partners)**
+   544→     - "Создать задание" gradient button at top
+   545→     - 4 sections: Задания, Магазин, Реклама, Партнёры
+   546→     - Each section as a Card with section icon + title
+   547→     - Items with name, colored status badge (Активно/Завершено/В наличии/Распродан/На модерации/Ожидает/Подключён)
+   548→   - **Tab 5: Платформа (Platform)**
+   549→     - Feature toggles with Switch: Карта, Маяк, Дуэли, Гео-сторис, Аудио, Магазин, Трансляции, Рейды
+   550→     - Limits configuration: video length (сек), group size (чел), file size (МБ) with number inputs
+   551→     - Kodex Seasons: current season info (Сезон 3: «Цифровой рассвет»), "Новый сезон" button
+   552→     - Push notifications: text input + "Отправить всем" button (disabled when empty)
+   553→     - Moderator logs: 5 recent entries with moderator name, action description, timestamp
+   554→   - Full-screen overlay with back button, tab navigation at top, ScrollArea for content
+   555→   - framer-motion entrance animation (opacity + y translate)
+   556→   - All text in Russian
+   557→
+   558→2. **`src/app/api/users/route.ts`** — Returns mock users
+   559→3. **`src/app/api/posts/route.ts`** — Returns mock posts with user data (author join)
+   560→4. **`src/app/api/clips/route.ts`** — Returns mock clips with user data (author join)
+   561→5. **`src/app/api/chats/route.ts`** — Returns mock chats
+   562→6. **`src/app/api/products/route.ts`** — Returns mock shop products
+   563→7. **`src/app/api/stats/route.ts`** — Returns platform statistics (DAU, MAU, newToday, revenue, weeklyActivity, reports, activeStreams)
+   564→
+   565→### Files Updated:
+   566→
+   567→8. **`prisma/schema.prisma`** — Added Tochka platform models:
+   568→   - User: email, username, avatar, bio, kodexLevel, kodexPoints, badges (comma-sep), followers, following, isCreator, isBeaconActive, posts, clips relations
+   569→   - Post: text, images (comma-sep), reactions (JSON), commentsCount, sharesCount, geoTag, tags, author relation
+   570→   - Clip: description, thumbnailUrl, musicTrack, reactions (JSON), commentsCount, sharesCount, isDuel, isRemix, author relation
+   571→   - Chat: type (private/group/channel), name, avatar, lastMessage, messages relation
+   572→   - Message: chatId, senderId, text, type (text/image/voice/system), chat relation
+   573→   - Product: title, description, price, pricePoints, sellerId, images, category, rating, reviewsCount
+   574→   - Notification: userId, type (social/system/promo), icon, text, read
+   575→   - Ran `bun run db:push` successfully
+   576→
+   577→9. **`src/stores/app-store.ts`** — Added adminPanelOpen and setAdminPanelOpen to Zustand store
+   578→   - Also added 'admin' badge to currentUser for testing admin panel access
+   579→
+   580→10. **`src/app/page.tsx`** — Added AdminPanel component as overlay (always mounted)
+   581→
+   582→11. **`src/components/tochka/side-menu.tsx`** — Connected admin button to open admin panel
+   583→   - Added setAdminPanelOpen to store destructuring
+   584→   - Admin "Администрирование" button now closes side menu and opens admin panel
+   585→   - Added onClick handler to admin button
+   586→
+   587→12. **`src/components/tochka/notifications-screen.tsx`** — Fixed missing Badge import (pre-existing lint error)
+   588→

@@ -1,0 +1,112 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  username      String   @unique
+  avatar        String   @default("")
+  bio           String   @default("")
+  kodexLevel    Int      @default(1)
+  kodexPoints   Int      @default(0)
+  badges        String   @default("") // comma-separated
+  followers     Int      @default(0)
+  following     Int      @default(0)
+  isCreator     Boolean  @default(false)
+  isBeaconActive Boolean @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  posts         Post[]
+  clips         Clip[]
+}
+
+model Post {
+  id            String   @id @default(cuid())
+  text          String
+  images        String   @default("") // comma-separated URLs
+  reactions     String   @default("{}") // JSON
+  commentsCount Int      @default(0)
+  sharesCount   Int      @default(0)
+  geoTag        String?
+  tags          String   @default("") // comma-separated
+  authorId      String
+  author        User     @relation(fields: [authorId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Clip {
+  id            String   @id @default(cuid())
+  description   String
+  thumbnailUrl  String   @default("")
+  musicTrack    String   @default("")
+  reactions     String   @default("{}")
+  commentsCount Int      @default(0)
+  sharesCount   Int      @default(0)
+  isDuel        Boolean  @default(false)
+  isRemix       Boolean  @default(false)
+  authorId      String
+  author        User     @relation(fields: [authorId], references: [id])
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Chat {
+  id             String   @id @default(cuid())
+  type           String   @default("private") // private, group, channel
+  name           String
+  avatar         String   @default("")
+  lastMessage    String   @default("")
+  lastMessageAt  DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  messages       Message[]
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  chatId    String
+  chat      Chat     @relation(fields: [chatId], references: [id])
+  senderId  String
+  text      String
+  type      String   @default("text") // text, image, voice, system
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id           String   @id @default(cuid())
+  title        String
+  description  String
+  price        Int
+  pricePoints  Int
+  sellerId     String
+  images       String   @default("")
+  category     String
+  rating       Float    @default(0)
+  reviewsCount Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   @default("social") // social, system, promo
+  icon      String   @default("")
+  text      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

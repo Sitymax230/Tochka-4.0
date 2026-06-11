@@ -1,0 +1,199 @@
+import { create } from 'zustand';
+
+export type ActiveTab = 'home' | 'map' | 'create' | 'messages' | 'profile';
+export type FeedFilter = 'all' | 'posts' | 'clips' | 'video' | 'audio' | 'subscriptions' | 'district';
+export type ThemeMode = 'light' | 'dark' | 'auto';
+
+interface MapFilters {
+  geoStories: boolean;
+  beacon: boolean;
+  meetups: boolean;
+  tasks: boolean;
+  shops: boolean;
+}
+
+interface AudioTrack {
+  title: string;
+  author: string;
+  cover: string;
+}
+
+interface CurrentUser {
+  id: string;
+  name: string;
+  username: string;
+  avatar: string;
+  kodexLevel: number;
+  kodexPoints: number;
+  kodexLevelName: string;
+  badges: string[];
+  followers: number;
+  following: number;
+  isCreator: boolean;
+  isBeaconActive: boolean;
+}
+
+interface AppState {
+  // Navigation
+  activeTab: ActiveTab;
+  setActiveTab: (tab: ActiveTab) => void;
+
+  // Side menu
+  sideMenuOpen: boolean;
+  toggleSideMenu: () => void;
+  setSideMenuOpen: (open: boolean) => void;
+
+  // Feed
+  feedFilter: FeedFilter;
+  setFeedFilter: (filter: FeedFilter) => void;
+
+  // Theme
+  theme: ThemeMode;
+  setTheme: (theme: ThemeMode) => void;
+
+  // User (current logged-in user mock)
+  currentUser: CurrentUser;
+
+  // Notifications
+  unreadNotifications: number;
+  unreadMessages: number;
+
+  // Content creation
+  createModalOpen: boolean;
+  setCreateModalOpen: (open: boolean) => void;
+  creativeStudioOpen: boolean;
+  setCreativeStudioOpen: (open: boolean) => void;
+
+  // Search
+  searchOpen: boolean;
+  setSearchOpen: (open: boolean) => void;
+  searchQuery: string;
+  setSearchQuery: (q: string) => void;
+
+  // Notifications overlay
+  notificationsOpen: boolean;
+  setNotificationsOpen: (open: boolean) => void;
+
+  // Shop
+  shopOpen: boolean;
+  setShopOpen: (open: boolean) => void;
+
+  // Chat
+  activeChatId: string | null;
+  setActiveChatId: (id: string | null) => void;
+
+  // Profile view
+  viewingProfileId: string | null;
+  setViewingProfileId: (id: string | null) => void;
+
+  // Map filters
+  mapFilters: MapFilters;
+  toggleMapFilter: (filter: keyof MapFilters) => void;
+
+  // Mini audio player
+  audioPlayerOpen: boolean;
+  setAudioPlayerOpen: (open: boolean) => void;
+  currentAudioTrack: AudioTrack | null;
+  setCurrentAudioTrack: (track: AudioTrack | null) => void;
+  isAudioPlaying: boolean;
+  setIsAudioPlaying: (playing: boolean) => void;
+
+  // Admin panel
+  adminPanelOpen: boolean;
+  setAdminPanelOpen: (open: boolean) => void;
+}
+
+export const useAppStore = create<AppState>((set) => ({
+  // Navigation
+  activeTab: 'home',
+  setActiveTab: (tab) => set({ activeTab: tab }),
+
+  // Side menu
+  sideMenuOpen: false,
+  toggleSideMenu: () => set((state) => ({ sideMenuOpen: !state.sideMenuOpen })),
+  setSideMenuOpen: (open) => set({ sideMenuOpen: open }),
+
+  // Feed
+  feedFilter: 'all',
+  setFeedFilter: (filter) => set({ feedFilter: filter }),
+
+  // Theme
+  theme: 'auto',
+  setTheme: (theme) => set({ theme }),
+
+  // Current user mock
+  currentUser: {
+    id: 'user-1',
+    name: 'Алексей Петров',
+    username: 'alexey_p',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Алексей',
+    kodexLevel: 3,
+    kodexPoints: 2450,
+    kodexLevelName: 'Мастер',
+    badges: ['early_adopter', 'content_creator', 'beacon_pioneer', 'admin'],
+    followers: 1234,
+    following: 567,
+    isCreator: true,
+    isBeaconActive: true,
+  },
+
+  // Notifications
+  unreadNotifications: 12,
+  unreadMessages: 5,
+
+  // Content creation
+  createModalOpen: false,
+  setCreateModalOpen: (open) => set({ createModalOpen: open }),
+  creativeStudioOpen: false,
+  setCreativeStudioOpen: (open) => set({ creativeStudioOpen: open }),
+
+  // Search
+  searchOpen: false,
+  setSearchOpen: (open) => set({ searchOpen: open }),
+  searchQuery: '',
+  setSearchQuery: (q) => set({ searchQuery: q }),
+
+  // Notifications overlay
+  notificationsOpen: false,
+  setNotificationsOpen: (open) => set({ notificationsOpen: open }),
+
+  // Shop
+  shopOpen: false,
+  setShopOpen: (open) => set({ shopOpen: open }),
+
+  // Chat
+  activeChatId: null,
+  setActiveChatId: (id) => set({ activeChatId: id }),
+
+  // Profile view
+  viewingProfileId: null,
+  setViewingProfileId: (id) => set({ viewingProfileId: id }),
+
+  // Map filters
+  mapFilters: {
+    geoStories: true,
+    beacon: true,
+    meetups: true,
+    tasks: false,
+    shops: false,
+  },
+  toggleMapFilter: (filter) =>
+    set((state) => ({
+      mapFilters: {
+        ...state.mapFilters,
+        [filter]: !state.mapFilters[filter],
+      },
+    })),
+
+  // Mini audio player
+  audioPlayerOpen: false,
+  setAudioPlayerOpen: (open) => set({ audioPlayerOpen: open }),
+  currentAudioTrack: null,
+  setCurrentAudioTrack: (track) => set({ currentAudioTrack: track }),
+  isAudioPlaying: false,
+  setIsAudioPlaying: (playing) => set({ isAudioPlaying: playing }),
+
+  // Admin panel
+  adminPanelOpen: false,
+  setAdminPanelOpen: (open) => set({ adminPanelOpen: open }),
+}));

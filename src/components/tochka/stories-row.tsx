@@ -1,0 +1,80 @@
+'use client'
+
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { Plus } from 'lucide-react'
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { useAppStore } from '@/stores/app-store'
+import { getStoriesWithUsers } from '@/lib/mock-data'
+import { cn } from '@/lib/utils-tochka'
+
+export function StoriesRow() {
+  const currentUser = useAppStore((s) => s.currentUser)
+  const storiesWithUsers = getStoriesWithUsers()
+  const [myStoryPosted] = useState(false) // mock: current user hasn't posted a story
+
+  // Separate current user's story from others
+  const myStory = storiesWithUsers.find((s) => s.userId === currentUser.id)
+  const otherStories = storiesWithUsers.filter((s) => s.userId !== currentUser.id)
+
+  const handleStoryClick = (name: string) => {
+    toast(`Сторис пользователя ${name}`)
+  }
+
+  return (
+    <div className="px-4 pt-2 pb-2">
+      <div className="flex gap-3 overflow-x-auto no-scrollbar py-1">
+        {/* My Story item */}
+        <button
+          onClick={() => handleStoryClick('Вы')}
+          className="flex flex-col items-center gap-1 shrink-0 cursor-pointer"
+        >
+          <div className="relative">
+            <div
+              className={cn(
+                myStoryPosted ? 'story-ring' : 'story-ring-viewed'
+              )}
+            >
+              <div className="story-ring-inner">
+                <Avatar className="size-14">
+                  <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+                  <AvatarFallback>{currentUser.name.slice(0, 2)}</AvatarFallback>
+                </Avatar>
+              </div>
+            </div>
+            {/* Plus icon overlay */}
+            {!myStoryPosted && (
+              <div className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-primary flex items-center justify-center border-2 border-background">
+                <Plus className="size-3 text-primary-foreground" strokeWidth={3} />
+              </div>
+            )}
+          </div>
+          <span className="text-[11px] text-muted-foreground truncate w-16 text-center leading-tight">
+            Моя сторис
+          </span>
+        </button>
+
+        {/* Other stories */}
+        {otherStories.map((story) => (
+          <button
+            key={story.id}
+            onClick={() => handleStoryClick(story.user.name)}
+            className="flex flex-col items-center gap-1 shrink-0 cursor-pointer"
+          >
+            <div className={story.viewed ? 'story-ring-viewed' : 'story-ring'}>
+              <div className="story-ring-inner">
+                <Avatar className="size-14">
+                  <AvatarImage src={story.user.avatar} alt={story.user.name} />
+                  <AvatarFallback>{story.user.name.slice(0, 2)}</AvatarFallback>
+                </Avatar>
+              </div>
+            </div>
+            <span className="text-[11px] text-muted-foreground truncate w-16 text-center leading-tight">
+              {story.user.name.split(' ')[0]}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
