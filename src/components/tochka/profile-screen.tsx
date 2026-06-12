@@ -7,7 +7,6 @@ import {
   Phone,
   Heart,
   Radio,
-  Share2,
   Bookmark,
   Play,
   Pause,
@@ -20,6 +19,7 @@ import {
   Headphones,
   ShoppingBag,
   User,
+  Users2,
   X,
   QrCode,
   TrendingUp,
@@ -58,7 +58,6 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogClose,
 } from '@/components/ui/dialog';
 
 const PROFILE_TABS = ['Посты', 'Клипы', 'Видео', 'Аудио', 'Товары', 'О себе'] as const;
@@ -121,7 +120,7 @@ function AnimatedCounter({ value, label }: { value: number; label: string }) {
 }
 
 export function ProfileScreen() {
-  const { currentUser } = useAppStore();
+  const { currentUser, setQRProfileOpen, setFriendsOpen } = useAppStore();
   const [activeTab, setActiveTab] = useState<string>('Посты');
   const [isBookmarked, setIsBookmarked] = useState(false);
 
@@ -309,34 +308,15 @@ export function ProfileScreen() {
         {/* Footer */}
         <div className="px-4 pb-6 pt-2 border-t mt-auto">
           <div className="flex gap-2">
-            {/* Share Profile with QR Dialog */}
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="outline" className="flex-1 h-9 text-sm">
-                  <Share2 className="w-4 h-4" />
-                  Поделиться профилем
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[320px]">
-                <DialogHeader>
-                  <DialogTitle>Поделиться профилем</DialogTitle>
-                </DialogHeader>
-                <div className="qr-code-container">
-                  <QrCode className="size-32 text-[#6C5CE7]" strokeWidth={1} />
-                  <p className="text-sm font-semibold">{currentUser.name}</p>
-                  <p className="text-xs text-muted-foreground">@{currentUser.username}</p>
-                </div>
-                <div className="flex gap-2 mt-3">
-                  <Button variant="outline" className="flex-1 text-sm" size="sm">
-                    <Share2 className="w-3.5 h-3.5" />
-                    Ссылка
-                  </Button>
-                  <Button className="flex-1 text-sm bg-[#6C5CE7] hover:bg-[#6C5CE7]/90" size="sm">
-                    Скопировать
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+            {/* Share Profile with QR */}
+            <Button
+              variant="outline"
+              className="flex-1 h-9 text-sm"
+              onClick={() => { setQRProfileOpen(true) }}
+            >
+              <QrCode className="w-4 h-4" />
+              QR-код
+            </Button>
 
             <Button
               variant={isBookmarked ? 'default' : 'outline'}
@@ -350,6 +330,15 @@ export function ProfileScreen() {
                 className={cn('w-4 h-4', isBookmarked && 'fill-current')}
               />
               {isBookmarked ? 'В избранном' : 'В избранное'}
+            </Button>
+
+            <Button
+              variant="outline"
+              className="h-9 text-sm"
+              onClick={() => { setFriendsOpen(true) }}
+            >
+              <Users2 className="w-4 h-4" />
+              Друзья
             </Button>
           </div>
         </div>
@@ -730,7 +719,7 @@ function ProductCard({ product }: { product: ShopProduct }) {
 }
 
 function AboutSection() {
-  const { currentUser } = useAppStore();
+  const { currentUser, setQRProfileOpen, setFriendsOpen } = useAppStore();
   const userData = users.find((u) => u.id === currentUser.id);
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState(currentUser.name);

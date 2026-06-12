@@ -1,6 +1,6 @@
 'use client'
 
-import { Search, Bell, ChevronDown, LayoutGrid, FileText, Video, Music, Users, MapPin } from 'lucide-react'
+import { Search, Bell, ChevronDown, LayoutGrid, FileText, Video, Music, Users, MapPin, TrendingUp, Gift } from 'lucide-react'
 import { useAppStore, type FeedFilter } from '@/stores/app-store'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -38,6 +38,8 @@ export function AppHeader() {
     setSearchOpen,
     unreadNotifications,
     setNotificationsOpen,
+    setTrendingOpen,
+    setCheckinOpen,
   } = useAppStore()
 
   const currentFilter = feedFilters.find((f) => f.id === feedFilter) || feedFilters[0]
@@ -99,8 +101,23 @@ export function AppHeader() {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* Right: Search + Notifications */}
-      <div className="flex items-center gap-1">
+      {/* Right: Trending + Daily Reward + Search + Notifications */}
+      <div className="flex items-center gap-0.5">
+        <button
+          onClick={() => setTrendingOpen(true)}
+          className="p-2 rounded-full hover:bg-accent/70 transition-all press-scale"
+          aria-label="Актуальное"
+        >
+          <TrendingUp className="size-4.5 text-[#6C5CE7]" />
+        </button>
+        <button
+          onClick={() => setCheckinOpen(true)}
+          className="p-2 rounded-full hover:bg-accent/70 transition-all press-scale relative"
+          aria-label="Награда"
+        >
+          <Gift className="size-4.5 text-amber-500" />
+          <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+        </button>
         <button
           onClick={() => setSearchOpen(!searchOpen)}
           className={cn(
@@ -109,14 +126,14 @@ export function AppHeader() {
           )}
           aria-label="Поиск"
         >
-          <Search className="size-5" />
+          <Search className="size-4.5" />
         </button>
         <button
           onClick={() => setNotificationsOpen(true)}
-          className="relative p-2.5 rounded-full hover:bg-accent/70 transition-all press-scale"
+          className="relative p-2 rounded-full hover:bg-accent/70 transition-all press-scale"
           aria-label="Уведомления"
         >
-          <Bell className="size-5" />
+          <Bell className="size-4.5" />
           {unreadNotifications > 0 && (
             <span className="notification-badge notification-intense-pulse">
               {unreadNotifications > 99 ? '99+' : unreadNotifications}

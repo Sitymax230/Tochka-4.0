@@ -160,6 +160,26 @@ interface AppState {
   achievementsOpen: boolean;
   setAchievementsOpen: (open: boolean) => void;
 
+  // Trending screen
+  trendingOpen: boolean;
+  setTrendingOpen: (open: boolean) => void;
+
+  // Daily check-in screen
+  checkinOpen: boolean;
+  setCheckinOpen: (open: boolean) => void;
+
+  // Bookmarks screen
+  bookmarksOpen: boolean;
+  setBookmarksOpen: (open: boolean) => void;
+
+  // Friends screen
+  friendsOpen: boolean;
+  setFriendsOpen: (open: boolean) => void;
+
+  // QR profile screen
+  qrProfileOpen: boolean;
+  setQRProfileOpen: (open: boolean) => void;
+
   // Close all overlays
   closeAllOverlays: () => void;
 }
@@ -316,6 +336,26 @@ export const useAppStore = create<AppState>((set) => ({
   achievementsOpen: false,
   setAchievementsOpen: (open) => set({ achievementsOpen: open }),
 
+  // Trending screen
+  trendingOpen: false,
+  setTrendingOpen: (open) => set({ trendingOpen: open }),
+
+  // Daily check-in screen
+  checkinOpen: false,
+  setCheckinOpen: (open) => set({ checkinOpen: open }),
+
+  // Bookmarks screen
+  bookmarksOpen: false,
+  setBookmarksOpen: (open) => set({ bookmarksOpen: open }),
+
+  // Friends screen
+  friendsOpen: false,
+  setFriendsOpen: (open) => set({ friendsOpen: open }),
+
+  // QR profile screen
+  qrProfileOpen: false,
+  setQRProfileOpen: (open) => set({ qrProfileOpen: open }),
+
   // Close all overlays
   closeAllOverlays: () => set({
     sideMenuOpen: false,
@@ -340,5 +380,10 @@ export const useAppStore = create<AppState>((set) => ({
     settingsOpen: false,
     eventsOpen: false,
     achievementsOpen: false,
+    trendingOpen: false,
+    checkinOpen: false,
+    bookmarksOpen: false,
+    friendsOpen: false,
+    qrProfileOpen: false,
   }),
 }));

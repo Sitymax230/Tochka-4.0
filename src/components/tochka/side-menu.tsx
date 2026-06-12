@@ -19,6 +19,11 @@ import {
   Trophy,
   Wallet,
   Calendar,
+  TrendingUp,
+  Gift,
+  Bookmark,
+  Users,
+  QrCode,
 } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { getKodexLevelProgress, getKodexLevelBadgeClass, formatNumber, getKodexLevelColor } from '@/lib/utils-tochka'
@@ -38,7 +43,7 @@ interface MenuItem {
 }
 
 export function SideMenu() {
-  const { sideMenuOpen, setSideMenuOpen, currentUser, closeAllOverlays, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen, setWalletOpen, setVolunteerOpen, setSettingsOpen, setEventsOpen } = useAppStore()
+  const { sideMenuOpen, setSideMenuOpen, currentUser, closeAllOverlays, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen, setWalletOpen, setVolunteerOpen, setSettingsOpen, setEventsOpen, setTrendingOpen, setCheckinOpen, setBookmarksOpen, setFriendsOpen, setQRProfileOpen } = useAppStore()
   const { theme, setTheme } = useTheme()
   const isAdmin = currentUser.badges.includes('admin')
 
@@ -46,16 +51,20 @@ export function SideMenu() {
   const kodexColor = getKodexLevelColor(currentUser.kodexLevel)
 
   const menuItems: MenuItem[] = [
-    { icon: FileText, label: 'Мои черновики', section: 'Контент' },
+    { icon: TrendingUp, label: '🔥 Актуальное', action: () => { closeAllOverlays(); setTrendingOpen(true) }, section: 'Контент' },
+    { icon: FileText, label: 'Мои черновики' },
     { icon: Calendar, label: '🎉 События', action: () => { closeAllOverlays(); setEventsOpen(true) } },
     { icon: Briefcase, label: '💼 Дело', action: () => { closeAllOverlays(); setBusinessOpen(true) } },
     { icon: Mic, label: '🎙️ Комнаты', action: () => { closeAllOverlays(); setRoomsOpen(true) } },
     { icon: Trophy, label: '🏆 Кодекс', action: () => { closeAllOverlays(); setKodexOpen(true) } },
     { icon: Wallet, label: '💰 Кошелёк', action: () => { closeAllOverlays(); setWalletOpen(true) } },
+    { icon: Gift, label: '🎁 Награда', action: () => { closeAllOverlays(); setCheckinOpen(true) } },
     { icon: Heart, label: '❤️ Добрые дела', action: () => { closeAllOverlays(); setVolunteerOpen(true) } },
     { icon: Store, label: 'Кодекс-магазин', action: () => { closeAllOverlays(); setShopOpen(true) }, section: 'Социальное' },
+    { icon: Users, label: '👥 Друзья', action: () => { closeAllOverlays(); setFriendsOpen(true) } },
+    { icon: Bookmark, label: '🔖 Закладки', action: () => { closeAllOverlays(); setBookmarksOpen(true) } },
+    { icon: QrCode, label: 'QR-код', action: () => { closeAllOverlays(); setQRProfileOpen(true) } },
     { icon: Star, label: 'Избранное' },
-    { icon: Heart, label: 'Закладки' },
     { icon: Target, label: 'Цели и сезон' },
     { icon: Palette, label: 'Стать креатором', section: 'Настройки' },
     { icon: Settings, label: 'Настройки', action: () => { closeAllOverlays(); setSettingsOpen(true) } },

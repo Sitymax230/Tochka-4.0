@@ -30,6 +30,11 @@ import { UserProfileView } from '@/components/tochka/user-profile-view'
 import { SettingsScreen } from '@/components/tochka/settings-screen'
 import { EventsScreen } from '@/components/tochka/events-screen'
 import { AchievementsScreen } from '@/components/tochka/achievements-screen'
+import { TrendingScreen } from '@/components/tochka/trending-screen'
+import { DailyCheckInScreen } from '@/components/tochka/daily-checkin-screen'
+import { BookmarksScreen } from '@/components/tochka/bookmarks-screen'
+import { FriendsScreen } from '@/components/tochka/friends-screen'
+import { QRProfileScreen } from '@/components/tochka/qr-profile-screen'
 
 // Splash Screen Component
 function SplashScreen() {
@@ -189,6 +194,21 @@ export default function Home() {
 
       {/* Achievements Screen (full-screen overlay) */}
       <AchievementsScreen />
+
+      {/* Trending Screen (full-screen overlay) */}
+      <TrendingScreen />
+
+      {/* Daily Check-in Screen (full-screen overlay) */}
+      <DailyCheckInScreen />
+
+      {/* Bookmarks Screen (full-screen overlay) */}
+      <BookmarksScreen />
+
+      {/* Friends Screen (full-screen overlay) */}
+      <FriendsScreen />
+
+      {/* QR Profile Screen (modal overlay) */}
+      <QRProfileScreen />
 
       {/* Onboarding Screen (full-screen overlay, shown on first visit) */}
       <OnboardingScreen />
