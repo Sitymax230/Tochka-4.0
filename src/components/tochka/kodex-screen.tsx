@@ -239,7 +239,7 @@ function LeaderboardRow({ user, isCurrentUser }: { user: LeaderboardUser; isCurr
 // ============================================
 
 export function KodexScreen() {
-  const { kodexOpen, setKodexOpen, currentUser } = useAppStore()
+  const { kodexOpen, setKodexOpen, currentUser, setAchievementsOpen } = useAppStore()
   const [activeTab, setActiveTab] = useState<KodexTab>('leaderboard')
 
   const kodexProgress = getKodexLevelProgress(currentUser.kodexPoints)
@@ -312,7 +312,12 @@ export function KodexScreen() {
                       <span className="text-xs text-muted-foreground">#{currentRank} в сезоне</span>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" className="text-xs h-7">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs h-7"
+                    onClick={() => setAchievementsOpen(true)}
+                  >
                     <Award className="size-3.5 mr-1" /> Мои достижения
                   </Button>
                 </div>

@@ -29,6 +29,7 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   const [activeReactions, setActiveReactions] = useState<Set<string>>(new Set())
   const [moreMenuOpen, setMoreMenuOpen] = useState(false)
   const [bouncingKey, setBouncingKey] = useState<string | null>(null)
+  const [floatingReactions, setFloatingReactions] = useState<Array<{ id: string; emoji: string; x: number }>>([])
   const { setPostDetailOpen, setPostDetailPostId, setUserProfileOpen, setViewingUserId, closeAllOverlays } = useAppStore()
 
   const openPostDetail = () => {
@@ -44,9 +45,10 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   }
 
   const handleReaction = (key: string) => {
+    const isActivating = !activeReactions.has(key)
     setReactions((prev) => ({
       ...prev,
-      [key]: prev[key as keyof typeof prev] + (activeReactions.has(key) ? -1 : 1),
+      [key]: prev[key as keyof typeof prev] + (isActivating ? 1 : -1),
     }))
     setActiveReactions((prev) => {
       const next = new Set(prev)
@@ -60,6 +62,16 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
     // Trigger bounce animation
     setBouncingKey(key)
     setTimeout(() => setBouncingKey(null), 400)
+    // Spawn floating reaction emoji
+    if (isActivating) {
+      const emoji = REACTION_EMOJIS.find(r => r.key === key)?.emoji || '❤️'
+      const id = `${key}-${Date.now()}`
+      const x = Math.random() * 60 + 20 // random x position 20-80%
+      setFloatingReactions(prev => [...prev, { id, emoji, x }])
+      setTimeout(() => {
+        setFloatingReactions(prev => prev.filter(f => f.id !== id))
+      }, 1000)
+    }
   }
 
   const isLongText = post.text.length > 200
@@ -68,7 +80,7 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   return (
     <motion.div
       className={cn(
-        'tochka-card overflow-hidden post-card-shadow card-border-glow',
+        'tochka-card overflow-hidden post-card-shadow card-border-glow relative',
         post.geoTag && 'geo-left-border'
       )}
       initial={{ opacity: 0, y: 20 }}
@@ -79,6 +91,22 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
         ease: [0.34, 1.56, 0.64, 1],
       }}
     >
+      {/* Floating reaction animations */}
+      <AnimatePresence>
+        {floatingReactions.map((fr) => (
+          <motion.span
+            key={fr.id}
+            initial={{ opacity: 1, y: 0, scale: 1 }}
+            animate={{ opacity: 0, y: -80, scale: 1.5 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
+            className="absolute text-2xl pointer-events-none z-20"
+            style={{ left: `${fr.x}%`, bottom: '40%' }}
+          >
+            {fr.emoji}
+          </motion.span>
+        ))}
+      </AnimatePresence>
       {/* Pinned badge */}
       {isPinned && (
         <div className="px-4 pt-2">

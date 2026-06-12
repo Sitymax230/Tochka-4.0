@@ -28,6 +28,8 @@ import { StoryViewer } from '@/components/tochka/story-viewer'
 import { OnboardingScreen } from '@/components/tochka/onboarding-screen'
 import { UserProfileView } from '@/components/tochka/user-profile-view'
 import { SettingsScreen } from '@/components/tochka/settings-screen'
+import { EventsScreen } from '@/components/tochka/events-screen'
+import { AchievementsScreen } from '@/components/tochka/achievements-screen'
 
 // Splash Screen Component
 function SplashScreen() {
@@ -181,6 +183,12 @@ export default function Home() {
 
       {/* Settings Screen (full-screen overlay) */}
       <SettingsScreen />
+
+      {/* Events Screen (full-screen overlay) */}
+      <EventsScreen />
+
+      {/* Achievements Screen (full-screen overlay) */}
+      <AchievementsScreen />
 
       {/* Onboarding Screen (full-screen overlay, shown on first visit) */}
       <OnboardingScreen />

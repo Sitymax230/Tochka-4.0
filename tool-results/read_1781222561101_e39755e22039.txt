@@ -1,0 +1,675 @@
+     1→'use client'
+     2→
+     3→import { useState } from 'react'
+     4→import { motion, AnimatePresence } from 'framer-motion'
+     5→import {
+     6→  ChevronLeft,
+     7→  Search,
+     8→  Plus,
+     9→  Hash,
+    10→  Volume2,
+    11→  Mic,
+    12→  MicOff,
+    13→  Headphones,
+    14→  PhoneOff,
+    15→  Users,
+    16→  Send,
+    17→  Smile,
+    18→  Paperclip,
+    19→  Circle,
+    20→} from 'lucide-react'
+    21→import { useAppStore } from '@/stores/app-store'
+    22→import { cn, formatRelativeTime } from '@/lib/utils-tochka'
+    23→import { Button } from '@/components/ui/button'
+    24→import { Badge } from '@/components/ui/badge'
+    25→import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+    26→import { toast } from 'sonner'
+    27→
+    28→// ============================================
+    29→// Mock Data
+    30→// ============================================
+    31→
+    32→interface ServerUser {
+    33→  id: string
+    34→  name: string
+    35→  avatar: string
+    36→  isSpeaking?: boolean
+    37→  isMuted?: boolean
+    38→}
+    39→
+    40→interface TextChannel {
+    41→  id: string
+    42→  name: string
+    43→  unreadCount: number
+    44→}
+    45→
+    46→interface VoiceChannel {
+    47→  id: string
+    48→  name: string
+    49→  users: ServerUser[]
+    50→}
+    51→
+    52→interface Server {
+    53→  id: string
+    54→  name: string
+    55→  icon: string
+    56→  color: string
+    57→  unread: number
+    58→  hasVoice: boolean
+    59→  textChannels: TextChannel[]
+    60→  voiceChannels: VoiceChannel[]
+    61→}
+    62→
+    63→interface ChatMessage {
+    64→  id: string
+    65→  userId: string
+    66→  userName: string
+    67→  userAvatar: string
+    68→  text: string
+    69→  timestamp: string
+    70→  replyTo?: string
+    71→}
+    72→
+    73→const servers: Server[] = [
+    74→  {
+    75→    id: 'srv-1',
+    76→    name: 'Креативная команда',
+    77→    icon: '🎨',
+    78→    color: '#6C5CE7',
+    79→    unread: 5,
+    80→    hasVoice: true,
+    81→    textChannels: [
+    82→      { id: 'ch-1', name: 'общий', unreadCount: 3 },
+    83→      { id: 'ch-2', name: 'фото', unreadCount: 0 },
+    84→      { id: 'ch-3', name: 'идеи', unreadCount: 2 },
+    85→      { id: 'ch-4', name: 'обсуждение', unreadCount: 0 },
+    86→    ],
+    87→    voiceChannels: [
+    88→      {
+    89→        id: 'vc-1',
+    90→        name: 'Голосовая',
+    91→        users: [
+    92→          { id: 'u-1', name: 'Алексей П.', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Алексей', isSpeaking: true },
+    93→          { id: 'u-2', name: 'Мария И.', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Мария', isMuted: true },
+    94→        ],
+    95→      },
+    96→      {
+    97→        id: 'vc-2',
+    98→        name: 'Эфир',
+    99→        users: [],
+   100→      },
+   101→      {
+   102→        id: 'vc-3',
+   103→        name: 'Музыка',
+   104→        users: [
+   105→          { id: 'u-3', name: 'Ольга П.', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Ольга' },
+   106→        ],
+   107→      },
+   108→    ],
+   109→  },
+   110→  {
+   111→    id: 'srv-2',
+   112→    name: 'Киберспорт Казань',
+   113→    icon: '🎮',
+   114→    color: '#E74C3C',
+   115→    unread: 12,
+   116→    hasVoice: true,
+   117→    textChannels: [
+   118→      { id: 'ch-5', name: 'общий', unreadCount: 8 },
+   119→      { id: 'ch-6', name: 'поиск-команды', unreadCount: 4 },
+   120→      { id: 'ch-7', name: 'турниры', unreadCount: 0 },
+   121→    ],
+   122→    voiceChannels: [
+   123→      {
+   124→        id: 'vc-4',
+   125→        name: 'Голосовая',
+   126→        users: [
+   127→          { id: 'u-4', name: 'Руслан Г.', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Руслан', isSpeaking: true },
+   128→          { id: 'u-5', name: 'Кирилл С.', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Кирилл' },
+   129→        ],
+   130→      },
+   131→      {
+   132→        id: 'vc-5',
+   133→        name: 'Эфир',
+   134→        users: [
+   135→          { id: 'u-6', name: 'Дмитрий К.', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Дмитрий' },
+   136→        ],
+   137→      },
+   138→    ],
+   139→  },
+   140→  {
+   141→    id: 'srv-3',
+   142→    name: 'Фотографы Москвы',
+   143→    icon: '📸',
+   144→    color: '#2ECC71',
+   145→    unread: 3,
+   146→    hasVoice: false,
+   147→    textChannels: [
+   148→      { id: 'ch-8', name: 'общий', unreadCount: 1 },
+   149→      { id: 'ch-9', name: 'критика', unreadCount: 2 },
+   150→      { id: 'ch-10', name: 'оборудование', unreadCount: 0 },
+   151→    ],
+   152→    voiceChannels: [
+   153→      { id: 'vc-6', name: 'Голосовая', users: [] },
+   154→    ],
+   155→  },
+   156→  {
+   157→    id: 'srv-4',
+   158→    name: 'Точка Официальный',
+   159→    icon: '📍',
+   160→    color: '#F39C12',
+   161→    unread: 0,
+   162→    hasVoice: false,
+   163→    textChannels: [
+   164→      { id: 'ch-11', name: 'общий', unreadCount: 0 },
+   165→      { id: 'ch-12', name: 'обновления', unreadCount: 0 },
+   166→      { id: 'ch-13', name: 'предложения', unreadCount: 0 },
+   167→    ],
+   168→    voiceChannels: [
+   169→      { id: 'vc-7', name: 'Голосовая', users: [] },
+   170→    ],
+   171→  },
+   172→]
+   173→
+   174→const mockMessages: Record<string, ChatMessage[]> = {
+   175→  'ch-1': [
+   176→    { id: 'msg-1', userId: 'u-2', userName: 'Мария Иванова', userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Мария', text: 'Привет, команда! Кто завтра на съёмку?', timestamp: '2025-03-04T10:30:00Z' },
+   177→    { id: 'msg-2', userId: 'u-1', userName: 'Алексей Петров', userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Алексей', text: 'Я буду! Во сколько?', timestamp: '2025-03-04T10:32:00Z' },
+   178→    { id: 'msg-3', userId: 'u-5', userName: 'Артём Волков', userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Артём', text: 'Ребят, посмотрите мои новые кадры с Арбата 📸', timestamp: '2025-03-04T10:35:00Z' },
+   179→    { id: 'msg-4', userId: 'u-2', userName: 'Мария Иванова', userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Мария', text: '@Алексей в 15:00, встречаемся у метро', timestamp: '2025-03-04T10:36:00Z' },
+   180→    { id: 'msg-5', userId: 'u-14', userName: 'Дарья Тарасова', userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Дарья', text: 'Артём, огонь! 🔥 Особенно второй кадр', timestamp: '2025-03-04T10:40:00Z', replyTo: 'msg-3' },
+   181→    { id: 'msg-6', userId: 'u-1', userName: 'Алексей Петров', userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Алексей', text: 'Отлично, до завтра! 👍', timestamp: '2025-03-04T10:42:00Z' },
+   182→  ],
+   183→  'ch-5': [
+   184→    { id: 'msg-7', userId: 'u-4', userName: 'Руслан Гилязов', userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Руслан', text: 'Сегодня турнир в 20:00! Кто в команде?', timestamp: '2025-03-04T09:00:00Z' },
+   185→    { id: 'msg-8', userId: 'u-11', userName: 'Кирилл Соколов', userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Кирилл', text: 'Я в деле! 🎮', timestamp: '2025-03-04T09:05:00Z' },
+   186→    { id: 'msg-9', userId: 'u-3', userName: 'Дмитрий Козлов', userAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Дмитрий', text: 'Нужен ещё один игрок, срочно!', timestamp: '2025-03-04T09:15:00Z' },
+   187→  ],
+   188→}
+   189→
+   190→// Default empty messages for channels without specific data
+   191→const getDefaultMessages = (channelName: string): ChatMessage[] => [
+   192→  { id: 'dm-1', userId: 'sys', userName: 'Система', userAvatar: '', text: `Добро пожаловать в канал #${channelName}!`, timestamp: '2025-03-01T00:00:00Z' },
+   193→]
+   194→
+   195→// ============================================
+   196→// Voice Channel View
+   197→// ============================================
+   198→
+   199→function VoiceChannelView({
+   200→  channel,
+   201→  onJoin,
+   202→  onLeave,
+   203→  isInVoice,
+   204→}: {
+   205→  channel: VoiceChannel
+   206→  onJoin: () => void
+   207→  onLeave: () => void
+   208→  isInVoice: boolean
+   209→}) {
+   210→  const [isMuted, setIsMuted] = useState(false)
+   211→  const [isDeafened, setIsDeafened] = useState(false)
+   212→
+   213→  return (
+   214→    <div className="flex flex-col h-full">
+   215→      {/* Connected Users */}
+   216→      <div className="flex-1 overflow-y-auto p-4">
+   217→        <div className="flex items-center justify-between mb-4">
+   218→          <div className="flex items-center gap-2">
+   219→            <Volume2 className="size-4 text-primary" />
+   220→            <span className="font-semibold text-sm">{channel.name}</span>
+   221→          </div>
+   222→          <Badge variant="secondary" className="text-[10px]">
+   223→            {channel.users.length} онлайн
+   224→          </Badge>
+   225→        </div>
+   226→
+   227→        <div className="space-y-2">
+   228→          {channel.users.map((user) => (
+   229→            <motion.div
+   230→              key={user.id}
+   231→              initial={{ opacity: 0, x: -10 }}
+   232→              animate={{ opacity: 1, x: 0 }}
+   233→              className="flex items-center gap-3 p-2 rounded-lg bg-accent/50"
+   234→            >
+   235→              <div className="relative">
+   236→                <Avatar className="size-10">
+   237→                  <AvatarImage src={user.avatar} alt={user.name} />
+   238→                  <AvatarFallback>{user.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+   239→                </Avatar>
+   240→                {user.isSpeaking && (
+   241→                  <motion.div
+   242→                    animate={{ scale: [1, 1.3, 1], opacity: [0.5, 1, 0.5] }}
+   243→                    transition={{ repeat: Infinity, duration: 1.5 }}
+   244→                    className="absolute -inset-1 rounded-full border-2 border-green-400"
+   245→                  />
+   246→                )}
+   247→                <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-green-500 border-2 border-background" />
+   248→              </div>
+   249→              <div className="flex-1 min-w-0">
+   250→                <p className="text-sm font-medium truncate">{user.name}</p>
+   251→                <div className="flex items-center gap-1">
+   252→                  {user.isSpeaking && (
+   253→                    <span className="text-[10px] text-green-500 font-medium">Говорит...</span>
+   254→                  )}
+   255→                  {user.isMuted && <MicOff className="size-3 text-red-400" />}
+   256→                </div>
+   257→              </div>
+   258→            </motion.div>
+   259→          ))}
+   260→
+   261→          {channel.users.length === 0 && (
+   262→            <div className="text-center py-8 text-muted-foreground text-sm">
+   263→              Никого нет в этом канале
+   264→            </div>
+   265→          )}
+   266→        </div>
+   267→      </div>
+   268→
+   269→      {/* Bottom Controls */}
+   270→      <div className="border-t border-border bg-card p-3">
+   271→        {isInVoice ? (
+   272→          <div className="flex items-center justify-center gap-3">
+   273→            <button
+   274→              onClick={() => setIsMuted(!isMuted)}
+   275→              className={cn(
+   276→                'w-12 h-12 rounded-full flex items-center justify-center transition-colors',
+   277→                isMuted ? 'bg-red-500 text-white' : 'bg-accent text-foreground hover:bg-accent/80'
+   278→              )}
+   279→            >
+   280→              {isMuted ? <MicOff className="size-5" /> : <Mic className="size-5" />}
+   281→            </button>
+   282→            <button
+   283→              onClick={() => setIsDeafened(!isDeafened)}
+   284→              className={cn(
+   285→                'w-12 h-12 rounded-full flex items-center justify-center transition-colors',
+   286→                isDeafened ? 'bg-red-500 text-white' : 'bg-accent text-foreground hover:bg-accent/80'
+   287→              )}
+   288→            >
+   289→              {isDeafened ? <Volume2 className="size-5" /> : <Headphones className="size-5" />}
+   290→            </button>
+   291→            <button
+   292→              onClick={onLeave}
+   293→              className="w-12 h-12 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 transition-colors"
+   294→            >
+   295→              <PhoneOff className="size-5" />
+   296→            </button>
+   297→          </div>
+   298→        ) : (
+   299→          <div className="flex gap-2">
+   300→            <Button onClick={onJoin} className="flex-1 bg-green-500 hover:bg-green-600 text-white">
+   301→              <Volume2 className="size-4 mr-2" /> Присоединиться
+   302→            </Button>
+   303→            <Button variant="outline" className="flex-1">
+   304→              <Plus className="size-4 mr-2" /> Создать комнату
+   305→            </Button>
+   306→          </div>
+   307→        )}
+   308→      </div>
+   309→    </div>
+   310→  )
+   311→}
+   312→
+   313→// ============================================
+   314→// Text Channel View
+   315→// ============================================
+   316→
+   317→function TextChannelView({
+   318→  channel,
+   319→  serverId,
+   320→}: {
+   321→  channel: TextChannel
+   322→  serverId: string
+   323→}) {
+   324→  const [message, setMessage] = useState('')
+   325→  const messages = mockMessages[channel.id] || getDefaultMessages(channel.name)
+   326→
+   327→  const handleSend = () => {
+   328→    if (!message.trim()) return
+   329→    toast.success('Сообщение отправлено')
+   330→    setMessage('')
+   331→  }
+   332→
+   333→  return (
+   334→    <div className="flex flex-col h-full">
+   335→      {/* Messages */}
+   336→      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+   337→        {messages.map((msg, idx) => (
+   338→          <motion.div
+   339→            key={msg.id}
+   340→            initial={{ opacity: 0, y: 10 }}
+   341→            animate={{ opacity: 1, y: 0 }}
+   342→            transition={{ delay: idx * 0.03 }}
+   343→            className="flex gap-3"
+   344→          >
+   345→            <Avatar className="size-8 shrink-0">
+   346→              <AvatarImage src={msg.userAvatar} alt={msg.userName} />
+   347→              <AvatarFallback>{msg.userName.slice(0, 2).toUpperCase()}</AvatarFallback>
+   348→            </Avatar>
+   349→            <div className="flex-1 min-w-0">
+   350→              <div className="flex items-center gap-2">
+   351→                <span className="text-sm font-semibold">{msg.userName}</span>
+   352→                <span className="text-[10px] text-muted-foreground">{formatRelativeTime(msg.timestamp)}</span>
+   353→              </div>
+   354→              {msg.replyTo && (
+   355→                <div className="text-[11px] text-primary/70 border-l-2 border-primary/30 pl-2 mb-1">
+   356→                  Ответ на сообщение...
+   357→                </div>
+   358→              )}
+   359→              <p className="text-sm text-foreground/90 leading-relaxed">{msg.text}</p>
+   360→            </div>
+   361→          </motion.div>
+   362→        ))}
+   363→      </div>
+   364→
+   365→      {/* Input */}
+   366→      <div className="border-t border-border bg-card p-3">
+   367→        <div className="flex items-center gap-2 bg-accent rounded-lg px-3 py-2">
+   368→          <button className="text-muted-foreground hover:text-foreground transition-colors">
+   369→            <Smile className="size-5" />
+   370→          </button>
+   371→          <input
+   372→            type="text"
+   373→            placeholder={`Написать в #${channel.name}...`}
+   374→            value={message}
+   375→            onChange={(e) => setMessage(e.target.value)}
+   376→            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+   377→            className="flex-1 bg-transparent text-sm placeholder:text-muted-foreground focus:outline-none"
+   378→          />
+   379→          <button className="text-muted-foreground hover:text-foreground transition-colors">
+   380→            <Paperclip className="size-5" />
+   381→          </button>
+   382→          <button
+   383→            onClick={handleSend}
+   384→            className={cn(
+   385→              'transition-colors',
+   386→              message.trim() ? 'text-primary' : 'text-muted-foreground'
+   387→            )}
+   388→          >
+   389→            <Send className="size-5" />
+   390→          </button>
+   391→        </div>
+   392→      </div>
+   393→    </div>
+   394→  )
+   395→}
+   396→
+   397→// ============================================
+   398→// Main Rooms Screen
+   399→// ============================================
+   400→
+   401→export function RoomsScreen() {
+   402→  const { roomsOpen, setRoomsOpen, currentUser } = useAppStore()
+   403→  const [selectedServer, setSelectedServer] = useState<Server | null>(null)
+   404→  const [selectedChannel, setSelectedChannel] = useState<TextChannel | null>(null)
+   405→  const [selectedVoiceChannel, setSelectedVoiceChannel] = useState<VoiceChannel | null>(null)
+   406→  const [isInVoice, setIsInVoice] = useState(false)
+   407→
+   408→  const handleJoinVoice = () => {
+   409→    setIsInVoice(true)
+   410→    toast.success('Вы подключились к голосовому каналу')
+   411→  }
+   412→
+   413→  const handleLeaveVoice = () => {
+   414→    setIsInVoice(false)
+   415→    setSelectedVoiceChannel(null)
+   416→    toast('Вы покинули голосовой канал')
+   417→  }
+   418→
+   419→  return (
+   420→    <AnimatePresence>
+   421→      {roomsOpen && (
+   422→        <motion.div
+   423→          initial={{ opacity: 0, x: '100%' }}
+   424→          animate={{ opacity: 1, x: 0 }}
+   425→          exit={{ opacity: 0, x: '100%' }}
+   426→          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+   427→          className="fixed inset-0 z-40 bg-background"
+   428→        >
+   429→          {/* Header */}
+   430→          <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-lg border-b border-border">
+   431→            <div className="flex items-center justify-between px-4 h-14">
+   432→              <button
+   433→                onClick={() => {
+   434→                  if (selectedChannel || selectedVoiceChannel) {
+   435→                    setSelectedChannel(null)
+   436→                    setSelectedVoiceChannel(null)
+   437→                  } else if (selectedServer) {
+   438→                    setSelectedServer(null)
+   439→                  } else {
+   440→                    setRoomsOpen(false)
+   441→                  }
+   442→                }}
+   443→                className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+   444→              >
+   445→                <ChevronLeft className="size-5" />
+   446→              </button>
+   447→              <div className="flex items-center gap-2">
+   448→                {selectedServer ? (
+   449→                  <>
+   450→                    <span className="text-lg">{selectedServer.icon}</span>
+   451→                    <h1 className="font-bold text-lg">{selectedServer.name}</h1>
+   452→                  </>
+   453→                ) : (
+   454→                  <h1 className="font-bold text-lg">Комнаты</h1>
+   455→                )}
+   456→              </div>
+   457→              <Button size="sm" className="text-xs h-8" variant="outline">
+   458→                <Plus className="size-3.5 mr-1" />
+   459→                <span className="hidden sm:inline">Сервер</span>
+   460→                <Badge className="ml-1 text-[9px] px-1.5 py-0 bg-primary text-white">500+</Badge>
+   461→              </Button>
+   462→            </div>
+   463→          </div>
+   464→
+   465→          {/* Main Content */}
+   466→          <div className="h-[calc(100vh-56px)] flex">
+   467→            {/* Server List (left sidebar) */}
+   468→            {!selectedServer && (
+   469→              <div className="flex w-full">
+   470→                {/* Icon sidebar */}
+   471→                <div className="w-[72px] bg-card border-r border-border py-3 flex flex-col items-center gap-2 overflow-y-auto shrink-0">
+   472→                  {servers.map((server) => (
+   473→                    <motion.button
+   474→                      key={server.id}
+   475→                      whileTap={{ scale: 0.9 }}
+   476→                      onClick={() => setSelectedServer(server)}
+   477→                      className="relative group"
+   478→                    >
+   479→                      <div
+   480→                        className={cn(
+   481→                          'w-12 h-12 rounded-2xl flex items-center justify-center text-xl transition-all hover:rounded-xl',
+   482→                          'bg-accent hover:bg-primary/20'
+   483→                        )}
+   484→                        style={{ borderLeft: `3px solid ${server.color}` }}
+   485→                      >
+   486→                        {server.icon}
+   487→                      </div>
+   488→                      {/* Unread badge */}
+   489→                      {server.unread > 0 && (
+   490→                        <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+   491→                          {server.unread > 9 ? '9+' : server.unread}
+   492→                        </div>
+   493→                      )}
+   494→                      {/* Active voice indicator */}
+   495→                      {server.hasVoice && (
+   496→                        <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-green-500 border-2 border-card" />
+   497→                      )}
+   498→                      {/* Tooltip */}
+   499→                      <div className="absolute left-16 top-1/2 -translate-y-1/2 bg-foreground text-background text-xs px-2 py-1 rounded-md whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10 shadow-lg">
+   500→                        {server.name}
+   501→                      </div>
+   502→                    </motion.button>
+   503→                  ))}
+   504→
+   505→                  {/* Add server */}
+   506→                  <button className="w-12 h-12 rounded-2xl bg-accent hover:bg-primary/20 flex items-center justify-center transition-all hover:rounded-xl">
+   507→                    <Plus className="size-5 text-primary" />
+   508→                  </button>
+   509→                </div>
+   510→
+   511→                {/* Server list detail */}
+   512→                <div className="flex-1 p-4 space-y-3 overflow-y-auto">
+   513→                  <div className="relative mb-2">
+   514→                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+   515→                    <input
+   516→                      type="text"
+   517→                      placeholder="Поиск серверов..."
+   518→                      className="w-full h-9 pl-9 pr-4 rounded-lg bg-accent text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+   519→                    />
+   520→                  </div>
+   521→
+   522→                  {servers.map((server, idx) => (
+   523→                    <motion.button
+   524→                      key={server.id}
+   525→                      initial={{ opacity: 0, x: -20 }}
+   526→                      animate={{ opacity: 1, x: 0 }}
+   527→                      transition={{ delay: idx * 0.05 }}
+   528→                      onClick={() => setSelectedServer(server)}
+   529→                      className="w-full flex items-center gap-3 p-3 rounded-xl bg-card border border-border hover:border-primary/30 hover:shadow-md transition-all text-left"
+   530→                    >
+   531→                      <div
+   532→                        className="w-11 h-11 rounded-xl flex items-center justify-center text-lg shrink-0"
+   533→                        style={{ backgroundColor: `${server.color}20`, color: server.color }}
+   534→                      >
+   535→                        {server.icon}
+   536→                      </div>
+   537→                      <div className="flex-1 min-w-0">
+   538→                        <div className="flex items-center justify-between">
+   539→                          <h3 className="font-semibold text-sm truncate">{server.name}</h3>
+   540→                          {server.unread > 0 && (
+   541→                            <Badge className="text-[9px] px-1.5 bg-red-500 text-white">{server.unread}</Badge>
+   542→                          )}
+   543→                        </div>
+   544→                        <div className="flex items-center gap-2 mt-0.5">
+   545→                          <span className="text-[11px] text-muted-foreground">
+   546→                            {server.textChannels.length + server.voiceChannels.length} каналов
+   547→                          </span>
+   548→                          {server.hasVoice && (
+   549→                            <span className="text-[11px] text-green-500 flex items-center gap-0.5">
+   550→                              <Circle className="size-2 fill-green-500" /> голос
+   551→                            </span>
+   552→                          )}
+   553→                        </div>
+   554→                      </div>
+   555→                    </motion.button>
+   556→                  ))}
+   557→                </div>
+   558→              </div>
+   559→            )}
+   560→
+   561→            {/* Server Detail - Channel List */}
+   562→            {selectedServer && !selectedChannel && !selectedVoiceChannel && (
+   563→              <div className="w-full">
+   564→                {/* Channel categories */}
+   565→                <div className="p-4">
+   566→                  {/* Text Channels */}
+   567→                  <div className="mb-4">
+   568→                    <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">
+   569→                      Текстовые каналы
+   570→                    </h3>
+   571→                    <div className="space-y-1">
+   572→                      {selectedServer.textChannels.map((ch) => (
+   573→                        <motion.button
+   574→                          key={ch.id}
+   575→                          whileTap={{ scale: 0.98 }}
+   576→                          onClick={() => setSelectedChannel(ch)}
+   577→                          className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-accent transition-colors text-left group"
+   578→                        >
+   579→                          <Hash className="size-4 text-muted-foreground group-hover:text-primary transition-colors" />
+   580→                          <span className="text-sm flex-1">{ch.name}</span>
+   581→                          {ch.unreadCount > 0 && (
+   582→                            <Badge className="text-[9px] px-1.5 bg-primary text-white">{ch.unreadCount}</Badge>
+   583→                          )}
+   584→                        </motion.button>
+   585→                      ))}
+   586→                    </div>
+   587→                  </div>
+   588→
+   589→                  {/* Voice Channels */}
+   590→                  <div>
+   591→                    <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">
+   592→                      Голосовые каналы
+   593→                    </h3>
+   594→                    <div className="space-y-1">
+   595→                      {selectedServer.voiceChannels.map((vc) => (
+   596→                        <motion.button
+   597→                          key={vc.id}
+   598→                          whileTap={{ scale: 0.98 }}
+   599→                          onClick={() => setSelectedVoiceChannel(vc)}
+   600→                          className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg hover:bg-accent transition-colors text-left group"
+   601→                        >
+   602→                          <Volume2 className="size-4 text-muted-foreground group-hover:text-primary transition-colors" />
+   603→                          <span className="text-sm flex-1">{vc.name}</span>
+   604→                          {vc.users.length > 0 && (
+   605→                            <div className="flex -space-x-2">
+   606→                              {vc.users.slice(0, 3).map((u) => (
+   607→                                <Avatar key={u.id} className="size-5 border border-background">
+   608→                                  <AvatarImage src={u.avatar} alt={u.name} />
+   609→                                  <AvatarFallback className="text-[8px]">{u.name.slice(0, 1)}</AvatarFallback>
+   610→                                </Avatar>
+   611→                              ))}
+   612→                              {vc.users.length > 3 && (
+   613→                                <div className="size-5 rounded-full bg-accent border border-background flex items-center justify-center text-[8px]">
+   614→                                  +{vc.users.length - 3}
+   615→                                </div>
+   616→                              )}
+   617→                            </div>
+   618→                          )}
+   619→                        </motion.button>
+   620→                      ))}
+   621→                    </div>
+   622→                  </div>
+   623→
+   624→                  {/* Online members preview */}
+   625→                  <div className="mt-6">
+   626→                    <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">
+   627→                      Онлайн — 5
+   628→                    </h3>
+   629→                    <div className="space-y-1">
+   630→                      {selectedServer.voiceChannels
+   631→                        .flatMap((vc) => vc.users)
+   632→                        .slice(0, 5)
+   633→                        .map((u, uIdx) => (
+   634→                          <div key={`online-${uIdx}-${u.id}`} className="flex items-center gap-2 px-3 py-1.5">
+   635→                            <div className="relative">
+   636→                              <Avatar className="size-7">
+   637→                                <AvatarImage src={u.avatar} alt={u.name} />
+   638→                                <AvatarFallback className="text-[9px]">{u.name.slice(0, 2)}</AvatarFallback>
+   639→                              </Avatar>
+   640→                              <div className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-green-500 border-2 border-background" />
+   641→                            </div>
+   642→                            <span className="text-xs text-muted-foreground">{u.name}</span>
+   643→                          </div>
+   644→                        ))}
+   645→                    </div>
+   646→                  </div>
+   647→                </div>
+   648→              </div>
+   649→            )}
+   650→
+   651→            {/* Text Channel View */}
+   652→            {selectedServer && selectedChannel && (
+   653→              <div className="w-full h-full">
+   654→                <TextChannelView channel={selectedChannel} serverId={selectedServer.id} />
+   655→              </div>
+   656→            )}
+   657→
+   658→            {/* Voice Channel View */}
+   659→            {selectedServer && selectedVoiceChannel && (
+   660→              <div className="w-full h-full">
+   661→                <VoiceChannelView
+   662→                  channel={selectedVoiceChannel}
+   663→                  onJoin={handleJoinVoice}
+   664→                  onLeave={handleLeaveVoice}
+   665→                  isInVoice={isInVoice}
+   666→                />
+   667→              </div>
+   668→            )}
+   669→          </div>
+   670→        </motion.div>
+   671→      )}
+   672→    </AnimatePresence>
+   673→  )
+   674→}
+   675→

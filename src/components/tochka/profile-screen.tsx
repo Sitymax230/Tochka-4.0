@@ -22,6 +22,13 @@ import {
   User,
   X,
   QrCode,
+  TrendingUp,
+  Award,
+  Zap,
+  Eye,
+  Calendar,
+  BarChart3,
+  Flame,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/app-store';
 import {
@@ -228,6 +235,16 @@ export function ProfileScreen() {
           </div>
         </div>
 
+        {/* Weekly Activity Heatmap */}
+        <div className="px-4 pb-4">
+          <WeeklyActivityHeatmap />
+        </div>
+
+        {/* Quick Stats Dashboard */}
+        <div className="px-4 pb-4">
+          <QuickStatsDashboard />
+        </div>
+
         {/* Content Tabs */}
         <div className="flex-1 px-4 pb-4">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -339,6 +356,202 @@ export function ProfileScreen() {
       </div>
     </div>
   );
+}
+
+// --- Weekly Activity Heatmap ---
+
+function WeeklyActivityHeatmap() {
+  // Generate 7 weeks x 7 days of mock activity data
+  const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+  const activityData = Array.from({ length: 49 }, (_, i) => {
+    const seed = (i * 7 + 3) % 13
+    if (seed < 3) return 0 // no activity
+    if (seed < 6) return 1 // low
+    if (seed < 9) return 2 // medium
+    if (seed < 11) return 3 // high
+    return 4 // very high
+  })
+
+  const getColor = (level: number) => {
+    switch (level) {
+      case 0: return 'bg-muted/30'
+      case 1: return 'bg-[#6C5CE7]/20'
+      case 2: return 'bg-[#6C5CE7]/40'
+      case 3: return 'bg-[#6C5CE7]/65'
+      case 4: return 'bg-[#6C5CE7]'
+      default: return 'bg-muted/30'
+    }
+  }
+
+  const totalActive = activityData.filter(d => d > 0).length
+  const streak = 12 // mock streak
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="tochka-card p-4"
+    >
+      <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center gap-2">
+          <Calendar className="size-4 text-primary" />
+          <h3 className="text-sm font-bold">Активность</h3>
+        </div>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <Flame className="size-3 text-orange-500" />
+            {streak} дней подряд
+          </span>
+        </div>
+      </div>
+
+      {/* Day labels */}
+      <div className="flex gap-[3px] mb-1">
+        <div className="w-5" />
+        {['4н', '3н', '2н', '1н', ''].map((label, i) => (
+          <div key={`week-label-${i}`} className="flex-1 text-center text-[8px] text-muted-foreground/50">
+            {label}
+          </div>
+        ))}
+      </div>
+
+      {/* Heatmap grid */}
+      <div className="flex gap-[3px]">
+        {/* Day labels */}
+        <div className="flex flex-col gap-[3px]">
+          {days.map((day, i) => (
+            <div key={`day-label-${i}`} className="size-[11px] flex items-center justify-center text-[7px] text-muted-foreground/50">
+              {i % 2 === 0 ? day : ''}
+            </div>
+          ))}
+        </div>
+
+        {/* Activity squares - 7 columns (weeks) x 7 rows (days) */}
+        {Array.from({ length: 7 }, (_, weekIdx) => (
+          <div key={`week-${weekIdx}`} className="flex flex-col gap-[3px] flex-1">
+            {Array.from({ length: 7 }, (_, dayIdx) => {
+              const idx = weekIdx * 7 + dayIdx
+              const level = activityData[idx]
+              return (
+                <motion.div
+                  key={`cell-${idx}`}
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ delay: idx * 0.008, duration: 0.2 }}
+                  className={cn(
+                    'size-[11px] rounded-[2px] transition-colors cursor-pointer hover:ring-1 hover:ring-primary/50',
+                    getColor(level)
+                  )}
+                  title={`Активность: ${level > 0 ? `уровень ${level}` : 'нет'}`}
+                />
+              )
+            })}
+          </div>
+        ))}
+      </div>
+
+      {/* Legend */}
+      <div className="flex items-center justify-end gap-1 mt-2">
+        <span className="text-[8px] text-muted-foreground/50">Меньше</span>
+        {[0, 1, 2, 3, 4].map(level => (
+          <div key={`legend-${level}`} className={cn('size-[8px] rounded-[1px]', getColor(level))} />
+        ))}
+        <span className="text-[8px] text-muted-foreground/50">Больше</span>
+      </div>
+
+      {/* Stats summary */}
+      <div className="flex gap-3 mt-3 pt-3 border-t border-border/50">
+        <div className="flex-1 text-center">
+          <p className="text-sm font-bold text-primary">{totalActive}</p>
+          <p className="text-[9px] text-muted-foreground">активных дней</p>
+        </div>
+        <div className="flex-1 text-center">
+          <p className="text-sm font-bold">{streak}</p>
+          <p className="text-[9px] text-muted-foreground">серия дней</p>
+        </div>
+        <div className="flex-1 text-center">
+          <p className="text-sm font-bold">47</p>
+          <p className="text-[9px] text-muted-foreground">постов за 7 недель</p>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+// --- Quick Stats Dashboard ---
+
+function QuickStatsDashboard() {
+  const stats = [
+    { icon: Eye, label: 'Просмотры', value: '24.5K', trend: '+12%', color: '#6C5CE7' },
+    { icon: Heart, label: 'Реакции', value: '3.2K', trend: '+8%', color: '#ef4444' },
+    { icon: TrendingUp, label: 'Охват', value: '18.7K', trend: '+23%', color: '#10b981' },
+    { icon: BarChart3, label: 'Вовлечённость', value: '4.8%', trend: '+2%', color: '#f59e0b' },
+  ]
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: 0.1 }}
+      className="tochka-card p-4"
+    >
+      <div className="flex items-center gap-2 mb-3">
+        <Zap className="size-4 text-primary" />
+        <h3 className="text-sm font-bold">Статистика за месяц</h3>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        {stats.map((stat, idx) => (
+          <motion.div
+            key={`stat-${idx}`}
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.1 + idx * 0.05 }}
+            className="relative p-3 rounded-xl bg-muted/30 border border-border/50 overflow-hidden"
+          >
+            {/* Subtle background decoration */}
+            <div
+              className="absolute top-0 right-0 w-12 h-12 rounded-full opacity-10"
+              style={{ background: stat.color, transform: 'translate(30%, -30%)' }}
+            />
+            <div className="relative">
+              <div className="flex items-center justify-between mb-1.5">
+                <stat.icon className="size-4" style={{ color: stat.color }} />
+                <span className="text-[10px] font-medium text-green-500 bg-green-500/10 px-1.5 py-0.5 rounded-full">
+                  {stat.trend}
+                </span>
+              </div>
+              <p className="text-lg font-bold">{stat.value}</p>
+              <p className="text-[10px] text-muted-foreground">{stat.label}</p>
+            </div>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Mini bar chart */}
+      <div className="mt-3 pt-3 border-t border-border/50">
+        <div className="flex items-center gap-2 mb-2">
+          <Award className="size-3 text-primary" />
+          <span className="text-[11px] font-medium text-muted-foreground">Активность по дням</span>
+        </div>
+        <div className="flex items-end gap-[3px] h-10">
+          {[35, 52, 78, 45, 90, 65, 40, 85, 72, 55, 68, 92, 48, 60, 75, 88, 42, 70, 55, 82, 95, 63, 50, 78, 86, 58, 72, 45, 68, 80].map((val, i) => (
+            <motion.div
+              key={`bar-${i}`}
+              initial={{ height: 0 }}
+              animate={{ height: `${(val / 100) * 100}%` }}
+              transition={{ delay: i * 0.02, duration: 0.3 }}
+              className="flex-1 rounded-t-sm min-w-[2px]"
+              style={{
+                background: val > 80 ? '#6C5CE7' : val > 50 ? 'rgba(108, 92, 231, 0.5)' : 'rgba(108, 92, 231, 0.2)',
+              }}
+            />
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  )
 }
 
 // --- Tab Content Components ---

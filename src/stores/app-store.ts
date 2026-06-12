@@ -152,6 +152,14 @@ interface AppState {
   userProfileOpen: boolean;
   setUserProfileOpen: (open: boolean) => void;
 
+  // Events screen
+  eventsOpen: boolean;
+  setEventsOpen: (open: boolean) => void;
+
+  // Achievements screen
+  achievementsOpen: boolean;
+  setAchievementsOpen: (open: boolean) => void;
+
   // Close all overlays
   closeAllOverlays: () => void;
 }
@@ -300,6 +308,14 @@ export const useAppStore = create<AppState>((set) => ({
   userProfileOpen: false,
   setUserProfileOpen: (open) => set({ userProfileOpen: open }),
 
+  // Events screen
+  eventsOpen: false,
+  setEventsOpen: (open) => set({ eventsOpen: open }),
+
+  // Achievements screen
+  achievementsOpen: false,
+  setAchievementsOpen: (open) => set({ achievementsOpen: open }),
+
   // Close all overlays
   closeAllOverlays: () => set({
     sideMenuOpen: false,
@@ -322,5 +338,7 @@ export const useAppStore = create<AppState>((set) => ({
     viewingUserId: null,
     audioFullPlayerOpen: false,
     settingsOpen: false,
+    eventsOpen: false,
+    achievementsOpen: false,
   }),
 }));

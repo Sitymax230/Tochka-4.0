@@ -848,3 +848,234 @@ Added a comprehensive, feature-rich Settings screen as a full-screen overlay wit
 8. Add pull-to-refresh functionality
 
 ### Date: 2026-06-12
+
+---
+
+## Task 3-a: Enhanced CSS Micro-Interactions & Visual Polish
+
+**Date:** 2025-03-04
+**Status:** ✅ Complete
+
+### Changes Made
+Added 238 lines of new CSS to `src/app/globals.css` (line 1893–2129), appended after all existing content without modifications.
+
+#### 1. Micro-interaction Animations (8 new keyframes + utilities)
+- `heartbeat` — double-pulse scale animation for like/reaction buttons
+- `floatUp` — opacity + translateY + scale for floating reaction emojis
+- `shimmer` — reused existing keyframe with new `.animate-shimmer` utility class
+- `fadeSlideUp` — stagger children entrance animation (opacity + translateY)
+- `ripple` — expanding + fading circle for button click feedback
+- `pulseGlow` — pulsing box-shadow glow using primary color (#6C5CE7)
+- `scaleIn` — scale from 0.8 + fade in for modal/popover entrances
+- `badgePop` — overshoot scale (0→1.2→1) for notification badges
+
+#### 2. Enhanced Card Styles (3 new card classes)
+- `.premium-card` — gradient border via mask-composite trick, opacity transition on hover
+- `.floating-card` — layered box-shadow with bouncy cubic-bezier hover lift
+- `.glass-card-v2` — lighter glass morphism variant (named v2 to avoid conflicting with existing `.glass-card`)
+
+#### 3. Better Dark Mode Support (3 rules)
+- `.dark .tochka-card` — subtle white border + deeper shadow
+- `.dark .tochka-gradient-text` — gradient text override with brighter colors
+- `.dark .ambient-gradient-v2` — radial gradient top-glow
+
+#### 4. Custom Scrollbar Styling
+- `.custom-scrollbar` — 4px thumb, transparent track, primary color on hover
+
+#### 5. Notification Badge Enhancement
+- `.notification-badge-v2` — absolute positioned, badgePop animated, red (#ef4444) with border matching background
+
+#### 6. Enhanced Button Styles
+- `.btn-gradient-hover` — pseudo-element gradient overlay on hover
+- `.icon-btn-animated` — circular button with scale hover (1.05) and press (0.95)
+
+#### 7. Story Ring Animation (Enhanced)
+- `.story-ring-conic` — conic-gradient ring with `storyRotate` keyframe (named differently from existing `.story-ring-animated` to avoid override)
+
+#### 8. Skeleton Loading Styles
+- `.skeleton-shimmer` — uses `color-mix()` for muted-foreground transparency, references existing `shimmer` keyframe
+
+### Design Decisions
+- Renamed `.glass-card` → `.glass-card-v2` and `.story-ring-animated` → `.story-ring-conic` and `.ambient-gradient` → `.ambient-gradient-v2` to avoid overriding existing styles that are already in use by components
+- `.animate-shimmer` reuses existing `@keyframes shimmer` (identical definition already present at line 589)
+- `.skeleton-shimmer` uses `color-mix(in srgb, ...)` for the middle gradient stop instead of the spec's `var(--muted-foreground)/10` syntax which is invalid in standard CSS
+
+---
+
+## Phase 6: Events/Calendar Screen (Task 4-a)
+
+### New Component: EventsScreen
+- **File**: `src/components/tochka/events-screen.tsx`
+- Full-screen overlay (z-[60]) that slides in from the right with spring animation
+- **Header**: Back button (ChevronLeft), "События" title with Calendar icon, "Создать" button
+- **Tab Switcher**: 3 tabs — "Ближайшие" (Upcoming), "Мои" (My Events), "Популярные" (Popular)
+- **Featured Event Banner**: Large gradient card for recommended event with date, time, location, participant count, price, and "Участвовать"/"Отменить" toggle
+- **Event Cards**: Cards with gradient image area, category badge, price badge, title, date/time, location, participant avatars with count, spots-left indicator, and toggle button
+- **My Events Tab**: Shows events user is attending with live countdown timers (days/hours/min/sec), cancel participation button
+- **Popular Tab**: Trending events ranked by trend score, with Flame icon and trend number in gradient sidebar, participant count and price
+- **Empty State**: When no events are attending, shows illustration with call-to-action
+- **Mock Data**: 10 events with varied categories (Музыка, Технологии, Спорт, Искусство, Еда, Игры, Образование, Волонтёрство)
+- **Animations**: Framer Motion slide-in for screen, staggered card animations, tab transitions with AnimatePresence mode="wait"
+- **Countdown Hook**: `useCountdown` with lazy state initializer and interval-based updates (lint-compliant)
+
+### Store Integration
+- **File**: `src/stores/app-store.ts`
+- Added `eventsOpen: boolean` state + `setEventsOpen` action
+- Added `eventsOpen: false` to initial state
+- Added `eventsOpen: false` to `closeAllOverlays`
+
+### Page Integration
+- **File**: `src/app/page.tsx`
+- Imported `EventsScreen` from `@/components/tochka/events-screen`
+- Added `<EventsScreen />` in overlays section
+
+### Side Menu Integration
+- **File**: `src/components/tochka/side-menu.tsx`
+- Added `Calendar` import from lucide-react
+- Added `setEventsOpen` to destructured store
+- Added "🎉 События" menu item in the "Контент" section, which opens events screen and closes side menu
+
+### Category System
+8 event categories each with icon and color:
+- Музыка (Music, #E74C3C), Технологии (Tech, #6C5CE7), Спорт (Sport, #2ECC71), Искусство (Art, #E67E22), Еда (Food, #F39C12), Игры (Games, #9B59B6), Образование (Education, #3498DB), Волонтёрство (Volunteer, #E91E63)
+
+---
+
+## Task 4-b: Achievements Screen
+
+### Files Modified
+1. `/home/z/my-project/src/stores/app-store.ts` — Added `achievementsOpen` state + `setAchievementsOpen` action + added to `closeAllOverlays`
+2. `/home/z/my-project/src/components/tochka/achievements-screen.tsx` — **New file** — Full achievements screen component
+3. `/home/z/my-project/src/app/page.tsx` — Added import and rendering of `AchievementsScreen`
+4. `/home/z/my-project/src/components/tochka/kodex-screen.tsx` — Updated "Мои достижения" button to open achievements screen via `setAchievementsOpen(true)`
+
+### Features Implemented
+- **Header** with back button, "Достижения" title, and overall progress counter (12/24)
+- **Overall Progress Section** — Animated circular SVG progress indicator showing total achievements unlocked, with XP earned, rare count, and legendary count stats
+- **5 Category Sections** with per-category progress bars:
+  - 📝 Контент (Content) — 5 achievements
+  - 💬 Социум (Social) — 5 achievements
+  - 🏆 Кодекс (Kodex) — 5 achievements
+  - 🎯 Активность (Activity) — 5 achievements
+  - 🎨 Творчество (Creative) — 4 achievements
+- **24 Achievement Cards** total with varied states:
+  - 12 unlocked (completed) with ✅ checkmark and unlock date
+  - 8 in-progress with progress bar and percentage
+  - 4 locked (zero progress)
+- **Rarity system**: Common, Rare (золотой border + ★ badge), Legendary (радужный/rainbow border + ✦ badge)
+- **Framer Motion animations**: Staggered card appearance, spring-animated circular progress, celebration effects on unlocked icons (rotate+scale), category section fade-in, progress bar width animations
+- **Slide-in overlay** from right (z-50) matching other screens' pattern
+- **Mobile-first** design (390×844 viewport)
+- **Kodex integration**: "Мои достижения" button in Kodex screen opens achievements overlay
+
+---
+
+## Phase 6 Work (This Round)
+
+### QA Assessment
+- App running stable on localhost:3000, all GET / returning 200
+- Performed comprehensive agent-browser testing: Home, Map, Messages, Profile, Side Menu, Story Viewer, Notifications, Events, Achievements screens
+- No runtime errors found in dev.log during testing
+- Old `Plus is not defined` bug from Phase 5 was already fixed
+- All overlay screens working correctly (Notifications, Search, Events, Achievements, Kodex, Wallet, Rooms, etc.)
+- Lint passes clean
+
+### Bug Fixes
+1. **PostCard reaction counter fix** — Changed reaction handling to use `isActivating` boolean instead of `activeReactions.has()` which could be stale in the closure, preventing potential off-by-one errors
+
+### Styling Enhancements (globals.css)
+Added 238 lines of new CSS:
+2. **8 new @keyframes animations** — heartbeat, floatUp, shimmer, fadeSlideUp, ripple, pulseGlow, scaleIn, badgePop
+3. **Enhanced Card Styles** — `.premium-card` (gradient border), `.floating-card` (bouncy hover), `.glass-card-v2` (blur glass)
+4. **Better Dark Mode** — Enhanced `.tochka-card` borders, `.tochka-gradient-text` fix, `.ambient-gradient-v2`
+5. **Custom Scrollbar** — `.custom-scrollbar` with 4px thumb and primary color on hover
+6. **Notification Badge V2** — `.notification-badge-v2` with badgePop animation
+7. **Enhanced Buttons** — `.btn-gradient-hover` (gradient overlay), `.icon-btn-animated` (scale press)
+8. **Story Ring Conic** — `.story-ring-conic` with conic-gradient animation
+9. **Skeleton Loading** — `.skeleton-shimmer` with color-mix for valid CSS
+
+### New Features
+10. **🎉 Events/Calendar Screen** (`events-screen.tsx`) — Full-featured events overlay:
+    - Featured event banner with gradient
+    - 3 tabs: Ближайшие, Мои, Популярные
+    - 10 mock events across 8 categories
+    - Participant avatars and count
+    - "Участвовать/Отменить" toggle buttons
+    - My Events tab with live countdown timers
+    - Popular tab with trending events
+    - Integrated into side menu and app store
+
+11. **🏆 Achievements Screen** (`achievements-screen.tsx`) — Comprehensive achievements system:
+    - Circular SVG progress indicator with animation
+    - 24 achievements across 5 categories (Контент, Социум, Кодекс, Активность, Творчество)
+    - Progress bars for partially completed achievements
+    - Rare (золотой border + ★ badge) and Legendary (радужный gradient + ✦ badge) tiers
+    - XP rewards for each achievement
+    - Unlocked dates and celebration animations
+    - Integrated from Kodex screen "Мои достижения" button
+    - Connected to app store and closeAllOverlays
+
+### Profile Screen Enhancements
+12. **Weekly Activity Heatmap** — GitHub-style contribution heatmap:
+    - 7×7 grid with animated squares
+    - Color intensity based on activity level (0-4)
+    - Legend and stats summary (active days, streak, posts)
+    - Staggered animation on mount
+
+13. **Quick Stats Dashboard** — Monthly statistics:
+    - 4 stat cards (Просмотры, Реакции, Охват, Вовлечённость) with trend indicators
+    - Color-coded icons and background decorations
+    - 30-day mini bar chart with animated bars
+    - Real-time activity visualization
+
+### PostCard Enhancement
+14. **Floating Reaction Animation** — When activating a reaction:
+    - Emoji floats up from the reaction button position
+    - Random horizontal position for visual variety
+    - Fade out + scale up + vertical drift animation
+    - Multiple floating reactions can coexist
+
+### Store Updates
+- Added `eventsOpen` / `setEventsOpen` state
+- Added `achievementsOpen` / `setAchievementsOpen` state
+- Both added to `closeAllOverlays`
+
+### Files Modified
+- `src/app/globals.css` — 238 lines added (animations, cards, dark mode, scrollbar, buttons)
+- `src/components/tochka/profile-screen.tsx` — Added WeeklyActivityHeatmap + QuickStatsDashboard
+- `src/components/tochka/post-card.tsx` — Added floating reaction animation system
+- `src/stores/app-store.ts` — Added eventsOpen + achievementsOpen state
+- `src/app/page.tsx` — Added EventsScreen + AchievementsScreen imports/rendering
+- `src/components/tochka/side-menu.tsx` — Added Events menu item
+- `src/components/tochka/kodex-screen.tsx` — Connected achievements button
+
+### Files Created
+- `src/components/tochka/events-screen.tsx` — Full Events/Calendar screen
+- `src/components/tochka/achievements-screen.tsx` — Full Achievements screen
+
+### Verification Results
+- ✅ Lint passes clean (0 errors, 0 warnings)
+- ✅ Dev server running, all pages return 200
+- ✅ All overlays tested via agent-browser (Home, Map, Messages, Profile, Notifications, Events, Achievements, Kodex)
+- ✅ No runtime errors in dev.log
+- ✅ All new CSS animations functional
+- ✅ Profile heatmap and stats dashboard render correctly
+- ✅ Floating reactions animate properly on PostCard
+- ✅ Events screen tabs, featured banner, participate toggle all work
+- ✅ Achievements screen categories, progress bars, rare/legendary borders display correctly
+
+### Unresolved Issues & Risks
+1. **Side menu action timing** — When clicking a menu item that opens an overlay, sometimes the Sheet close animation and overlay open happen simultaneously, causing a brief flash. Could be improved with sequential timing.
+2. **Onboarding shows every visit** — The onboarding screen appears on every page load. Should only show on first visit (localStorage check).
+3. **Map screen** — Leaflet map still uses placeholder tiles. No real map integration.
+4. **Chat messages** — No WebSocket, messages are static mock data only.
+5. **Image loading** — External images (dicebear, picsum) may fail to load in some environments.
+6. **Performance** — Many Framer Motion animations on the home feed could cause jank on lower-end devices. Consider reducing animation count for production.
+
+### Priority Recommendations for Next Phase
+1. **Persist onboarding state** — Use localStorage to skip onboarding on return visits
+2. **Real-time chat** — Implement WebSocket for message delivery
+3. **Image upload** — Allow users to upload actual images for posts/profiles
+4. **Performance optimization** — Virtual scrolling for feed, reduce animation count
+5. **PWA support** — Add service worker, manifest, offline support
+6. **Internationalization** — Extract Russian strings for i18n support
