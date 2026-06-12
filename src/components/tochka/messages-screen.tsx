@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
 import {
   ArrowLeft,
@@ -83,32 +83,69 @@ function OnlineStatusAvatar({ avatar, name, isOnline, size = 'md' }: { avatar: s
 }
 
 // --------------------------------------------
-// Typing Indicator
+// Typing Indicator (Enhanced with framer-motion bounce)
 // --------------------------------------------
 function TypingIndicator() {
   return (
     <div className="flex items-center gap-1.5 px-3 py-1.5">
-      <span className="text-[11px] text-primary font-medium">печатает</span>
-      <div className="flex items-center gap-[3px]">
-        <span className="typing-dot" style={{ animationDelay: '0s' }} />
-        <span className="typing-dot" style={{ animationDelay: '0.2s' }} />
-        <span className="typing-dot" style={{ animationDelay: '0.4s' }} />
+      <span className="text-[11px] text-primary font-medium">печатает...</span>
+      <div className="flex items-center gap-[4px]">
+        {[0, 1, 2].map((i) => (
+          <motion.span
+            key={i}
+            className="size-[5px] rounded-full bg-primary"
+            animate={{
+              y: [0, -4, 0],
+              opacity: [0.4, 1, 0.4],
+            }}
+            transition={{
+              duration: 0.6,
+              repeat: Infinity,
+              delay: i * 0.15,
+              ease: 'easeInOut',
+            }}
+          />
+        ))}
       </div>
     </div>
   );
 }
 
 // --------------------------------------------
-// Message Status Icon
+// Message Status Icon (Animated)
 // --------------------------------------------
 function MessageStatusIcon({ status }: { status: MessageStatus }) {
   switch (status) {
     case 'sent':
-      return <Check className="size-3 opacity-50" />;
+      return (
+        <motion.div
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        >
+          <Check className="size-3 opacity-50" />
+        </motion.div>
+      );
     case 'delivered':
-      return <CheckCheck className="size-3 opacity-50" />;
+      return (
+        <motion.div
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        >
+          <CheckCheck className="size-3 opacity-50" />
+        </motion.div>
+      );
     case 'read':
-      return <CheckCheck className="size-3 text-blue-400" />;
+      return (
+        <motion.div
+          initial={{ scale: 0.5, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+        >
+          <CheckCheck className="size-3 text-blue-400" />
+        </motion.div>
+      );
   }
 }
 
@@ -124,24 +161,25 @@ function ReactionPicker({
 }) {
   return (
     <motion.div
-      initial={{ scale: 0.5, opacity: 0, y: 10 }}
+      initial={{ scale: 0, opacity: 0, y: 10 }}
       animate={{ scale: 1, opacity: 1, y: 0 }}
-      exit={{ scale: 0.5, opacity: 0, y: 10 }}
+      exit={{ scale: 0, opacity: 0, y: 10 }}
       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-      className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-50 bg-popover border border-border rounded-2xl shadow-lg px-1.5 py-1 flex items-center gap-0.5"
+      className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-50 bg-background/70 border border-border/50 rounded-2xl shadow-lg backdrop-blur-xl px-1.5 py-1 flex items-center gap-0.5"
     >
       {REACTION_EMOJIS.map((emoji) => (
-        <button
+        <motion.button
           key={emoji}
-          className="p-1.5 hover:bg-accent rounded-lg transition-transform hover:scale-125 active:scale-95 text-lg"
+          className="p-1.5 hover:bg-accent/50 rounded-lg transition-transform hover:scale-125 active:scale-95 text-lg"
           onClick={(e) => {
             e.stopPropagation();
             onSelect(emoji);
             onClose();
           }}
+          whileTap={{ scale: 0.85 }}
         >
           {emoji}
-        </button>
+        </motion.button>
       ))}
     </motion.div>
   );
@@ -301,6 +339,185 @@ function VoiceMessagePlayer({ isOutgoing }: { isOutgoing: boolean }) {
         </div>
       </div>
     </div>
+  );
+}
+
+// --------------------------------------------
+// Voice Recording UI (shown while recording)
+// --------------------------------------------
+function VoiceRecordingUI({
+  duration,
+  onCancel,
+  onSend,
+}: {
+  duration: number;
+  onCancel: () => void;
+  onSend: () => void;
+}) {
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 10 }}
+      transition={{ duration: 0.2 }}
+      className="flex items-center gap-3 px-3 py-2"
+    >
+      {/* Cancel button */}
+      <motion.button
+        whileTap={{ scale: 0.85 }}
+        onClick={onCancel}
+        className="size-9 rounded-full flex items-center justify-center bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
+      >
+        <X className="size-4" />
+      </motion.button>
+
+      {/* Recording indicator */}
+      <div className="flex-1 flex items-center gap-2">
+        {/* Pulsing red dot */}
+        <motion.div
+          className="relative flex items-center justify-center"
+          animate={{ scale: [1, 1.2, 1] }}
+          transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <div className="size-3 rounded-full bg-red-500" />
+          <motion.div
+            className="absolute size-3 rounded-full bg-red-500/40"
+            animate={{ scale: [1, 2, 1], opacity: [0.6, 0, 0.6] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        </motion.div>
+
+        <span className="text-[13px] text-muted-foreground font-medium">Запись...</span>
+
+        {/* Duration counter */}
+        <motion.span
+          key={duration}
+          className="text-[13px] font-mono text-foreground tabular-nums"
+          initial={{ y: -2, opacity: 0.5 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.15 }}
+        >
+          {formatTime(duration)}
+        </motion.span>
+
+        {/* Waveform visualization while recording */}
+        <div className="flex items-center gap-[2px]">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <motion.div
+              key={`rec-bar-${i}`}
+              className="w-[2px] rounded-full bg-red-400"
+              animate={{
+                height: [4, Math.random() * 16 + 4, 4],
+              }}
+              transition={{
+                duration: 0.4 + Math.random() * 0.3,
+                repeat: Infinity,
+                delay: i * 0.05,
+                ease: 'easeInOut',
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Send button */}
+      <motion.button
+        whileTap={{ scale: 0.85 }}
+        onClick={onSend}
+        className="size-9 rounded-full flex items-center justify-center bg-[#6C5CE7] text-white hover:bg-[#5B4BD6] transition-colors"
+      >
+        <Send className="size-4" />
+      </motion.button>
+    </motion.div>
+  );
+}
+
+// --------------------------------------------
+// Attachment Menu (slide-up from attachment button)
+// --------------------------------------------
+const ATTACHMENT_OPTIONS = [
+  { id: 'photo', emoji: '📷', label: 'Фото' },
+  { id: 'video', emoji: '🎥', label: 'Видео' },
+  { id: 'geo', emoji: '📍', label: 'Геолокация' },
+  { id: 'file', emoji: '📄', label: 'Файл' },
+] as const;
+
+function AttachmentMenu({
+  onSelect,
+  onClose,
+}: {
+  onSelect: (type: string) => void;
+  onClose: () => void;
+}) {
+  return (
+    <>
+      {/* Backdrop */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-40"
+        onClick={onClose}
+      />
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 20, scale: 0.95 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+        className="absolute bottom-full mb-2 left-3 z-50 bg-background/80 border border-border/50 rounded-2xl shadow-xl backdrop-blur-xl p-1.5 min-w-[160px]"
+      >
+        {ATTACHMENT_OPTIONS.map((option, i) => (
+          <motion.button
+            key={option.id}
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: i * 0.05 }}
+            className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl hover:bg-accent/50 transition-colors text-left"
+            onClick={() => {
+              onSelect(option.id);
+              onClose();
+            }}
+          >
+            <span className="text-lg">{option.emoji}</span>
+            <span className="text-[13px] font-medium">{option.label}</span>
+          </motion.button>
+        ))}
+      </motion.div>
+    </>
+  );
+}
+
+// --------------------------------------------
+// Toast Notification (for attachment feedback)
+// --------------------------------------------
+function ToastNotification({
+  message,
+  onDone,
+}: {
+  message: string;
+  onDone: () => void;
+}) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 2000);
+    return () => clearTimeout(t);
+  }, [onDone]);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20, scale: 0.9 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 20, scale: 0.9 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+      className="absolute bottom-16 left-1/2 -translate-x-1/2 z-50 bg-foreground text-background px-4 py-2 rounded-full shadow-lg text-[13px] font-medium whitespace-nowrap"
+    >
+      {message}
+    </motion.div>
   );
 }
 
@@ -814,6 +1031,20 @@ export function MessagesScreen() {
   const [replyingTo, setReplyingTo] = useState<{ message: Message; senderName: string } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Voice recording state
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingDuration, setRecordingDuration] = useState(0);
+  const recordingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Attachment menu state
+  const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
+
+  // Toast notification state
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Sent voice messages (mock - track durations of sent voice messages)
+  const [sentVoiceDurations, setSentVoiceDurations] = useState<number[]>([]);
+
   // Reactions state: messageId -> { emoji -> { emoji, count, isOwn } }
   const [messageReactions, setMessageReactions] = useState<Record<string, Record<string, { emoji: string; count: number; isOwn: boolean }>>>({});
 
@@ -837,12 +1068,29 @@ export function MessagesScreen() {
     return aPinned - bPinned;
   });
 
+  // Recording timer effect
+  useEffect(() => {
+    if (isRecording) {
+      recordingIntervalRef.current = setInterval(() => {
+        setRecordingDuration((prev) => prev + 1);
+      }, 1000);
+    } else {
+      if (recordingIntervalRef.current) {
+        clearInterval(recordingIntervalRef.current);
+        recordingIntervalRef.current = null;
+      }
+    }
+    return () => {
+      if (recordingIntervalRef.current) clearInterval(recordingIntervalRef.current);
+    };
+  }, [isRecording]);
+
   // Auto-scroll to bottom
   useEffect(() => {
     if (activeChatId && messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [activeChatId, chatMessages.length]);
+  }, [activeChatId, chatMessages.length, sentVoiceDurations.length]);
 
   const handleSend = () => {
     if (messageText.trim()) {
@@ -1089,6 +1337,31 @@ export function MessagesScreen() {
               </div>
             );
           })}
+
+          {/* Sent voice messages */}
+          {sentVoiceDurations.map((duration, idx) => {
+            const voiceMsg: Message = {
+              id: `voice-sent-${idx}`,
+              chatId: activeChatId || '',
+              senderId: currentUser.id,
+              text: '🎙️ Голосовое сообщение',
+              timestamp: new Date().toISOString(),
+              type: 'voice',
+            };
+            return (
+              <MessageBubble
+                key={`voice-sent-${idx}`}
+                message={voiceMsg}
+                isOutgoing={true}
+                messageStatus="sent"
+                reactions={{}}
+                onAddReaction={handleAddReaction}
+                onRemoveReaction={handleRemoveReaction}
+                onReply={handleReply}
+                replyingTo={replyingTo?.message.id || null}
+              />
+            );
+          })}
         </AnimatePresence>
         <div ref={messagesEndRef} />
       </ScrollArea>
@@ -1115,7 +1388,7 @@ export function MessagesScreen() {
       </AnimatePresence>
 
       {/* Input area with attachment previews */}
-      <div className="border-t border-border bg-background/95 backdrop-blur-sm">
+      <div className="border-t border-border bg-background/95 backdrop-blur-sm relative">
         {/* Attachment preview */}
         <AnimatePresence>
           {attachmentPreview && (
@@ -1140,72 +1413,138 @@ export function MessagesScreen() {
           )}
         </AnimatePresence>
 
-        <div className="flex items-end gap-2 px-3 py-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="shrink-0 rounded-full"
-            onClick={() => setAttachmentPreview(attachmentPreview ? null : 'image')}
-          >
-            <Paperclip className="size-5" />
-          </Button>
-
-          <div className="flex-1 relative">
-            <Input
-              placeholder="Сообщение..."
-              value={messageText}
-              onChange={(e) => setMessageText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleSend();
-                }
+        {/* Voice recording UI or normal input */}
+        <AnimatePresence mode="wait">
+          {isRecording ? (
+            <VoiceRecordingUI
+              key="recording"
+              duration={recordingDuration}
+              onCancel={() => {
+                setIsRecording(false);
+                setRecordingDuration(0);
               }}
-              className="rounded-full bg-muted/50 border-0 h-9 pr-10 text-sm"
+              onSend={() => {
+                if (recordingDuration > 0) {
+                  setSentVoiceDurations((prev) => [...prev, recordingDuration]);
+                }
+                setIsRecording(false);
+                setRecordingDuration(0);
+                setReplyingTo(null);
+              }}
             />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute right-1 top-1/2 -translate-y-1/2 size-7 rounded-full"
-              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+          ) : (
+            <motion.div
+              key="input"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
+              className="flex items-end gap-2 px-3 py-2"
             >
-              <Smile className={cn('size-4 transition-colors', showEmojiPicker ? 'text-[#6C5CE7]' : 'text-muted-foreground')} />
-            </Button>
-          </div>
-
-          {/* Animated mic / send button */}
-          <AnimatePresence mode="wait">
-            {messageText.trim() ? (
-              <motion.div
-                key="send"
-                initial={{ scale: 0, rotate: -90, opacity: 0 }}
-                animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                exit={{ scale: 0, rotate: 90, opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-              >
+              {/* Attachment button with menu */}
+              <div className="relative">
                 <Button
+                  variant="ghost"
                   size="icon"
-                  className="shrink-0 rounded-full size-9 bg-[#6C5CE7] hover:bg-[#5B4BD6]"
-                  onClick={handleSend}
+                  className="shrink-0 rounded-full"
+                  onClick={() => setShowAttachmentMenu(!showAttachmentMenu)}
                 >
-                  <Send className="size-4" />
+                  <Paperclip className={cn('size-5 transition-colors', showAttachmentMenu ? 'text-[#6C5CE7]' : 'text-muted-foreground')} />
                 </Button>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="mic"
-                initial={{ scale: 0, rotate: 90, opacity: 0 }}
-                animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                exit={{ scale: 0, rotate: -90, opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-              >
-                <Button variant="ghost" size="icon" className="shrink-0 rounded-full">
-                  <Mic className="size-5" />
+                <AnimatePresence>
+                  {showAttachmentMenu && (
+                    <AttachmentMenu
+                      onSelect={(type) => {
+                        const labels: Record<string, string> = {
+                          photo: '📷 Выбор фото...',
+                          video: '🎥 Выбор видео...',
+                          geo: '📍 Отправка геолокации...',
+                          file: '📄 Выбор файла...',
+                        };
+                        setToastMessage(labels[type] || 'Функция в разработке');
+                      }}
+                      onClose={() => setShowAttachmentMenu(false)}
+                    />
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div className="flex-1 relative">
+                <Input
+                  placeholder="Сообщение..."
+                  value={messageText}
+                  onChange={(e) => setMessageText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSend();
+                    }
+                  }}
+                  className="rounded-full bg-muted/50 border-0 h-9 pr-10 text-sm"
+                />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 size-7 rounded-full"
+                  onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                >
+                  <Smile className={cn('size-4 transition-colors', showEmojiPicker ? 'text-[#6C5CE7]' : 'text-muted-foreground')} />
                 </Button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+              </div>
+
+              {/* Animated mic / send button */}
+              <AnimatePresence mode="wait">
+                {messageText.trim() ? (
+                  <motion.div
+                    key="send"
+                    initial={{ scale: 0, rotate: -90, opacity: 0 }}
+                    animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                    exit={{ scale: 0, rotate: 90, opacity: 0 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                  >
+                    <Button
+                      size="icon"
+                      className="shrink-0 rounded-full size-9 bg-[#6C5CE7] hover:bg-[#5B4BD6]"
+                      onClick={handleSend}
+                    >
+                      <Send className="size-4" />
+                    </Button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="mic"
+                    initial={{ scale: 0, rotate: 90, opacity: 0 }}
+                    animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                    exit={{ scale: 0, rotate: -90, opacity: 0 }}
+                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                  >
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="shrink-0 rounded-full"
+                      onClick={() => {
+                        setIsRecording(true);
+                        setRecordingDuration(0);
+                      }}
+                    >
+                      <Mic className="size-5" />
+                    </Button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Toast notification */}
+        <AnimatePresence>
+          {toastMessage && (
+            <ToastNotification
+              message={toastMessage}
+              onDone={() => setToastMessage(null)}
+            />
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

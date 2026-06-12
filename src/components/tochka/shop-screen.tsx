@@ -1,14 +1,15 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, ShoppingCart, X, Plus, Minus, Star, ChevronLeft, Heart } from 'lucide-react'
+import { Search, ShoppingCart, X, Plus, Minus, Star, ChevronLeft, Heart, Zap, Timer, Gift, Truck } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { shopProducts, users, type ShopProduct } from '@/lib/mock-data'
 import { formatPrice, cn } from '@/lib/utils-tochka'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { Input } from '@/components/ui/input'
 import { toast } from 'sonner'
 
 // Categories with icons
@@ -27,13 +28,116 @@ const categories = [
   { id: 'музыка', label: 'Музыка', icon: '🎵' },
 ]
 
+// Flash deals mock data
+const FLASH_DEALS = [
+  { id: 'fd1', title: 'Мерч Точки Худи', originalPrice: 4990, salePrice: 2990, gradient: 'from-rose-500 to-pink-600', hoursLeft: 2, minutesLeft: 34 },
+  { id: 'fd2', title: 'Наушники Pro', originalPrice: 8990, salePrice: 5990, gradient: 'from-violet-500 to-purple-600', hoursLeft: 5, minutesLeft: 12 },
+  { id: 'fd3', title: 'Арт-принт "Москва"', originalPrice: 2500, salePrice: 1490, gradient: 'from-amber-500 to-orange-600', hoursLeft: 1, minutesLeft: 45 },
+]
+
 // Cart item interface
 interface CartItem {
   product: ShopProduct
   quantity: number
 }
 
-// Product Card Component
+// ============================================
+// Flash Deal Card
+// ============================================
+
+function FlashDealCard({ deal }: { deal: typeof FLASH_DEALS[0] }) {
+  const [timeLeft, setTimeLeft] = useState({
+    hours: deal.hoursLeft,
+    minutes: deal.minutesLeft,
+    seconds: 59,
+  })
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => {
+        let { hours, minutes, seconds } = prev
+        seconds--
+        if (seconds < 0) {
+          seconds = 59
+          minutes--
+        }
+        if (minutes < 0) {
+          minutes = 59
+          hours--
+        }
+        if (hours < 0) {
+          return { hours: 0, minutes: 0, seconds: 0 }
+        }
+        return { hours, minutes, seconds }
+      })
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [])
+
+  const pad = (n: number) => n.toString().padStart(2, '0')
+
+  const discount = Math.round(((deal.originalPrice - deal.salePrice) / deal.originalPrice) * 100)
+
+  return (
+    <motion.div
+      whileHover={{ y: -3, scale: 1.02 }}
+      whileTap={{ scale: 0.97 }}
+      className="shrink-0 w-[200px] rounded-2xl overflow-hidden shadow-md"
+    >
+      <div className={cn('bg-gradient-to-br p-4 relative', deal.gradient)}>
+        {/* Pulsing badge */}
+        <div className="absolute top-2 right-2">
+          <span className="text-[9px] font-black text-white bg-white/25 backdrop-blur-sm px-2 py-0.5 rounded-full animate-pulse">
+            ⚡ ГОРЯТ
+          </span>
+        </div>
+
+        {/* Product name */}
+        <h3 className="text-white font-bold text-sm mb-1 mt-4 drop-shadow-sm">
+          {deal.title}
+        </h3>
+
+        {/* Prices */}
+        <div className="flex items-center gap-2 mb-3">
+          <span className="text-white/60 text-xs line-through">
+            {formatPrice(deal.originalPrice)}
+          </span>
+          <span className="text-white font-bold text-base">
+            {formatPrice(deal.salePrice)}
+          </span>
+        </div>
+
+        {/* Discount badge */}
+        <Badge className="bg-white/20 text-white border-0 text-[10px] mb-3 hover:bg-white/30">
+          -{discount}%
+        </Badge>
+
+        {/* Countdown timer */}
+        <div className="flex items-center gap-1">
+          <Timer className="size-3 text-white/70" />
+          <div className="flex items-center gap-0.5">
+            <span className="bg-white/20 backdrop-blur-sm text-white text-[11px] font-mono font-bold px-1.5 py-0.5 rounded">
+              {pad(timeLeft.hours)}
+            </span>
+            <span className="text-white/60 text-[11px]">:</span>
+            <span className="bg-white/20 backdrop-blur-sm text-white text-[11px] font-mono font-bold px-1.5 py-0.5 rounded">
+              {pad(timeLeft.minutes)}
+            </span>
+            <span className="text-white/60 text-[11px]">:</span>
+            <span className="bg-white/20 backdrop-blur-sm text-white text-[11px] font-mono font-bold px-1.5 py-0.5 rounded">
+              {pad(timeLeft.seconds)}
+            </span>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  )
+}
+
+// ============================================
+// Product Card Component (Enhanced)
+// ============================================
+
 function ProductCard({
   product,
   onAddToCart,
@@ -44,11 +148,13 @@ function ProductCard({
   onClick: (product: ShopProduct) => void
 }) {
   const seller = users.find((u) => u.id === product.seller)
+  const [isFavorited, setIsFavorited] = useState(false)
+  const isNew = product.reviewsCount < 10
 
   return (
     <motion.div
       whileTap={{ scale: 0.97 }}
-      className="bg-card rounded-xl border border-border overflow-hidden shadow-sm"
+      className="bg-card rounded-xl border border-border overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-200"
     >
       {/* Product Image */}
       <button
@@ -60,11 +166,34 @@ function ProductCard({
           alt={product.title}
           className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
         />
+        {/* Sale / Points badge */}
         {product.pricePoints > 0 && (
-          <Badge className="absolute top-2 left-2 text-[10px] bg-primary/90 text-white border-0">
+          <Badge className="absolute top-2 left-2 text-[10px] bg-gradient-to-r from-primary to-primary/80 text-white border-0 shadow-sm">
             {product.pricePoints} очков
           </Badge>
         )}
+        {/* NEW badge */}
+        {isNew && (
+          <Badge className="absolute top-2 right-10 text-[9px] bg-emerald-500 text-white border-0 shadow-sm font-bold">
+            NEW
+          </Badge>
+        )}
+        {/* Heart/Favorite button */}
+        <motion.button
+          onClick={(e) => {
+            e.stopPropagation()
+            setIsFavorited(!isFavorited)
+          }}
+          className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center hover:bg-black/50 transition-colors"
+          whileTap={{ scale: 0.8 }}
+        >
+          <Heart
+            className={cn(
+              'size-3.5 transition-colors',
+              isFavorited ? 'fill-red-500 text-red-500' : 'text-white'
+            )}
+          />
+        </motion.button>
       </button>
 
       {/* Product Info */}
@@ -105,10 +234,10 @@ function ProductCard({
           )}
         </div>
 
-        {/* Add to Cart Button */}
+        {/* Add to Cart Button - gradient background */}
         <Button
           size="sm"
-          className="w-full h-8 text-xs gap-1.5"
+          className="w-full h-8 text-xs gap-1.5 bg-gradient-to-r from-primary to-primary/85 hover:from-primary/90 hover:to-primary/75 shadow-sm"
           onClick={(e) => {
             e.stopPropagation()
             onAddToCart(product)
@@ -122,7 +251,10 @@ function ProductCard({
   )
 }
 
+// ============================================
 // Product Detail Component
+// ============================================
+
 function ProductDetail({
   product,
   onClose,
@@ -306,7 +438,7 @@ function ProductDetail({
       {/* Bottom Action */}
       <div className="p-4 border-t border-border bg-background">
         <Button
-          className="w-full h-12 text-base font-semibold"
+          className="w-full h-12 text-base font-semibold bg-gradient-to-r from-primary to-primary/85 hover:from-primary/90 hover:to-primary/75"
           onClick={() => {
             onAddToCart(product)
             onClose()
@@ -319,7 +451,10 @@ function ProductDetail({
   )
 }
 
-// Cart Sheet Component
+// ============================================
+// Cart Sheet Component (Enhanced)
+// ============================================
+
 function CartSheet({
   open,
   onClose,
@@ -333,6 +468,9 @@ function CartSheet({
   onUpdateQuantity: (productId: string, delta: number) => void
   onRemoveItem: (productId: string) => void
 }) {
+  const [promoCode, setPromoCode] = useState('')
+  const [payWithPoints, setPayWithPoints] = useState(false)
+
   const total = cart.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
     0
@@ -341,6 +479,10 @@ function CartSheet({
     (sum, item) => sum + item.product.pricePoints * item.quantity,
     0
   )
+
+  // Recommended products (pick 3 that aren't in the cart)
+  const cartIds = new Set(cart.map((i) => i.product.id))
+  const recommendedProducts = shopProducts.filter((p) => !cartIds.has(p.id)).slice(0, 3)
 
   return (
     <AnimatePresence>
@@ -382,66 +524,154 @@ function CartSheet({
                   </p>
                 </div>
               ) : (
-                cart.map((item) => {
-                  const seller = users.find((u) => u.id === item.product.seller)
-                  return (
-                    <div
-                      key={item.product.id}
-                      className="flex gap-3 bg-muted/30 rounded-xl p-3"
-                    >
-                      <img
-                        src={item.product.images[0]}
-                        alt={item.product.title}
-                        className="size-16 rounded-lg object-cover flex-shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <h4 className="text-sm font-medium line-clamp-1">
-                          {item.product.title}
-                        </h4>
-                        {seller && (
-                          <p className="text-xs text-muted-foreground">
-                            {seller.name}
+                <>
+                  {cart.map((item) => {
+                    const seller = users.find((u) => u.id === item.product.seller)
+                    return (
+                      <div
+                        key={item.product.id}
+                        className="flex gap-3 bg-muted/30 rounded-xl p-3"
+                      >
+                        <img
+                          src={item.product.images[0]}
+                          alt={item.product.title}
+                          className="size-16 rounded-lg object-cover flex-shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-medium line-clamp-1">
+                            {item.product.title}
+                          </h4>
+                          {seller && (
+                            <p className="text-xs text-muted-foreground">
+                              {seller.name}
+                            </p>
+                          )}
+                          <p className="text-sm font-bold mt-1">
+                            {formatPrice(item.product.price * item.quantity)}
                           </p>
-                        )}
-                        <p className="text-sm font-bold mt-1">
-                          {formatPrice(item.product.price * item.quantity)}
-                        </p>
-                      </div>
-                      <div className="flex flex-col items-center gap-1">
-                        <button
-                          onClick={() =>
-                            onUpdateQuantity(item.product.id, 1)
-                          }
-                          className="size-7 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 transition-colors"
-                        >
-                          <Plus className="size-3.5" />
-                        </button>
-                        <span className="text-sm font-medium w-6 text-center">
-                          {item.quantity}
-                        </span>
-                        <button
-                          onClick={() => {
-                            if (item.quantity <= 1) {
-                              onRemoveItem(item.product.id)
-                            } else {
-                              onUpdateQuantity(item.product.id, -1)
+                        </div>
+                        <div className="flex flex-col items-center gap-1">
+                          <button
+                            onClick={() =>
+                              onUpdateQuantity(item.product.id, 1)
                             }
-                          }}
-                          className="size-7 rounded-full bg-muted text-muted-foreground flex items-center justify-center hover:bg-muted/80 transition-colors"
-                        >
-                          <Minus className="size-3.5" />
-                        </button>
+                            className="size-7 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 transition-colors"
+                          >
+                            <Plus className="size-3.5" />
+                          </button>
+                          <span className="text-sm font-medium w-6 text-center">
+                            {item.quantity}
+                          </span>
+                          <button
+                            onClick={() => {
+                              if (item.quantity <= 1) {
+                                onRemoveItem(item.product.id)
+                              } else {
+                                onUpdateQuantity(item.product.id, -1)
+                              }
+                            }}
+                            className="size-7 rounded-full bg-muted text-muted-foreground flex items-center justify-center hover:bg-muted/80 transition-colors"
+                          >
+                            <Minus className="size-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
+
+                  {/* Delivery estimate */}
+                  <div className="flex items-center gap-2 px-1 py-2 text-sm text-muted-foreground">
+                    <Truck className="size-4" />
+                    <span>Доставка: 2-3 дня</span>
+                  </div>
+
+                  {/* Recommended Products */}
+                  {recommendedProducts.length > 0 && (
+                    <div className="pt-2">
+                      <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                        Рекомендуемые товары
+                      </h4>
+                      <div className="flex gap-2 overflow-x-auto no-scrollbar">
+                        {recommendedProducts.map((product) => (
+                          <div
+                            key={product.id}
+                            className="shrink-0 w-[80px] rounded-lg overflow-hidden border border-border"
+                          >
+                            <img
+                              src={product.images[0]}
+                              alt={product.title}
+                              className="w-full h-16 object-cover"
+                            />
+                            <div className="p-1.5">
+                              <p className="text-[10px] font-medium line-clamp-1">
+                                {product.title}
+                              </p>
+                              <p className="text-[10px] font-bold text-primary">
+                                {formatPrice(product.price)}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  )
-                })
+                  )}
+                </>
               )}
             </div>
 
             {/* Footer */}
             {cart.length > 0 && (
-              <div className="p-4 border-t border-border">
-                <div className="flex items-baseline justify-between mb-3">
+              <div className="p-4 border-t border-border space-y-3">
+                {/* Promo Code Input */}
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <Gift className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+                    <Input
+                      value={promoCode}
+                      onChange={(e) => setPromoCode(e.target.value)}
+                      placeholder="Промокод"
+                      className="pl-9 h-9 text-xs rounded-lg bg-muted/50 border-0"
+                    />
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 text-xs"
+                    onClick={() => {
+                      if (promoCode.trim()) {
+                        toast.success('Промокод применён!', {
+                          description: promoCode,
+                        })
+                      }
+                    }}
+                  >
+                    Применить
+                  </Button>
+                </div>
+
+                {/* Pay with Points Toggle */}
+                <div className="flex items-center justify-between px-1">
+                  <div className="flex items-center gap-2">
+                    <Zap className="size-4 text-amber-500" />
+                    <span className="text-sm font-medium">Оплатить очками</span>
+                  </div>
+                  <button
+                    onClick={() => setPayWithPoints(!payWithPoints)}
+                    className={cn(
+                      'relative w-11 h-6 rounded-full transition-colors duration-200',
+                      payWithPoints ? 'bg-primary' : 'bg-muted'
+                    )}
+                  >
+                    <motion.span
+                      className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-sm"
+                      animate={{ x: payWithPoints ? 20 : 0 }}
+                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                    />
+                  </button>
+                </div>
+
+                {/* Total */}
+                <div className="flex items-baseline justify-between">
                   <span className="text-muted-foreground">Итого:</span>
                   <div className="text-right">
                     <span className="text-xl font-bold">
@@ -454,8 +684,9 @@ function CartSheet({
                     )}
                   </div>
                 </div>
+
                 <Button
-                  className="w-full h-12 text-base font-semibold"
+                  className="w-full h-12 text-base font-semibold bg-gradient-to-r from-primary to-primary/85 hover:from-primary/90 hover:to-primary/75"
                   onClick={() => {
                     toast.success('Заказ оформлен!', {
                       description: `Товаров: ${cart.reduce((s, i) => s + i.quantity, 0)} на сумму ${formatPrice(total)}`,
@@ -473,6 +704,10 @@ function CartSheet({
     </AnimatePresence>
   )
 }
+
+// ============================================
+// Main Shop Screen
+// ============================================
 
 export function ShopScreen() {
   const { shopOpen, setShopOpen } = useAppStore()
@@ -630,8 +865,23 @@ export function ShopScreen() {
             </div>
           </div>
 
-          {/* Product Grid */}
+          {/* Product Grid Area */}
           <div className="p-4 overflow-y-auto" style={{ paddingBottom: 80 }}>
+            {/* Flash Deals Banner */}
+            {shopTab === 'goods' && (
+              <div className="mb-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Zap className="size-4 text-rose-500" />
+                  <h2 className="text-base font-bold">Горящие предложения</h2>
+                </div>
+                <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+                  {FLASH_DEALS.map((deal) => (
+                    <FlashDealCard key={deal.id} deal={deal} />
+                  ))}
+                </div>
+              </div>
+            )}
+
             {shopTab === 'goods' ? (
               filteredProducts.length > 0 ? (
                 <div className="grid grid-cols-2 gap-3">

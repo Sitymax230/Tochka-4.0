@@ -27,6 +27,7 @@ import {
   Gamepad2,
   Smile,
   Compass,
+  Bot,
 } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { getKodexLevelProgress, getKodexLevelBadgeClass, formatNumber, getKodexLevelColor } from '@/lib/utils-tochka'
@@ -46,7 +47,7 @@ interface MenuItem {
 }
 
 export function SideMenu() {
-  const { sideMenuOpen, setSideMenuOpen, currentUser, closeAllOverlays, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen, setWalletOpen, setVolunteerOpen, setSettingsOpen, setEventsOpen, setTrendingOpen, setCheckinOpen, setBookmarksOpen, setFriendsOpen, setQRProfileOpen, setGameCenterOpen, setMoodStatusOpen, setDiscoverOpen } = useAppStore()
+  const { sideMenuOpen, setSideMenuOpen, currentUser, closeAllOverlays, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen, setWalletOpen, setVolunteerOpen, setSettingsOpen, setEventsOpen, setTrendingOpen, setCheckinOpen, setBookmarksOpen, setFriendsOpen, setQRProfileOpen, setGameCenterOpen, setMoodStatusOpen, setDiscoverOpen, setAiAssistantOpen } = useAppStore()
   const { theme, setTheme } = useTheme()
   const isAdmin = currentUser.badges.includes('admin')
 
@@ -55,6 +56,7 @@ export function SideMenu() {
 
   const menuItems: MenuItem[] = [
     { icon: TrendingUp, label: '🔥 Актуальное', action: () => { closeAllOverlays(); setTrendingOpen(true) }, section: 'Контент' },
+    { icon: Bot, label: '🤖 ИИ-ассистент', action: () => { closeAllOverlays(); setAiAssistantOpen(true) } },
     { icon: Compass, label: '🧭 Обзор', action: () => { closeAllOverlays(); setDiscoverOpen(true) } },
     { icon: FileText, label: 'Мои черновики' },
     { icon: Calendar, label: '🎉 События', action: () => { closeAllOverlays(); setEventsOpen(true) } },

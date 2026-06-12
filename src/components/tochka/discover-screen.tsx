@@ -25,6 +25,8 @@ import {
   ArrowRight,
   Zap,
   Crown,
+  Eye,
+  Layers,
 } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { users, type User } from '@/lib/mock-data'
@@ -36,6 +38,20 @@ import { Input } from '@/components/ui/input'
 // ============================================
 // Mock Data
 // ============================================
+
+const FEATURED_STORIES = [
+  { id: 'fs1', title: 'Московские закаты', author: 'Алексей П.', views: 12400, gradient: 'from-amber-400 via-rose-400 to-pink-500' },
+  { id: 'fs2', title: 'Кулинарное путешествие', author: 'Валерия О.', views: 8900, gradient: 'from-emerald-400 via-teal-400 to-cyan-500' },
+  { id: 'fs3', title: 'Уличное искусство', author: 'Артём В.', views: 6700, gradient: 'from-violet-400 via-purple-400 to-fuchsia-500' },
+  { id: 'fs4', title: 'Технологии будущего', author: 'Дмитрий К.', views: 5300, gradient: 'from-blue-400 via-indigo-400 to-violet-500' },
+  { id: 'fs5', title: 'Спорт каждый день', author: 'Сергей М.', views: 4100, gradient: 'from-rose-400 via-red-400 to-orange-500' },
+]
+
+const COLLECTIONS = [
+  { id: 'c1', title: 'Лучшие фото марта', itemCount: 48, curator: 'Точка', gradient: 'from-purple-600 to-pink-500' },
+  { id: 'c2', title: 'Музыка для работы', itemCount: 32, curator: 'Ольга П.', gradient: 'from-emerald-600 to-teal-500' },
+  { id: 'c3', title: 'Рецепты выходного дня', itemCount: 24, curator: 'Валерия О.', gradient: 'from-amber-600 to-orange-500' },
+]
 
 const TRENDING_HASHTAGS = [
   { tag: '#МоскваНочью', posts: 15400, trend: '+12%', color: '#6C5CE7' },
@@ -93,6 +109,88 @@ const item = {
 }
 
 // ============================================
+// Featured Story Card
+// ============================================
+
+function FeaturedStoryCard({ story }: { story: typeof FEATURED_STORIES[0] }) {
+  return (
+    <motion.button
+      variants={item}
+      whileHover={{ y: -4, scale: 1.03 }}
+      whileTap={{ scale: 0.97 }}
+      className="shrink-0 w-[150px] relative rounded-2xl overflow-hidden shadow-md group"
+    >
+      {/* Gradient Background */}
+      <div className={cn('bg-gradient-to-br p-4 pt-8 pb-5 h-[180px] flex flex-col justify-end', story.gradient)}>
+        {/* User Avatar overlapping top */}
+        <div className="absolute top-3 left-3">
+          <div className="w-10 h-10 rounded-full border-2 border-white/80 bg-white/30 backdrop-blur-sm flex items-center justify-center text-white font-bold text-xs shadow-sm">
+            {story.author.split(' ').map(n => n[0]).join('')}
+          </div>
+        </div>
+
+        {/* Story title */}
+        <h3 className="text-white font-bold text-sm leading-tight mb-1 drop-shadow-sm">
+          {story.title}
+        </h3>
+
+        {/* Author */}
+        <p className="text-white/70 text-[10px] mb-2">{story.author}</p>
+
+        {/* View count */}
+        <div className="flex items-center gap-1 text-white/60">
+          <Eye className="size-3" />
+          <span className="text-[10px] font-medium">{formatNumber(story.views)}</span>
+        </div>
+
+        {/* Subtle hover overlay */}
+        <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors duration-200" />
+      </div>
+    </motion.button>
+  )
+}
+
+// ============================================
+// Collection Card
+// ============================================
+
+function CollectionCard({ collection }: { collection: typeof COLLECTIONS[0] }) {
+  return (
+    <motion.button
+      variants={item}
+      whileHover={{ y: -3, scale: 1.02 }}
+      whileTap={{ scale: 0.97 }}
+      className="shrink-0 w-[200px] relative rounded-2xl overflow-hidden shadow-md group"
+    >
+      {/* Gradient Background with overlay */}
+      <div className={cn('bg-gradient-to-br h-[130px] flex flex-col justify-end relative', collection.gradient)}>
+        {/* Decorative large icon */}
+        <div className="absolute top-3 right-3 opacity-20">
+          <Layers className="size-10 text-white" />
+        </div>
+
+        {/* Gradient overlay for text readability */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+
+        {/* Content */}
+        <div className="relative z-10 p-4">
+          <h3 className="text-white font-bold text-sm leading-tight mb-1">
+            {collection.title}
+          </h3>
+          <div className="flex items-center justify-between">
+            <span className="text-white/70 text-[10px]">{collection.itemCount} элементов</span>
+            <span className="text-white/60 text-[10px]">{collection.curator}</span>
+          </div>
+        </div>
+
+        {/* Subtle hover overlay */}
+        <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors duration-200 z-10" />
+      </div>
+    </motion.button>
+  )
+}
+
+// ============================================
 // Trending Hashtag Item
 // ============================================
 
@@ -125,7 +223,7 @@ function TrendingHashtagItem({ hashtag, index }: { hashtag: typeof TRENDING_HASH
 }
 
 // ============================================
-// Category Card
+// Category Card (Enhanced)
 // ============================================
 
 function CategoryCard({ category }: { category: typeof CATEGORIES[0] }) {
@@ -133,12 +231,12 @@ function CategoryCard({ category }: { category: typeof CATEGORIES[0] }) {
   return (
     <motion.button
       variants={item}
-      className="flex flex-col items-center gap-2 p-3 rounded-2xl bg-card border border-border/50 hover:border-primary/30 transition-all group min-w-[90px]"
-      whileHover={{ y: -2, scale: 1.02 }}
+      className="flex flex-col items-center gap-2.5 p-4 rounded-2xl bg-card border border-border/50 hover:border-primary/30 transition-all group min-w-[100px] shadow-md hover:shadow-lg"
+      whileHover={{ y: -3, scale: 1.04 }}
       whileTap={{ scale: 0.95 }}
     >
-      <div className={cn('w-12 h-12 rounded-xl bg-gradient-to-br flex items-center justify-center shadow-sm', category.bg)}>
-        <Icon className="size-5 text-white" />
+      <div className={cn('w-14 h-14 rounded-xl bg-gradient-to-br flex items-center justify-center shadow-sm transition-transform duration-200 group-hover:animate-pulse', category.bg)}>
+        <Icon className="size-6 text-white" />
       </div>
       <span className="text-[11px] font-medium text-center leading-tight">{category.label}</span>
     </motion.button>
@@ -277,6 +375,27 @@ export function DiscoverScreen() {
 
           {/* Scrollable Content */}
           <div className="overflow-y-auto h-[calc(100vh-120px)] pb-8">
+            {/* Featured Stories Carousel */}
+            <div className="px-4 pt-4 pb-2">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-base font-bold flex items-center gap-2">
+                  <Sparkles className="size-4 text-rose-500" />
+                  Избранные истории
+                </h2>
+                <button className="text-xs text-primary font-medium">Все</button>
+              </div>
+              <motion.div
+                variants={container}
+                initial="hidden"
+                animate="show"
+                className="flex gap-3 overflow-x-auto no-scrollbar pb-1"
+              >
+                {FEATURED_STORIES.map((story) => (
+                  <FeaturedStoryCard key={story.id} story={story} />
+                ))}
+              </motion.div>
+            </div>
+
             {/* Live Topics Section */}
             <div className="px-4 pt-4 pb-2">
               <div className="flex items-center justify-between mb-3">
@@ -310,10 +429,31 @@ export function DiscoverScreen() {
                 variants={container}
                 initial="hidden"
                 animate="show"
-                className="flex gap-2 overflow-x-auto no-scrollbar pb-1"
+                className="flex gap-3 overflow-x-auto no-scrollbar pb-1"
               >
                 {CATEGORIES.map((cat) => (
                   <CategoryCard key={cat.id} category={cat} />
+                ))}
+              </motion.div>
+            </div>
+
+            {/* Collections Section */}
+            <div className="px-4 pt-4 pb-2">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-base font-bold flex items-center gap-2">
+                  <Layers className="size-4 text-purple-500" />
+                  Коллекции
+                </h2>
+                <button className="text-xs text-primary font-medium">Все</button>
+              </div>
+              <motion.div
+                variants={container}
+                initial="hidden"
+                animate="show"
+                className="flex gap-3 overflow-x-auto no-scrollbar pb-1"
+              >
+                {COLLECTIONS.map((collection) => (
+                  <CollectionCard key={collection.id} collection={collection} />
                 ))}
               </motion.div>
             </div>

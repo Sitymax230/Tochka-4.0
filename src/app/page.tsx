@@ -38,6 +38,7 @@ import { QRProfileScreen } from '@/components/tochka/qr-profile-screen'
 import { GameCenter } from '@/components/tochka/game-center'
 import { MoodStatus } from '@/components/tochka/mood-status'
 import { DiscoverScreen } from '@/components/tochka/discover-screen'
+import { AIAssistant } from '@/components/tochka/ai-assistant'
 
 // Splash Screen Component
 function SplashScreen() {
@@ -221,6 +222,9 @@ export default function Home() {
 
       {/* Discover Screen (full-screen overlay) */}
       <DiscoverScreen />
+
+      {/* AI Assistant (full-screen overlay) */}
+      <AIAssistant />
 
       {/* Onboarding Screen (full-screen overlay, shown on first visit) */}
       <OnboardingScreen />

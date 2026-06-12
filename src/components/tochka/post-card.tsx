@@ -154,7 +154,7 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
       {/* Pinned badge */}
       {isPinned && (
         <div className="px-4 pt-2">
-          <div className="pinned-indicator">
+          <div className="pinned-indicator shadow-sm">
             <Pin className="size-3" />
             Закреплено
           </div>
@@ -237,9 +237,9 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
 
       {/* Text content */}
       {post.text && (
-        <div className="px-4 pt-2">
+        <div className="px-4 pt-3">
           <p
-            className="text-sm leading-relaxed whitespace-pre-wrap break-words text-balance cursor-pointer"
+            className="text-sm leading-[1.65] tracking-wide whitespace-pre-wrap break-words text-balance cursor-pointer"
             onClick={openPostDetail}
           >
             {displayText}
@@ -305,7 +305,7 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
               key={`reaction-${post.id}-${key}`}
               onClick={() => handleReaction(key)}
               className={cn(
-                'flex items-center gap-1 px-2.5 py-1 rounded-full text-sm transition-all duration-200 press-scale ripple-effect-enhanced',
+                'flex items-center gap-1 px-3 py-1.5 rounded-full text-sm transition-all duration-200 press-scale ripple-effect-enhanced',
                 isActive
                   ? cn(activeBg, activeColor, 'font-medium reaction-glow')
                   : 'text-muted-foreground hover:bg-muted'
@@ -329,8 +329,11 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
         })}
       </div>
 
+      {/* Separator between reactions and action row */}
+      <div className="mx-3 border-t border-border/50" />
+
       {/* Action row */}
-      <div className="flex items-center gap-1 px-3 pb-3 text-muted-foreground">
+      <div className="flex items-center gap-1 px-3 pb-3 pt-1 text-muted-foreground">
         <button
           className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors press-scale"
           onClick={openPostDetail}
@@ -342,9 +345,9 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
           <Share2 className="size-4" />
           <span>{formatNumber(post.sharesCount)}</span>
         </button>
-        <button className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors press-scale">
-          <Coins className="size-4" />
-          <span>Донат</span>
+        <button className="action-btn-hover flex items-center gap-1.5 text-xs hover:text-foreground transition-colors press-scale bg-amber-50 dark:bg-amber-500/10 px-2.5 py-1 rounded-full">
+          <Coins className="size-3.5 text-amber-500" />
+          <span className="text-amber-600 dark:text-amber-400 font-medium">Донат</span>
         </button>
       </div>
     </motion.div>

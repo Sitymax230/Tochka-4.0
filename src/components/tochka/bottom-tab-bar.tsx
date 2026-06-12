@@ -59,10 +59,11 @@ export function BottomTabBar() {
                   className="absolute inset-0 rounded-full"
                   style={{
                     background: 'conic-gradient(from 0deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7)',
+                    boxShadow: '0 0 16px 4px rgba(108, 92, 231, 0.35)',
                   }}
                   animate={{
-                    scale: [1, 1.15, 1],
-                    opacity: [0.3, 0.5, 0.3],
+                    scale: [1, 1.18, 1],
+                    opacity: [0.3, 0.55, 0.3],
                   }}
                   transition={{
                     duration: 3,

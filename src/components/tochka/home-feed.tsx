@@ -69,7 +69,7 @@ export function FeedFilterTabs() {
             key={`feed-filter-${key}`}
             onClick={() => setFeedFilter(key)}
             className={cn(
-              'shrink-0 flex items-center gap-1 h-8 px-3 rounded-full text-[13px] font-medium transition-all duration-200',
+              'shrink-0 flex items-center gap-1 h-9 px-4 rounded-full text-[13px] font-medium transition-all duration-200',
               isActive
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -119,9 +119,10 @@ function PullToRefreshIndicator({ isRefreshing }: { isRefreshing: boolean }) {
 function SectionHeader({ title, icon }: { title: string; icon?: React.ReactNode }) {
   return (
     <div className="flex items-center gap-2 pt-4 pb-2">
+      <span className="size-1.5 rounded-full bg-primary shrink-0" />
       {icon && <span className="text-primary">{icon}</span>}
-      <h2 className="text-sm font-bold text-foreground">{title}</h2>
-      <div className="flex-1 h-px bg-border" />
+      <h2 className="text-[15px] font-bold text-foreground tracking-tight">{title}</h2>
+      <div className="section-divider flex-1" />
     </div>
   )
 }
@@ -150,7 +151,7 @@ function SuggestedUsersSection() {
         {suggestedUsers.map((user, i) => (
           <motion.div
             key={`suggested-${user.id}`}
-            className="shrink-0 w-[130px] tochka-card p-3 flex flex-col items-center text-center"
+            className="shrink-0 w-[130px] tochka-card shadow-sm p-3 flex flex-col items-center text-center rounded-2xl"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
@@ -164,7 +165,7 @@ function SuggestedUsersSection() {
             <button
               onClick={() => toggleFollow(user.id)}
               className={cn(
-                'mt-2 w-full py-1 rounded-full text-[11px] font-medium transition-all duration-200',
+                'mt-2 w-full py-1 rounded-full text-[11px] font-medium transition-all duration-200 shadow-sm',
                 followedIds.has(user.id)
                   ? 'bg-muted text-muted-foreground'
                   : 'bg-primary text-primary-foreground'
@@ -474,7 +475,7 @@ function DiscoverBanner() {
     >
       <button
         onClick={() => setDiscoverOpen(true)}
-        className="w-full relative overflow-hidden rounded-2xl p-4 tochka-gradient text-white shadow-md"
+        className="w-full relative overflow-hidden rounded-2xl p-4 tochka-gradient text-white shadow-xl border border-white/20"
       >
         {/* Decorative circles */}
         <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-white/10" />

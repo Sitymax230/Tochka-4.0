@@ -26,6 +26,14 @@ const ACTIONS = [
     action: 'checkin' as const,
   },
   {
+    id: 'ai',
+    emoji: '🤖',
+    label: 'ИИ-помощник',
+    gradient: 'from-indigo-500 to-violet-600',
+    badge: 0,
+    action: 'ai' as const,
+  },
+  {
     id: 'friends',
     emoji: '👥',
     label: 'Найти друзей',
@@ -64,7 +72,7 @@ const ACTIONS = [
 // ============================================
 
 export function QuickActions() {
-  const { setCheckinOpen, setFriendsOpen, setGameCenterOpen, setAudioPlayerOpen, setActiveTab } = useAppStore()
+  const { setCheckinOpen, setFriendsOpen, setGameCenterOpen, setAudioPlayerOpen, setActiveTab, setAiAssistantOpen } = useAppStore()
 
   const handleAction = (actionId: string) => {
     switch (actionId) {
@@ -84,12 +92,15 @@ export function QuickActions() {
       case 'music':
         setAudioPlayerOpen(true)
         break
+      case 'ai':
+        setAiAssistantOpen(true)
+        break
     }
   }
 
   return (
     <div className="px-4 mb-2">
-      <div className="flex gap-2 overflow-x-auto no-scrollbar scroll-snap-x pb-1">
+      <div className="flex gap-3 overflow-x-auto no-scrollbar scroll-snap-x pb-1">
         {ACTIONS.map((action, idx) => (
           <motion.button
             key={action.id}
@@ -101,7 +112,7 @@ export function QuickActions() {
             className="shrink-0 relative"
           >
             <div className={cn(
-              'bg-gradient-to-br rounded-xl px-3 py-2.5 min-w-[100px] text-center',
+              'bg-gradient-to-br rounded-xl px-3.5 py-3 min-w-[108px] text-center shadow-md border border-white/20 backdrop-blur-sm hover:shadow-lg hover:scale-[1.03] transition-all duration-200',
               action.gradient
             )}>
               <span className="text-lg block">{action.emoji}</span>

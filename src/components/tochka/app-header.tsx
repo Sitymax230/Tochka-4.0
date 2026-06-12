@@ -166,7 +166,7 @@ export function AppHeader() {
       </AnimatePresence>
 
       {/* Right: Discover + Trending + Daily Reward + Search + Notifications */}
-      <div className="flex items-center gap-0.5">
+      <div className="flex items-center gap-1">
         <button
           onClick={() => setDiscoverOpen(true)}
           className="p-2 rounded-full hover:bg-accent/70 transition-all press-scale"
@@ -206,7 +206,7 @@ export function AppHeader() {
         </button>
         <button
           onClick={() => setNotificationsOpen(true)}
-          className="relative p-2 rounded-full hover:bg-accent/70 transition-all press-scale"
+          className="relative p-2 rounded-full hover:bg-accent/70 transition-all press-scale ring-1 ring-transparent hover:ring-primary/10"
           aria-label="Уведомления"
         >
           <Bell className="size-4.5" />

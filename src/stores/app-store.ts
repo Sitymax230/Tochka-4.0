@@ -194,6 +194,10 @@ interface AppState {
   discoverOpen: boolean;
   setDiscoverOpen: (open: boolean) => void;
 
+  // AI Assistant
+  aiAssistantOpen: boolean;
+  setAiAssistantOpen: (open: boolean) => void;
+
   // Close all overlays
   closeAllOverlays: () => void;
 }
@@ -384,6 +388,10 @@ export const useAppStore = create<AppState>((set) => ({
   discoverOpen: false,
   setDiscoverOpen: (open) => set({ discoverOpen: open }),
 
+  // AI Assistant
+  aiAssistantOpen: false,
+  setAiAssistantOpen: (open) => set({ aiAssistantOpen: open }),
+
   // Close all overlays
   closeAllOverlays: () => set({
     sideMenuOpen: false,
@@ -416,5 +424,6 @@ export const useAppStore = create<AppState>((set) => ({
     gameCenterOpen: false,
     moodStatusOpen: false,
     discoverOpen: false,
+    aiAssistantOpen: false,
   }),
 }));

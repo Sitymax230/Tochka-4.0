@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 // ============================================
 
 const WEATHER_CONDITIONS: Record<string, { gradient: string; iconBg: string }> = {
-  'Солнечно': { gradient: 'from-amber-400 via-orange-400 to-yellow-300', iconBg: 'bg-amber-300/30' },
+  'Солнечно': { gradient: 'from-amber-300 via-orange-300 to-rose-300', iconBg: 'bg-amber-300/30' },
   'Облачно': { gradient: 'from-slate-400 via-gray-400 to-slate-500', iconBg: 'bg-gray-300/30' },
   'Дождь': { gradient: 'from-slate-500 via-blue-500 to-indigo-500', iconBg: 'bg-blue-400/30' },
   'Снег': { gradient: 'from-blue-200 via-slate-200 to-white', iconBg: 'bg-blue-100/30' },
@@ -111,7 +111,7 @@ export function WeatherWidget() {
       className="mx-4 mb-2"
     >
       <div className={cn(
-        'rounded-2xl p-4 bg-gradient-to-br text-white relative overflow-hidden',
+        'rounded-2xl p-4 bg-gradient-to-br text-white relative overflow-hidden shadow-lg',
         style.gradient
       )}>
         {/* Background decorative elements */}
@@ -122,11 +122,11 @@ export function WeatherWidget() {
           {/* Top row: city + condition */}
           <div className="flex items-center justify-between">
             <div>
-              <div className="flex items-center gap-1.5 text-white/80 text-xs">
+              <div className="flex items-center gap-1.5 text-white drop-shadow-sm text-xs">
                 <MapPin className="size-3" />
                 <span>Москва</span>
               </div>
-              <p className="text-sm font-medium mt-0.5">{condition}</p>
+              <p className="text-sm font-medium mt-0.5 text-white drop-shadow-sm">{condition}</p>
             </div>
             <div className={cn('rounded-xl p-2', style.iconBg)}>
               {getAnimatedIcon(condition)}
@@ -134,13 +134,13 @@ export function WeatherWidget() {
           </div>
 
           {/* Temperature */}
-          <div className="mt-2">
-            <span className="text-4xl font-bold">{temp}°</span>
-            <span className="text-sm text-white/70 ml-2">Ощущается {feelsLike}°</span>
+          <div className="mt-3">
+            <span className="text-4xl font-bold text-white drop-shadow-sm">{temp}°</span>
+            <span className="text-sm text-white ml-2 drop-shadow-sm">Ощущается {feelsLike}°</span>
           </div>
 
           {/* Stats row */}
-          <div className="flex items-center gap-4 mt-3 text-[11px] text-white/70">
+          <div className="flex items-center gap-4 mt-4 text-[11px] text-white drop-shadow-sm">
             <span className="flex items-center gap-1">
               <Droplets className="size-3" /> {humidity}%
             </span>
@@ -153,12 +153,12 @@ export function WeatherWidget() {
           </div>
 
           {/* Hourly Forecast */}
-          <div className="flex items-center gap-3 mt-3 pt-3 border-t border-white/20">
+          <div className="flex items-center gap-4 mt-4 pt-3 border-t border-white/20">
             {FORECAST_HOURS.map((h, idx) => (
-              <div key={idx} className="flex items-center gap-1.5">
-                <span className="text-[11px] text-white/60">{h.hour}</span>
+              <div key={idx} className="flex items-center gap-2">
+                <span className="text-[11px] text-white drop-shadow-sm">{h.hour}</span>
                 <span className="text-sm">{h.icon}</span>
-                <span className="text-xs font-medium">{h.temp}°</span>
+                <span className="text-xs font-medium text-white drop-shadow-sm">{h.temp}°</span>
               </div>
             ))}
           </div>
