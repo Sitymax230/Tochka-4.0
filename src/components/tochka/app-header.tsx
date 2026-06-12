@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, Bell, ChevronDown, LayoutGrid, FileText, Video, Music, Users, MapPin, TrendingUp, Gift, X } from 'lucide-react'
+import { Search, Bell, ChevronDown, LayoutGrid, FileText, Video, Music, Users, MapPin, TrendingUp, Gift, X, Compass } from 'lucide-react'
 import { useAppStore, type FeedFilter } from '@/stores/app-store'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -43,6 +43,7 @@ export function AppHeader() {
     setNotificationsOpen,
     setTrendingOpen,
     setCheckinOpen,
+    setDiscoverOpen,
   } = useAppStore()
 
   const [isScrolled, setIsScrolled] = useState(false)
@@ -164,8 +165,15 @@ export function AppHeader() {
         )}
       </AnimatePresence>
 
-      {/* Right: Trending + Daily Reward + Search + Notifications */}
+      {/* Right: Discover + Trending + Daily Reward + Search + Notifications */}
       <div className="flex items-center gap-0.5">
+        <button
+          onClick={() => setDiscoverOpen(true)}
+          className="p-2 rounded-full hover:bg-accent/70 transition-all press-scale"
+          aria-label="Обзор"
+        >
+          <Compass className="size-4.5 text-primary" />
+        </button>
         <button
           onClick={() => setTrendingOpen(true)}
           className="p-2 rounded-full hover:bg-accent/70 transition-all press-scale"

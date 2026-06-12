@@ -37,6 +37,7 @@ import { FriendsScreen } from '@/components/tochka/friends-screen'
 import { QRProfileScreen } from '@/components/tochka/qr-profile-screen'
 import { GameCenter } from '@/components/tochka/game-center'
 import { MoodStatus } from '@/components/tochka/mood-status'
+import { DiscoverScreen } from '@/components/tochka/discover-screen'
 
 // Splash Screen Component
 function SplashScreen() {
@@ -217,6 +218,9 @@ export default function Home() {
 
       {/* Mood Status (full-screen overlay) */}
       <MoodStatus />
+
+      {/* Discover Screen (full-screen overlay) */}
+      <DiscoverScreen />
 
       {/* Onboarding Screen (full-screen overlay, shown on first visit) */}
       <OnboardingScreen />

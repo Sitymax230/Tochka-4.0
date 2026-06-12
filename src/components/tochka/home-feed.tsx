@@ -19,6 +19,7 @@ import {
   Music,
   Sparkles,
   ChevronDown,
+  ChevronRight,
 } from 'lucide-react'
 import { useAppStore, type FeedFilter } from '@/stores/app-store'
 import {
@@ -458,11 +459,53 @@ function FeedContent() {
 // Main Home Feed (content only, no shell)
 // ============================================
 
+// ============================================
+// Discover Banner
+// ============================================
+
+function DiscoverBanner() {
+  const { setDiscoverOpen } = useAppStore()
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2, duration: 0.4 }}
+      className="px-4 pt-1 pb-2"
+    >
+      <button
+        onClick={() => setDiscoverOpen(true)}
+        className="w-full relative overflow-hidden rounded-2xl p-4 tochka-gradient text-white shadow-md"
+      >
+        {/* Decorative circles */}
+        <div className="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-white/10" />
+        <div className="absolute -bottom-6 -left-6 w-20 h-20 rounded-full bg-white/5" />
+        <div className="absolute top-2 right-20 w-8 h-8 rounded-full bg-white/10" />
+
+        <div className="relative flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center backdrop-blur-sm">
+            <Sparkles className="size-5 text-white" />
+          </div>
+          <div className="flex-1">
+            <p className="font-bold text-sm">Обзор</p>
+            <p className="text-white/80 text-[11px]">Тренды, хештеги и рекомендации</p>
+          </div>
+          <ChevronRight className="size-5 text-white/60" />
+        </div>
+      </button>
+    </motion.div>
+  )
+}
+
+// ============================================
+// Main Home Feed (content only, no shell)
+// ============================================
+
 export function HomeFeed() {
   return (
     <div className="page-transition">
       <FeedFilterTabs />
       <StoriesRow />
+      <DiscoverBanner />
       <WeatherWidget />
       <QuickActions />
       <div className="px-4 space-y-4 pb-4">

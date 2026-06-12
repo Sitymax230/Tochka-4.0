@@ -1,0 +1,863 @@
+     1→'use client';
+     2→
+     3→import { useState, useEffect, useRef } from 'react';
+     4→import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion';
+     5→import {
+     6→  MessageCircle,
+     7→  Phone,
+     8→  Heart,
+     9→  Radio,
+    10→  Bookmark,
+    11→  Play,
+    12→  Pause,
+    13→  Music,
+    14→  Edit3,
+    15→  ExternalLink,
+    16→  Grid3X3,
+    17→  Film,
+    18→  Video,
+    19→  Headphones,
+    20→  ShoppingBag,
+    21→  User,
+    22→  Users2,
+    23→  X,
+    24→  QrCode,
+    25→  TrendingUp,
+    26→  Award,
+    27→  Zap,
+    28→  Eye,
+    29→  Calendar,
+    30→  BarChart3,
+    31→  Flame,
+    32→} from 'lucide-react';
+    33→import { useAppStore } from '@/stores/app-store';
+    34→import {
+    35→  shopProducts,
+    36→  audioTracks,
+    37→  users,
+    38→  type ShopProduct,
+    39→  type AudioTrack,
+    40→} from '@/lib/mock-data';
+    41→import {
+    42→  cn,
+    43→  formatNumber,
+    44→  getKodexLevelProgress,
+    45→  formatPrice,
+    46→  formatDuration,
+    47→} from '@/lib/utils-tochka';
+    48→import { KodexBadge } from '@/components/tochka/kodex-badge';
+    49→import { Button } from '@/components/ui/button';
+    50→import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+    51→import { Progress } from '@/components/ui/progress';
+    52→import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+    53→import { Input } from '@/components/ui/input';
+    54→import { Label } from '@/components/ui/label';
+    55→import {
+    56→  Dialog,
+    57→  DialogContent,
+    58→  DialogHeader,
+    59→  DialogTitle,
+    60→  DialogTrigger,
+    61→} from '@/components/ui/dialog';
+    62→
+    63→const PROFILE_TABS = ['Посты', 'Клипы', 'Видео', 'Аудио', 'Товары', 'О себе'] as const;
+    64→type ProfileTab = (typeof PROFILE_TABS)[number];
+    65→
+    66→// ============================================
+    67→// Animated Counter Component
+    68→// ============================================
+    69→
+    70→function AnimatedCounter({ value, label }: { value: number; label: string }) {
+    71→  const [displayValue, setDisplayValue] = useState(0);
+    72→  const [hasAnimated, setHasAnimated] = useState(false);
+    73→  const ref = useRef<HTMLDivElement>(null);
+    74→
+    75→  useEffect(() => {
+    76→    if (hasAnimated) return;
+    77→
+    78→    const observer = new IntersectionObserver(
+    79→      ([entry]) => {
+    80→        if (entry.isIntersecting && !hasAnimated) {
+    81→          setHasAnimated(true);
+    82→          const duration = 800;
+    83→          const startTime = Date.now();
+    84→
+    85→          const animate = () => {
+    86→            const elapsed = Date.now() - startTime;
+    87→            const progress = Math.min(elapsed / duration, 1);
+    88→            // Ease out cubic
+    89→            const eased = 1 - Math.pow(1 - progress, 3);
+    90→            setDisplayValue(Math.floor(eased * value));
+    91→
+    92→            if (progress < 1) {
+    93→              requestAnimationFrame(animate);
+    94→            } else {
+    95→              setDisplayValue(value);
+    96→            }
+    97→          };
+    98→
+    99→          requestAnimationFrame(animate);
+   100→        }
+   101→      },
+   102→      { threshold: 0.5 }
+   103→    );
+   104→
+   105→    if (ref.current) observer.observe(ref.current);
+   106→    return () => observer.disconnect();
+   107→  }, [value, hasAnimated]);
+   108→
+   109→  return (
+   110→    <button
+   111→      ref={ref}
+   112→      className="flex flex-col items-center p-2 stats-counter-hover"
+   113→    >
+   114→      <motion.span
+   115→        className="text-base font-bold counter-animated"
+   116→        key={displayValue}
+   117→        initial={{ y: -4, opacity: 0 }}
+   118→        animate={{ y: 0, opacity: 1 }}
+   119→        transition={{ duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
+   120→      >
+   121→        {formatNumber(displayValue)}
+   122→      </motion.span>
+   123→      <span className="text-[10px] text-muted-foreground leading-tight text-center">
+   124→        {label}
+   125→      </span>
+   126→    </button>
+   127→  );
+   128→}
+   129→
+   130→export function ProfileScreen() {
+   131→  const { currentUser, setQRProfileOpen, setFriendsOpen } = useAppStore();
+   132→  const [activeTab, setActiveTab] = useState<string>('Посты');
+   133→  const [isBookmarked, setIsBookmarked] = useState(false);
+   134→
+   135→  const kodexProgress = getKodexLevelProgress(currentUser.kodexPoints);
+   136→
+   137→  // Parallax scroll effect
+   138→  const containerRef = useRef<HTMLDivElement>(null);
+   139→  const { scrollY } = useScroll({ container: containerRef });
+   140→  const bannerScale = useTransform(scrollY, [0, 100], [1, 1.2]);
+   141→  const bannerTranslate = useTransform(scrollY, [0, 100], [0, -20]);
+   142→
+   143→  return (
+   144→    <div ref={containerRef} className="w-full h-full overflow-y-auto no-scrollbar bg-background">
+   145→      <div className="min-h-full flex flex-col">
+   146→        {/* Profile Header with Parallax Banner */}
+   147→        <div className="relative">
+   148→          {/* Banner with parallax */}
+   149→          <motion.div
+   150→            className="h-[120px] w-full tochka-gradient-animated relative overflow-hidden"
+   151→            style={{ scale: bannerScale, y: bannerTranslate }}
+   152→          >
+   153→            <div className="absolute inset-0 bg-gradient-to-r from-[#6C5CE7]/80 to-[#a29bfe]/80" />
+   154→            <div className="absolute inset-0 opacity-10">
+   155→              <div
+   156→                className="w-full h-full"
+   157→                style={{
+   158→                  backgroundImage:
+   159→                    'radial-gradient(circle at 20% 50%, rgba(255,255,255,0.3) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(255,255,255,0.2) 0%, transparent 40%)',
+   160→                }}
+   161→              />
+   162→            </div>
+   163→            {/* Parallax overlay gradient */}
+   164→            <div className="parallax-header-overlay" />
+   165→          </motion.div>
+   166→
+   167→          {/* Avatar - overlapping banner */}
+   168→          <div className="absolute -bottom-10 left-4">
+   169→            <div className="rounded-full p-[3px] bg-background">
+   170→              <Avatar className="w-20 h-20 border-[3px] border-[#6C5CE7]">
+   171→                <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+   172→                <AvatarFallback className="text-xl font-bold bg-[#6C5CE7]/10 text-[#6C5CE7]">
+   173→                  {currentUser.name[0]}
+   174→                </AvatarFallback>
+   175→              </Avatar>
+   176→            </div>
+   177→          </div>
+   178→        </div>
+   179→
+   180→        {/* Name & Username */}
+   181→        <div className="px-4 pt-12 pb-2">
+   182→          <h1 className="text-xl font-bold">{currentUser.name}</h1>
+   183→          <p className="text-[15px] text-muted-foreground">@{currentUser.username}</p>
+   184→        </div>
+   185→
+   186→        {/* Kodex Level Badge */}
+   187→        <div className="px-4 pb-2">
+   188→          <KodexBadge level={currentUser.kodexLevel} size="md" />
+   189→        </div>
+   190→
+   191→        {/* Kodex Progress Bar - Gradient with animated fill */}
+   192→        <div className="px-4 pb-3">
+   193→          <div className="w-full">
+   194→            <div className="kodex-progress-gradient">
+   195→              <div
+   196→                className="fill"
+   197→                style={{ width: `${kodexProgress.percentage}%` }}
+   198→              />
+   199→            </div>
+   200→            <div className="flex items-center justify-between mt-1">
+   201→              <p className="text-[11px] text-muted-foreground">
+   202→                {currentUser.kodexPoints} / {kodexProgress.next} очков
+   203→              </p>
+   204→              <motion.span
+   205→                className="text-[11px] font-medium text-primary"
+   206→                initial={{ opacity: 0, x: -5 }}
+   207→                animate={{ opacity: 1, x: 0 }}
+   208→                transition={{ delay: 0.5, duration: 0.3 }}
+   209→              >
+   210→                {kodexProgress.percentage}%
+   211→              </motion.span>
+   212→            </div>
+   213→          </div>
+   214→        </div>
+   215→
+   216→        {/* Action Buttons */}
+   217→        <div className="px-4 pb-3">
+   218→          <div className="flex gap-2">
+   219→            <Button variant="outline" size="sm" className="flex-1 h-8 text-xs">
+   220→              <MessageCircle className="w-3.5 h-3.5" />
+   221→              Написать
+   222→            </Button>
+   223→            <Button variant="outline" size="sm" className="flex-1 h-8 text-xs">
+   224→              <Phone className="w-3.5 h-3.5" />
+   225→              Позвонить
+   226→            </Button>
+   227→            <Button variant="default" size="sm" className="flex-1 h-8 text-xs">
+   228→              <Heart className="w-3.5 h-3.5" />
+   229→              Донат
+   230→            </Button>
+   231→            <Button
+   232→              size="sm"
+   233→              className="flex-1 h-8 text-xs bg-[#6C5CE7] hover:bg-[#6C5CE7]/90"
+   234→            >
+   235→              <Radio className="w-3.5 h-3.5" />
+   236→              Маяк
+   237→            </Button>
+   238→          </div>
+   239→        </div>
+   240→
+   241→        {/* Stats Row with Animated Counters */}
+   242→        <div className="px-4 pb-4">
+   243→          <div className="grid grid-cols-4 gap-1">
+   244→            {[
+   245→              { value: currentUser.followers, label: 'Подписчики' },
+   246→              { value: currentUser.following, label: 'Подписки' },
+   247→              { value: currentUser.kodexPoints, label: 'Очки Кодекса' },
+   248→              { value: 24, label: 'Донаты' },
+   249→            ].map((stat) => (
+   250→              <AnimatedCounter
+   251→                key={stat.label}
+   252→                value={stat.value}
+   253→                label={stat.label}
+   254→              />
+   255→            ))}
+   256→          </div>
+   257→        </div>
+   258→
+   259→        {/* Weekly Activity Heatmap */}
+   260→        <div className="px-4 pb-4">
+   261→          <WeeklyActivityHeatmap />
+   262→        </div>
+   263→
+   264→        {/* Quick Stats Dashboard */}
+   265→        <div className="px-4 pb-4">
+   266→          <QuickStatsDashboard />
+   267→        </div>
+   268→
+   269→        {/* Content Tabs */}
+   270→        <div className="flex-1 px-4 pb-4">
+   271→          <Tabs value={activeTab} onValueChange={setActiveTab}>
+   272→            <div className="w-full overflow-x-auto no-scrollbar -mx-4 px-4">
+   273→              <TabsList className="w-full bg-transparent gap-0 p-0 h-auto">
+   274→                {PROFILE_TABS.map((tab) => (
+   275→                  <TabsTrigger
+   276→                    key={`profile-tab-${tab}`}
+   277→                    value={tab}
+   278→                    className={cn(
+   279→                      'flex-1 min-w-[60px] px-2 py-2.5 text-xs font-medium rounded-none border-b-2 border-transparent transition-all data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-[#6C5CE7] data-[state=active]:text-[#6C5CE7] text-muted-foreground hover:text-foreground'
+   280→                    )}
+   281→                  >
+   282→                    {tab === 'Посты' && <Grid3X3 className="w-3.5 h-3.5 mr-1" />}
+   283→                    {tab === 'Клипы' && <Film className="w-3.5 h-3.5 mr-1" />}
+   284→                    {tab === 'Видео' && <Video className="w-3.5 h-3.5 mr-1" />}
+   285→                    {tab === 'Аудио' && <Headphones className="w-3.5 h-3.5 mr-1" />}
+   286→                    {tab === 'Товары' && <ShoppingBag className="w-3.5 h-3.5 mr-1" />}
+   287→                    {tab === 'О себе' && <User className="w-3.5 h-3.5 mr-1" />}
+   288→                    {tab}
+   289→                  </TabsTrigger>
+   290→                ))}
+   291→              </TabsList>
+   292→            </div>
+   293→
+   294→            <AnimatePresence mode="wait">
+   295→              <motion.div
+   296→                key={`profile-content-${activeTab}`}
+   297→                initial={{ opacity: 0, x: 10 }}
+   298→                animate={{ opacity: 1, x: 0 }}
+   299→                exit={{ opacity: 0, x: -10 }}
+   300→                transition={{ duration: 0.2, ease: 'easeOut' }}
+   301→              >
+   302→                <TabsContent value="Посты" className="mt-4">
+   303→                  <PostsGrid />
+   304→                </TabsContent>
+   305→
+   306→                <TabsContent value="Клипы" className="mt-4">
+   307→                  <ClipsGrid />
+   308→                </TabsContent>
+   309→
+   310→                <TabsContent value="Видео" className="mt-4">
+   311→                  <VideoList />
+   312→                </TabsContent>
+   313→
+   314→                <TabsContent value="Аудио" className="mt-4">
+   315→                  <AudioList />
+   316→                </TabsContent>
+   317→
+   318→                <TabsContent value="Товары" className="mt-4">
+   319→                  <ProductsGrid />
+   320→                </TabsContent>
+   321→
+   322→                <TabsContent value="О себе" className="mt-4">
+   323→                  <AboutSection />
+   324→                </TabsContent>
+   325→              </motion.div>
+   326→            </AnimatePresence>
+   327→          </Tabs>
+   328→        </div>
+   329→
+   330→        {/* Footer */}
+   331→        <div className="px-4 pb-6 pt-2 border-t mt-auto">
+   332→          <div className="flex gap-2">
+   333→            {/* Share Profile with QR */}
+   334→            <Button
+   335→              variant="outline"
+   336→              className="flex-1 h-9 text-sm"
+   337→              onClick={() => { setQRProfileOpen(true) }}
+   338→            >
+   339→              <QrCode className="w-4 h-4" />
+   340→              QR-код
+   341→            </Button>
+   342→
+   343→            <Button
+   344→              variant={isBookmarked ? 'default' : 'outline'}
+   345→              className={cn(
+   346→                'h-9 text-sm',
+   347→                isBookmarked && 'bg-[#6C5CE7] hover:bg-[#6C5CE7]/90'
+   348→              )}
+   349→              onClick={() => setIsBookmarked(!isBookmarked)}
+   350→            >
+   351→              <Bookmark
+   352→                className={cn('w-4 h-4', isBookmarked && 'fill-current')}
+   353→              />
+   354→              {isBookmarked ? 'В избранном' : 'В избранное'}
+   355→            </Button>
+   356→
+   357→            <Button
+   358→              variant="outline"
+   359→              className="h-9 text-sm"
+   360→              onClick={() => { setFriendsOpen(true) }}
+   361→            >
+   362→              <Users2 className="w-4 h-4" />
+   363→              Друзья
+   364→            </Button>
+   365→          </div>
+   366→        </div>
+   367→      </div>
+   368→    </div>
+   369→  );
+   370→}
+   371→
+   372→// --- Weekly Activity Heatmap ---
+   373→
+   374→function WeeklyActivityHeatmap() {
+   375→  // Generate 7 weeks x 7 days of mock activity data
+   376→  const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+   377→  const activityData = Array.from({ length: 49 }, (_, i) => {
+   378→    const seed = (i * 7 + 3) % 13
+   379→    if (seed < 3) return 0 // no activity
+   380→    if (seed < 6) return 1 // low
+   381→    if (seed < 9) return 2 // medium
+   382→    if (seed < 11) return 3 // high
+   383→    return 4 // very high
+   384→  })
+   385→
+   386→  const getColor = (level: number) => {
+   387→    switch (level) {
+   388→      case 0: return 'bg-muted/30'
+   389→      case 1: return 'bg-[#6C5CE7]/20'
+   390→      case 2: return 'bg-[#6C5CE7]/40'
+   391→      case 3: return 'bg-[#6C5CE7]/65'
+   392→      case 4: return 'bg-[#6C5CE7]'
+   393→      default: return 'bg-muted/30'
+   394→    }
+   395→  }
+   396→
+   397→  const totalActive = activityData.filter(d => d > 0).length
+   398→  const streak = 12 // mock streak
+   399→
+   400→  return (
+   401→    <motion.div
+   402→      initial={{ opacity: 0, y: 10 }}
+   403→      animate={{ opacity: 1, y: 0 }}
+   404→      transition={{ duration: 0.4 }}
+   405→      className="tochka-card p-4"
+   406→    >
+   407→      <div className="flex items-center justify-between mb-3">
+   408→        <div className="flex items-center gap-2">
+   409→          <Calendar className="size-4 text-primary" />
+   410→          <h3 className="text-sm font-bold">Активность</h3>
+   411→        </div>
+   412→        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+   413→          <span className="flex items-center gap-1">
+   414→            <Flame className="size-3 text-orange-500" />
+   415→            {streak} дней подряд
+   416→          </span>
+   417→        </div>
+   418→      </div>
+   419→
+   420→      {/* Day labels */}
+   421→      <div className="flex gap-[3px] mb-1">
+   422→        <div className="w-5" />
+   423→        {['4н', '3н', '2н', '1н', ''].map((label, i) => (
+   424→          <div key={`week-label-${i}`} className="flex-1 text-center text-[8px] text-muted-foreground/50">
+   425→            {label}
+   426→          </div>
+   427→        ))}
+   428→      </div>
+   429→
+   430→      {/* Heatmap grid */}
+   431→      <div className="flex gap-[3px]">
+   432→        {/* Day labels */}
+   433→        <div className="flex flex-col gap-[3px]">
+   434→          {days.map((day, i) => (
+   435→            <div key={`day-label-${i}`} className="size-[11px] flex items-center justify-center text-[7px] text-muted-foreground/50">
+   436→              {i % 2 === 0 ? day : ''}
+   437→            </div>
+   438→          ))}
+   439→        </div>
+   440→
+   441→        {/* Activity squares - 7 columns (weeks) x 7 rows (days) */}
+   442→        {Array.from({ length: 7 }, (_, weekIdx) => (
+   443→          <div key={`week-${weekIdx}`} className="flex flex-col gap-[3px] flex-1">
+   444→            {Array.from({ length: 7 }, (_, dayIdx) => {
+   445→              const idx = weekIdx * 7 + dayIdx
+   446→              const level = activityData[idx]
+   447→              return (
+   448→                <motion.div
+   449→                  key={`cell-${idx}`}
+   450→                  initial={{ scale: 0, opacity: 0 }}
+   451→                  animate={{ scale: 1, opacity: 1 }}
+   452→                  transition={{ delay: idx * 0.008, duration: 0.2 }}
+   453→                  className={cn(
+   454→                    'size-[11px] rounded-[2px] transition-colors cursor-pointer hover:ring-1 hover:ring-primary/50',
+   455→                    getColor(level)
+   456→                  )}
+   457→                  title={`Активность: ${level > 0 ? `уровень ${level}` : 'нет'}`}
+   458→                />
+   459→              )
+   460→            })}
+   461→          </div>
+   462→        ))}
+   463→      </div>
+   464→
+   465→      {/* Legend */}
+   466→      <div className="flex items-center justify-end gap-1 mt-2">
+   467→        <span className="text-[8px] text-muted-foreground/50">Меньше</span>
+   468→        {[0, 1, 2, 3, 4].map(level => (
+   469→          <div key={`legend-${level}`} className={cn('size-[8px] rounded-[1px]', getColor(level))} />
+   470→        ))}
+   471→        <span className="text-[8px] text-muted-foreground/50">Больше</span>
+   472→      </div>
+   473→
+   474→      {/* Stats summary */}
+   475→      <div className="flex gap-3 mt-3 pt-3 border-t border-border/50">
+   476→        <div className="flex-1 text-center">
+   477→          <p className="text-sm font-bold text-primary">{totalActive}</p>
+   478→          <p className="text-[9px] text-muted-foreground">активных дней</p>
+   479→        </div>
+   480→        <div className="flex-1 text-center">
+   481→          <p className="text-sm font-bold">{streak}</p>
+   482→          <p className="text-[9px] text-muted-foreground">серия дней</p>
+   483→        </div>
+   484→        <div className="flex-1 text-center">
+   485→          <p className="text-sm font-bold">47</p>
+   486→          <p className="text-[9px] text-muted-foreground">постов за 7 недель</p>
+   487→        </div>
+   488→      </div>
+   489→    </motion.div>
+   490→  )
+   491→}
+   492→
+   493→// --- Quick Stats Dashboard ---
+   494→
+   495→function QuickStatsDashboard() {
+   496→  const stats = [
+   497→    { icon: Eye, label: 'Просмотры', value: '24.5K', trend: '+12%', color: '#6C5CE7' },
+   498→    { icon: Heart, label: 'Реакции', value: '3.2K', trend: '+8%', color: '#ef4444' },
+   499→    { icon: TrendingUp, label: 'Охват', value: '18.7K', trend: '+23%', color: '#10b981' },
+   500→    { icon: BarChart3, label: 'Вовлечённость', value: '4.8%', trend: '+2%', color: '#f59e0b' },
+   501→  ]
+   502→
+   503→  return (
+   504→    <motion.div
+   505→      initial={{ opacity: 0, y: 10 }}
+   506→      animate={{ opacity: 1, y: 0 }}
+   507→      transition={{ duration: 0.4, delay: 0.1 }}
+   508→      className="tochka-card p-4"
+   509→    >
+   510→      <div className="flex items-center gap-2 mb-3">
+   511→        <Zap className="size-4 text-primary" />
+   512→        <h3 className="text-sm font-bold">Статистика за месяц</h3>
+   513→      </div>
+   514→
+   515→      <div className="grid grid-cols-2 gap-2">
+   516→        {stats.map((stat, idx) => (
+   517→          <motion.div
+   518→            key={`stat-${idx}`}
+   519→            initial={{ opacity: 0, scale: 0.9 }}
+   520→            animate={{ opacity: 1, scale: 1 }}
+   521→            transition={{ delay: 0.1 + idx * 0.05 }}
+   522→            className="relative p-3 rounded-xl bg-muted/30 border border-border/50 overflow-hidden"
+   523→          >
+   524→            {/* Subtle background decoration */}
+   525→            <div
+   526→              className="absolute top-0 right-0 w-12 h-12 rounded-full opacity-10"
+   527→              style={{ background: stat.color, transform: 'translate(30%, -30%)' }}
+   528→            />
+   529→            <div className="relative">
+   530→              <div className="flex items-center justify-between mb-1.5">
+   531→                <stat.icon className="size-4" style={{ color: stat.color }} />
+   532→                <span className="text-[10px] font-medium text-green-500 bg-green-500/10 px-1.5 py-0.5 rounded-full">
+   533→                  {stat.trend}
+   534→                </span>
+   535→              </div>
+   536→              <p className="text-lg font-bold">{stat.value}</p>
+   537→              <p className="text-[10px] text-muted-foreground">{stat.label}</p>
+   538→            </div>
+   539→          </motion.div>
+   540→        ))}
+   541→      </div>
+   542→
+   543→      {/* Mini bar chart */}
+   544→      <div className="mt-3 pt-3 border-t border-border/50">
+   545→        <div className="flex items-center gap-2 mb-2">
+   546→          <Award className="size-3 text-primary" />
+   547→          <span className="text-[11px] font-medium text-muted-foreground">Активность по дням</span>
+   548→        </div>
+   549→        <div className="flex items-end gap-[3px] h-10">
+   550→          {[35, 52, 78, 45, 90, 65, 40, 85, 72, 55, 68, 92, 48, 60, 75, 88, 42, 70, 55, 82, 95, 63, 50, 78, 86, 58, 72, 45, 68, 80].map((val, i) => (
+   551→            <motion.div
+   552→              key={`bar-${i}`}
+   553→              initial={{ height: 0 }}
+   554→              animate={{ height: `${(val / 100) * 100}%` }}
+   555→              transition={{ delay: i * 0.02, duration: 0.3 }}
+   556→              className="flex-1 rounded-t-sm min-w-[2px]"
+   557→              style={{
+   558→                background: val > 80 ? '#6C5CE7' : val > 50 ? 'rgba(108, 92, 231, 0.5)' : 'rgba(108, 92, 231, 0.2)',
+   559→              }}
+   560→            />
+   561→          ))}
+   562→        </div>
+   563→      </div>
+   564→    </motion.div>
+   565→  )
+   566→}
+   567→
+   568→// --- Tab Content Components ---
+   569→
+   570→function PostsGrid() {
+   571→  const postColors = [
+   572→    'from-violet-500/30 to-purple-600/30',
+   573→    'from-rose-500/30 to-pink-600/30',
+   574→    'from-amber-500/30 to-orange-600/30',
+   575→    'from-emerald-500/30 to-teal-600/30',
+   576→    'from-sky-500/30 to-blue-600/30',
+   577→    'from-fuchsia-500/30 to-pink-600/30',
+   578→    'from-lime-500/30 to-green-600/30',
+   579→    'from-cyan-500/30 to-teal-600/30',
+   580→    'from-red-500/30 to-rose-600/30',
+   581→  ];
+   582→
+   583→  return (
+   584→    <div className="grid grid-cols-3 gap-1.5">
+   585→      {postColors.map((color, i) => (
+   586→        <motion.div
+   587→          key={`post-grid-${i}`}
+   588→          whileHover={{ scale: 1.03 }}
+   589→          whileTap={{ scale: 0.97 }}
+   590→          className={`aspect-square rounded-lg bg-gradient-to-br ${color} flex items-center justify-center cursor-pointer relative overflow-hidden`}
+   591→        >
+   592→          <Grid3X3 className="w-5 h-5 text-white/40" />
+   593→          {i === 0 && (
+   594→            <div className="absolute bottom-1 left-1 flex items-center gap-0.5 text-[9px] text-white/70 bg-black/30 px-1 rounded">
+   595→              <Grid3X3 className="w-2.5 h-2.5" />2
+   596→            </div>
+   597→          )}
+   598→        </motion.div>
+   599→      ))}
+   600→    </div>
+   601→  );
+   602→}
+   603→
+   604→function ClipsGrid() {
+   605→  const clipColors = [
+   606→    'from-rose-500/40 to-red-600/40',
+   607→    'from-violet-500/40 to-purple-600/40',
+   608→    'from-amber-500/40 to-yellow-600/40',
+   609→    'from-emerald-500/40 to-green-600/40',
+   610→    'from-sky-500/40 to-cyan-600/40',
+   611→    'from-fuchsia-500/40 to-pink-600/40',
+   612→  ];
+   613→
+   614→  return (
+   615→    <div className="grid grid-cols-3 gap-1.5">
+   616→      {clipColors.map((color, i) => (
+   617→        <motion.div
+   618→          key={`clip-grid-${i}`}
+   619→          whileHover={{ scale: 1.03 }}
+   620→          whileTap={{ scale: 0.97 }}
+   621→          className={`aspect-[3/4] rounded-lg bg-gradient-to-br ${color} flex items-center justify-center cursor-pointer relative overflow-hidden`}
+   622→        >
+   623→          <div className="w-8 h-8 rounded-full bg-black/30 flex items-center justify-center backdrop-blur-sm">
+   624→            <Play className="w-4 h-4 text-white fill-white" />
+   625→          </div>
+   626→          <div className="absolute bottom-1 left-1 text-[9px] text-white/70 bg-black/30 px-1 rounded">
+   627→            0:{15 + i * 8}
+   628→          </div>
+   629→        </motion.div>
+   630→      ))}
+   631→    </div>
+   632→  );
+   633→}
+   634→
+   635→function VideoList() {
+   636→  const videoColors = [
+   637→    'from-violet-600/40 to-indigo-700/40',
+   638→    'from-rose-600/40 to-red-700/40',
+   639→    'from-amber-600/40 to-orange-700/40',
+   640→  ];
+   641→
+   642→  const videoTitles = [
+   643→    'Фотосъёмка в центре Москвы',
+   644→    'Обзор новых функций Точки',
+   645→    'День из жизни контент-мейкера',
+   646→  ];
+   647→
+   648→  return (
+   649→    <div className="space-y-3">
+   650→      {videoColors.map((color, i) => (
+   651→        <motion.div
+   652→          key={`video-item-${i}`}
+   653→          whileHover={{ scale: 1.01 }}
+   654→          className="rounded-xl bg-gradient-to-br aspect-video flex items-center justify-center cursor-pointer relative overflow-hidden"
+   655→          style={{
+   656→            background: `linear-gradient(135deg, var(--tw-gradient-stops))`,
+   657→          }}
+   658→        >
+   659→          <div className={`absolute inset-0 bg-gradient-to-br ${color}`} />
+   660→          <div className="relative w-12 h-12 rounded-full bg-black/30 flex items-center justify-center backdrop-blur-sm">
+   661→            <Play className="w-6 h-6 text-white fill-white" />
+   662→          </div>
+   663→          <div className="absolute bottom-2 left-2 right-2">
+   664→            <p className="text-xs font-medium text-white drop-shadow-md">
+   665→              {videoTitles[i]}
+   666→            </p>
+   667→            <p className="text-[10px] text-white/60">
+   668→              {Math.floor(Math.random() * 10 + 1)}:{(i * 24 + 15).toString().padStart(2, '0')}
+   669→            </p>
+   670→          </div>
+   671→        </motion.div>
+   672→      ))}
+   673→    </div>
+   674→  );
+   675→}
+   676→
+   677→function AudioList() {
+   678→  const [playingId, setPlayingId] = useState<string | null>(null);
+   679→
+   680→  return (
+   681→    <div className="space-y-2">
+   682→      {audioTracks.slice(0, 5).map((track) => (
+   683→        <motion.div
+   684→          key={track.id}
+   685→          whileHover={{ backgroundColor: 'var(--muted)' }}
+   686→          className="flex items-center gap-3 p-2 rounded-xl cursor-pointer transition-colors"
+   687→          onClick={() => setPlayingId(playingId === track.id ? null : track.id)}
+   688→        >
+   689→          <div className="w-10 h-10 rounded-lg bg-[#6C5CE7]/10 flex items-center justify-center shrink-0">
+   690→            {playingId === track.id ? (
+   691→              <Pause className="w-4 h-4 text-[#6C5CE7]" />
+   692→            ) : (
+   693→              <Play className="w-4 h-4 text-[#6C5CE7] fill-[#6C5CE7]" />
+   694→            )}
+   695→          </div>
+   696→          <div className="flex-1 min-w-0">
+   697→            <p className="text-sm font-medium truncate">{track.title}</p>
+   698→            <p className="text-xs text-muted-foreground truncate">{track.author}</p>
+   699→          </div>
+   700→          <span className="text-[11px] text-muted-foreground shrink-0">
+   701→            {formatDuration(track.duration)}
+   702→          </span>
+   703→        </motion.div>
+   704→      ))}
+   705→    </div>
+   706→  );
+   707→}
+   708→
+   709→function ProductsGrid() {
+   710→  return (
+   711→    <div className="grid grid-cols-2 gap-3">
+   712→      {shopProducts.slice(0, 4).map((product) => (
+   713→        <ProductCard key={product.id} product={product} />
+   714→      ))}
+   715→    </div>
+   716→  );
+   717→}
+   718→
+   719→function ProductCard({ product }: { product: ShopProduct }) {
+   720→  return (
+   721→    <motion.div
+   722→      whileHover={{ scale: 1.02 }}
+   723→      className="rounded-xl border border-border overflow-hidden bg-card"
+   724→    >
+   725→      <div className="aspect-square bg-gradient-to-br from-[#6C5CE7]/10 to-[#a29bfe]/10 flex items-center justify-center">
+   726→        <ShoppingBag className="w-8 h-8 text-[#6C5CE7]/30" />
+   727→      </div>
+   728→      <div className="p-2">
+   729→        <p className="text-xs font-medium line-clamp-2 leading-tight">{product.title}</p>
+   730→        <div className="flex items-center gap-1 mt-1">
+   731→          <span className="text-xs font-bold">{formatPrice(product.price)}</span>
+   732→        </div>
+   733→        <div className="flex items-center gap-0.5 mt-0.5">
+   734→          <span className="text-[10px] text-muted-foreground">
+   735→            или {product.pricePoints} очков
+   736→          </span>
+   737→        </div>
+   738→      </div>
+   739→    </motion.div>
+   740→  );
+   741→}
+   742→
+   743→function AboutSection() {
+   744→  const { currentUser, setQRProfileOpen, setFriendsOpen } = useAppStore();
+   745→  const userData = users.find((u) => u.id === currentUser.id);
+   746→  const [editOpen, setEditOpen] = useState(false);
+   747→  const [editName, setEditName] = useState(currentUser.name);
+   748→  const [editBio, setEditBio] = useState(userData?.bio || '');
+   749→
+   750→  return (
+   751→    <div className="space-y-4">
+   752→      {/* Bio */}
+   753→      <div>
+   754→        <h3 className="text-sm font-semibold mb-1">О себе</h3>
+   755→        <p className="text-sm text-muted-foreground">{userData?.bio || currentUser.name}</p>
+   756→      </div>
+   757→
+   758→      {/* Interests */}
+   759→      <div>
+   760→        <h3 className="text-sm font-semibold mb-2">Интересы</h3>
+   761→        <div className="flex flex-wrap gap-1.5">
+   762→          {(userData?.interests || ['контент', 'фото']).map((interest, intIdx) => (
+   763→            <span
+   764→              key={`interest-${intIdx}-${interest}`}
+   765→              className="px-2.5 py-1 rounded-full text-xs bg-[#6C5CE7]/10 text-[#6C5CE7] font-medium"
+   766→            >
+   767→              {interest}
+   768→            </span>
+   769→          ))}
+   770→        </div>
+   771→      </div>
+   772→
+   773→      {/* Skills */}
+   774→      <div>
+   775→        <h3 className="text-sm font-semibold mb-2">Навыки</h3>
+   776→        <div className="flex flex-wrap gap-1.5">
+   777→          {['Фотография', 'Монтаж видео', 'Написание текстов', 'Стриминг'].map((skill, skillIdx) => (
+   778→            <span
+   779→              key={`skill-${skillIdx}-${skill}`}
+   780→              className="px-2.5 py-1 rounded-full text-xs bg-muted text-muted-foreground font-medium"
+   781→            >
+   782→              {skill}
+   783→            </span>
+   784→          ))}
+   785→        </div>
+   786→      </div>
+   787→
+   788→      {/* Links */}
+   789→      <div>
+   790→        <h3 className="text-sm font-semibold mb-2">Ссылки</h3>
+   791→        <div className="space-y-1.5">
+   792→          {['t.me/alexey_p', 'instagram.com/alexey_p', 'youtube.com/@alexey'].map((link, linkIdx) => (
+   793→            <div
+   794→              key={`link-${linkIdx}-${link}`}
+   795→              className="flex items-center gap-2 text-sm text-[#6C5CE7] cursor-pointer hover:underline"
+   796→            >
+   797→              <ExternalLink className="w-3.5 h-3.5" />
+   798→              {link}
+   799→            </div>
+   800→          ))}
+   801→        </div>
+   802→      </div>
+   803→
+   804→      {/* Edit Profile Button with Dialog */}
+   805→      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+   806→        <DialogTrigger asChild>
+   807→          <Button variant="outline" className="w-full mt-2">
+   808→            <Edit3 className="w-4 h-4" />
+   809→            Редактировать профиль
+   810→          </Button>
+   811→        </DialogTrigger>
+   812→        <DialogContent className="sm:max-w-[400px]">
+   813→          <DialogHeader>
+   814→            <DialogTitle>Редактировать профиль</DialogTitle>
+   815→          </DialogHeader>
+   816→          <div className="space-y-4 py-2">
+   817→            {/* Avatar edit */}
+   818→            <div className="flex items-center gap-3">
+   819→              <Avatar className="w-16 h-16">
+   820→                <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+   821→                <AvatarFallback>{currentUser.name[0]}</AvatarFallback>
+   822→              </Avatar>
+   823→              <Button variant="outline" size="sm" className="text-xs">
+   824→                Изменить фото
+   825→              </Button>
+   826→            </div>
+   827→
+   828→            {/* Name */}
+   829→            <div className="space-y-1.5">
+   830→              <Label htmlFor="edit-name" className="text-xs font-medium">Имя</Label>
+   831→              <Input
+   832→                id="edit-name"
+   833→                value={editName}
+   834→                onChange={(e) => setEditName(e.target.value)}
+   835→                className="h-9 text-sm"
+   836→              />
+   837→            </div>
+   838→
+   839→            {/* Bio */}
+   840→            <div className="space-y-1.5">
+   841→              <Label htmlFor="edit-bio" className="text-xs font-medium">О себе</Label>
+   842→              <Input
+   843→                id="edit-bio"
+   844→                value={editBio}
+   845→                onChange={(e) => setEditBio(e.target.value)}
+   846→                className="h-9 text-sm"
+   847→              />
+   848→            </div>
+   849→
+   850→            {/* Save button */}
+   851→            <Button
+   852→              className="w-full bg-[#6C5CE7] hover:bg-[#6C5CE7]/90"
+   853→              onClick={() => setEditOpen(false)}
+   854→            >
+   855→              Сохранить
+   856→            </Button>
+   857→          </div>
+   858→        </DialogContent>
+   859→      </Dialog>
+   860→    </div>
+   861→  );
+   862→}
+   863→

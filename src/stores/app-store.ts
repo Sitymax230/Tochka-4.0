@@ -190,6 +190,10 @@ interface AppState {
   userMood: string | null;
   setUserMood: (mood: string | null) => void;
 
+  // Discover screen
+  discoverOpen: boolean;
+  setDiscoverOpen: (open: boolean) => void;
+
   // Close all overlays
   closeAllOverlays: () => void;
 }
@@ -376,6 +380,10 @@ export const useAppStore = create<AppState>((set) => ({
   userMood: null,
   setUserMood: (mood) => set({ userMood: mood }),
 
+  // Discover screen
+  discoverOpen: false,
+  setDiscoverOpen: (open) => set({ discoverOpen: open }),
+
   // Close all overlays
   closeAllOverlays: () => set({
     sideMenuOpen: false,
@@ -407,5 +415,6 @@ export const useAppStore = create<AppState>((set) => ({
     qrProfileOpen: false,
     gameCenterOpen: false,
     moodStatusOpen: false,
+    discoverOpen: false,
   }),
 }));

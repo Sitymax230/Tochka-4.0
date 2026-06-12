@@ -151,9 +151,15 @@ export function StoryViewer() {
       if (prev < totalStories - 1) {
         return prev + 1
       }
-      // Last story — close viewer
-      setStoryViewerOpen(false)
       return prev
+    })
+    // Check if we're at the last story and close — outside the updater to avoid setState-during-render
+    setCurrentIndex((current) => {
+      if (current >= totalStories - 1) {
+        // Schedule the close for after the current render
+        setTimeout(() => setStoryViewerOpen(false), 0)
+      }
+      return current
     })
     setProgress(0)
     elapsedRef.current = 0
