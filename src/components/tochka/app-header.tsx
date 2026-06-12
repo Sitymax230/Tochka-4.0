@@ -1,6 +1,8 @@
 'use client'
 
-import { Search, Bell, ChevronDown, LayoutGrid, FileText, Video, Music, Users, MapPin, TrendingUp, Gift } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Search, Bell, ChevronDown, LayoutGrid, FileText, Video, Music, Users, MapPin, TrendingUp, Gift, X } from 'lucide-react'
 import { useAppStore, type FeedFilter } from '@/stores/app-store'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -11,6 +13,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
+import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
 const feedFilters: { id: FeedFilter; label: string; icon: React.ElementType }[] = [
@@ -42,12 +45,30 @@ export function AppHeader() {
     setCheckinOpen,
   } = useAppStore()
 
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const headerRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10)
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
   const currentFilter = feedFilters.find((f) => f.id === feedFilter) || feedFilters[0]
   const currentFilterLabel = currentFilter.label
   const currentFilterIcon = currentFilter.icon
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between px-4 h-14 frosted-header header-border-gradient">
+    <header
+      ref={headerRef}
+      className={cn(
+        'sticky top-0 z-30 flex items-center justify-between px-4 h-14 frosted-header header-border-gradient transition-shadow duration-300',
+        isScrolled && 'header-scrolled'
+      )}
+    >
       {/* Left: Avatar with beacon indicator */}
       <button
         onClick={toggleSideMenu}
@@ -68,38 +89,80 @@ export function AppHeader() {
         </div>
       </button>
 
-      {/* Center: Feed Filter Dropdown */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-accent/70 transition-all press-scale">
-            <FilterIconDisplay icon={currentFilterIcon} className="size-3.5 text-primary" />
-            <span className="font-semibold text-sm">{currentFilterLabel}</span>
-            <ChevronDown className="size-3.5 text-muted-foreground" />
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="center" className="w-48">
-          <DropdownMenuLabel className="text-xs text-muted-foreground">
-            Фильтр ленты
-          </DropdownMenuLabel>
-          <DropdownMenuSeparator />
-          {feedFilters.map((filter) => (
-            <DropdownMenuItem
-              key={filter.id}
-              onClick={() => setFeedFilter(filter.id)}
-              className={cn(
-                'cursor-pointer gap-2',
-                feedFilter === filter.id && 'text-primary font-medium'
+      {/* Center: Feed Filter Dropdown or Search */}
+      <AnimatePresence mode="wait">
+        {searchOpen ? (
+          <motion.div
+            key="search-bar"
+            initial={{ opacity: 0, width: 0, scaleX: 0 }}
+            animate={{ opacity: 1, width: 'auto', scaleX: 1 }}
+            exit={{ opacity: 0, width: 0, scaleX: 0 }}
+            transition={{ duration: 0.25, ease: [0.34, 1.56, 0.64, 1] }}
+            className="flex-1 max-w-[200px] mx-2 search-bar-animated"
+          >
+            <div className="relative flex items-center">
+              <Search className="absolute left-2.5 size-3.5 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Поиск..."
+                className="h-8 pl-8 pr-8 text-sm rounded-full bg-muted/50 border-none focus-visible:ring-1 focus-visible:ring-primary/30"
+                autoFocus
+              />
+              {searchQuery && (
+                <motion.button
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="absolute right-2 size-4 rounded-full bg-muted-foreground/20 flex items-center justify-center"
+                  onClick={() => setSearchQuery('')}
+                >
+                  <X className="size-2.5 text-muted-foreground" />
+                </motion.button>
               )}
-            >
-              <FilterIconDisplay icon={filter.icon} className="size-4 text-muted-foreground" />
-              {filter.label}
-              {feedFilter === filter.id && (
-                <span className="ml-auto size-2 rounded-full bg-primary" />
-              )}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="filter-dropdown"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-full hover:bg-accent/70 transition-all press-scale">
+                  <FilterIconDisplay icon={currentFilterIcon} className="size-3.5 text-primary" />
+                  <span className="font-semibold text-sm">{currentFilterLabel}</span>
+                  <ChevronDown className="size-3.5 text-muted-foreground" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="center" className="w-48">
+                <DropdownMenuLabel className="text-xs text-muted-foreground">
+                  Фильтр ленты
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {feedFilters.map((filter) => (
+                  <DropdownMenuItem
+                    key={filter.id}
+                    onClick={() => setFeedFilter(filter.id)}
+                    className={cn(
+                      'cursor-pointer gap-2',
+                      feedFilter === filter.id && 'text-primary font-medium'
+                    )}
+                  >
+                    <FilterIconDisplay icon={filter.icon} className="size-4 text-muted-foreground" />
+                    {filter.label}
+                    {feedFilter === filter.id && (
+                      <span className="ml-auto size-2 rounded-full bg-primary" />
+                    )}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Right: Trending + Daily Reward + Search + Notifications */}
       <div className="flex items-center gap-0.5">
@@ -126,7 +189,12 @@ export function AppHeader() {
           )}
           aria-label="Поиск"
         >
-          <Search className="size-4.5" />
+          <motion.div
+            animate={{ rotate: searchOpen ? 90 : 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <Search className="size-4.5" />
+          </motion.div>
         </button>
         <button
           onClick={() => setNotificationsOpen(true)}
@@ -135,7 +203,7 @@ export function AppHeader() {
         >
           <Bell className="size-4.5" />
           {unreadNotifications > 0 && (
-            <span className="notification-badge notification-intense-pulse">
+            <span className="notification-badge-enhanced">
               {unreadNotifications > 99 ? '99+' : unreadNotifications}
             </span>
           )}

@@ -180,6 +180,16 @@ interface AppState {
   qrProfileOpen: boolean;
   setQRProfileOpen: (open: boolean) => void;
 
+  // Game center
+  gameCenterOpen: boolean;
+  setGameCenterOpen: (open: boolean) => void;
+
+  // Mood status
+  moodStatusOpen: boolean;
+  setMoodStatusOpen: (open: boolean) => void;
+  userMood: string | null;
+  setUserMood: (mood: string | null) => void;
+
   // Close all overlays
   closeAllOverlays: () => void;
 }
@@ -356,6 +366,16 @@ export const useAppStore = create<AppState>((set) => ({
   qrProfileOpen: false,
   setQRProfileOpen: (open) => set({ qrProfileOpen: open }),
 
+  // Game center
+  gameCenterOpen: false,
+  setGameCenterOpen: (open) => set({ gameCenterOpen: open }),
+
+  // Mood status
+  moodStatusOpen: false,
+  setMoodStatusOpen: (open) => set({ moodStatusOpen: open }),
+  userMood: null,
+  setUserMood: (mood) => set({ userMood: mood }),
+
   // Close all overlays
   closeAllOverlays: () => set({
     sideMenuOpen: false,
@@ -385,5 +405,7 @@ export const useAppStore = create<AppState>((set) => ({
     bookmarksOpen: false,
     friendsOpen: false,
     qrProfileOpen: false,
+    gameCenterOpen: false,
+    moodStatusOpen: false,
   }),
 }));

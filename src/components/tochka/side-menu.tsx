@@ -24,6 +24,8 @@ import {
   Bookmark,
   Users,
   QrCode,
+  Gamepad2,
+  Smile,
 } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { getKodexLevelProgress, getKodexLevelBadgeClass, formatNumber, getKodexLevelColor } from '@/lib/utils-tochka'
@@ -43,7 +45,7 @@ interface MenuItem {
 }
 
 export function SideMenu() {
-  const { sideMenuOpen, setSideMenuOpen, currentUser, closeAllOverlays, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen, setWalletOpen, setVolunteerOpen, setSettingsOpen, setEventsOpen, setTrendingOpen, setCheckinOpen, setBookmarksOpen, setFriendsOpen, setQRProfileOpen } = useAppStore()
+  const { sideMenuOpen, setSideMenuOpen, currentUser, closeAllOverlays, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen, setWalletOpen, setVolunteerOpen, setSettingsOpen, setEventsOpen, setTrendingOpen, setCheckinOpen, setBookmarksOpen, setFriendsOpen, setQRProfileOpen, setGameCenterOpen, setMoodStatusOpen } = useAppStore()
   const { theme, setTheme } = useTheme()
   const isAdmin = currentUser.badges.includes('admin')
 
@@ -61,6 +63,8 @@ export function SideMenu() {
     { icon: Gift, label: '🎁 Награда', action: () => { closeAllOverlays(); setCheckinOpen(true) } },
     { icon: Heart, label: '❤️ Добрые дела', action: () => { closeAllOverlays(); setVolunteerOpen(true) } },
     { icon: Store, label: 'Кодекс-магазин', action: () => { closeAllOverlays(); setShopOpen(true) }, section: 'Социальное' },
+    { icon: Gamepad2, label: '🎮 Игровой центр', action: () => { closeAllOverlays(); setGameCenterOpen(true) } },
+    { icon: Smile, label: '😊 Настроение', action: () => { closeAllOverlays(); setMoodStatusOpen(true) } },
     { icon: Users, label: '👥 Друзья', action: () => { closeAllOverlays(); setFriendsOpen(true) } },
     { icon: Bookmark, label: '🔖 Закладки', action: () => { closeAllOverlays(); setBookmarksOpen(true) } },
     { icon: QrCode, label: 'QR-код', action: () => { closeAllOverlays(); setQRProfileOpen(true) } },

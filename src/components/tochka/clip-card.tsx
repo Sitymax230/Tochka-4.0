@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Heart, MessageCircle, Share2, Coins, Music, Plus, Disc3, Play } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
@@ -18,7 +18,19 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
   const [showHeart, setShowHeart] = useState(false)
   const [subscribed, setSubscribed] = useState(false)
   const [progress, setProgress] = useState(35) // mock progress
+  const [isPlaying, setIsPlaying] = useState(false)
   const lastTapRef = useRef(0)
+
+  // Simulate progress advancing
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setProgress(prev => {
+        if (prev >= 100) return 0
+        return prev + 0.5
+      })
+    }, 100)
+    return () => clearInterval(timer)
+  }, [])
 
   const handleDoubleTap = () => {
     const now = Date.now()
@@ -39,10 +51,13 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
     setLikeCount((c) => c + (liked ? -1 : 1))
   }
 
+  // Determine if this clip should show LIVE indicator (mock: clips with high comments)
+  const isLive = clip.commentsCount > 500
+
   return (
     <motion.div
       className={cn(
-        'clip-card-wrapper relative overflow-hidden rounded-xl bg-black',
+        'clip-gradient-border clip-card-wrapper relative overflow-hidden rounded-xl bg-black',
         fullScreen
           ? 'h-[calc(100vh-128px)]'
           : 'h-[calc(100vh-128px)]'
@@ -52,13 +67,27 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
     >
-      {/* Progress bar at top - gradient violet to pink */}
+      {/* Enhanced Progress bar at top with shimmer */}
       <div className="absolute top-0 left-0 right-0 z-20 h-1 bg-white/20">
         <div
-          className="h-full progress-gradient transition-all duration-300"
-          style={{ width: `${progress}%` }}
-        />
+          className="h-full clip-progress-bar"
+          style={{ width: '100%' }}
+        >
+          <div
+            className="fill"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
       </div>
+
+      {/* LIVE indicator */}
+      {isLive && (
+        <div className="absolute top-3 left-3 z-20">
+          <div className="live-indicator">
+            LIVE
+          </div>
+        </div>
+      )}
 
       {/* Thumbnail / Video background with parallax effect */}
       <img
@@ -74,9 +103,15 @@ export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
       {/* Gradient overlay at bottom - always visible */}
       <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent pointer-events-none" />
 
-      {/* Pulsing play button - center */}
-      <div className="play-pulse absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/20 pointer-events-none">
-        <Play className="size-6 text-white fill-white ml-0.5" />
+      {/* Pulsing play button with ring - center */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 play-btn-ring pointer-events-none">
+        <motion.div
+          className="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/20"
+          animate={{ scale: isPlaying ? 0.9 : [1, 1.05, 1] }}
+          transition={isPlaying ? { duration: 0.2 } : { duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <Play className="size-6 text-white fill-white ml-0.5" />
+        </motion.div>
       </div>
 
       {/* Double-tap heart animation - large center heart */}

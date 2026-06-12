@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { MoreHorizontal, MapPin, MessageCircle, Share2, Coins, Bookmark, Link2, Flag, EyeOff, Pin } from 'lucide-react'
+import { MoreHorizontal, MapPin, MessageCircle, Share2, Coins, Bookmark, Link2, Flag, EyeOff, Pin, ChevronDown } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
 import { useAppStore } from '@/stores/app-store'
@@ -16,11 +16,11 @@ interface PostCardProps {
 }
 
 const REACTION_EMOJIS = [
-  { key: 'fire' as const, emoji: '🔥', activeBg: 'bg-orange-100 dark:bg-orange-500/20', activeColor: 'text-orange-600 dark:text-orange-400' },
-  { key: 'laugh' as const, emoji: '😂', activeBg: 'bg-yellow-100 dark:bg-yellow-500/20', activeColor: 'text-yellow-600 dark:text-yellow-400' },
-  { key: 'heart' as const, emoji: '❤️', activeBg: 'bg-red-100 dark:bg-red-500/20', activeColor: 'text-red-600 dark:text-red-400' },
-  { key: 'hundred' as const, emoji: '💯', activeBg: 'bg-purple-100 dark:bg-purple-500/20', activeColor: 'text-purple-600 dark:text-purple-400' },
-  { key: 'handshake' as const, emoji: '🤝', activeBg: 'bg-emerald-100 dark:bg-emerald-500/20', activeColor: 'text-emerald-600 dark:text-emerald-400' },
+  { key: 'fire' as const, emoji: '🔥', activeBg: 'bg-orange-100 dark:bg-orange-500/20', activeColor: 'text-orange-600 dark:text-orange-400', particleColor: '#f97316' },
+  { key: 'laugh' as const, emoji: '😂', activeBg: 'bg-yellow-100 dark:bg-yellow-500/20', activeColor: 'text-yellow-600 dark:text-yellow-400', particleColor: '#eab308' },
+  { key: 'heart' as const, emoji: '❤️', activeBg: 'bg-red-100 dark:bg-red-500/20', activeColor: 'text-red-600 dark:text-red-400', particleColor: '#ef4444' },
+  { key: 'hundred' as const, emoji: '💯', activeBg: 'bg-purple-100 dark:bg-purple-500/20', activeColor: 'text-purple-600 dark:text-purple-400', particleColor: '#a855f7' },
+  { key: 'handshake' as const, emoji: '🤝', activeBg: 'bg-emerald-100 dark:bg-emerald-500/20', activeColor: 'text-emerald-600 dark:text-emerald-400', particleColor: '#10b981' },
 ]
 
 export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
@@ -30,6 +30,9 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   const [moreMenuOpen, setMoreMenuOpen] = useState(false)
   const [bouncingKey, setBouncingKey] = useState<string | null>(null)
   const [floatingReactions, setFloatingReactions] = useState<Array<{ id: string; emoji: string; x: number }>>([])
+  const [burstParticles, setBurstParticles] = useState<Array<{ id: string; x: number; y: number; color: string }>>([])
+  const [prevCounts, setPrevCounts] = useState<Record<string, number>>({ ...post.reactions })
+  const [changingKey, setChangingKey] = useState<string | null>(null)
   const { setPostDetailOpen, setPostDetailPostId, setUserProfileOpen, setViewingUserId, closeAllOverlays } = useAppStore()
 
   const openPostDetail = () => {
@@ -46,10 +49,13 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
 
   const handleReaction = (key: string) => {
     const isActivating = !activeReactions.has(key)
-    setReactions((prev) => ({
-      ...prev,
-      [key]: prev[key as keyof typeof prev] + (isActivating ? 1 : -1),
-    }))
+    setReactions((prev) => {
+      const newVal = {
+        ...prev,
+        [key]: prev[key as keyof typeof prev] + (isActivating ? 1 : -1),
+      }
+      return newVal
+    })
     setActiveReactions((prev) => {
       const next = new Set(prev)
       if (next.has(key)) {
@@ -62,6 +68,10 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
     // Trigger bounce animation
     setBouncingKey(key)
     setTimeout(() => setBouncingKey(null), 400)
+    // Trigger counter change animation
+    setChangingKey(key)
+    setTimeout(() => setChangingKey(null), 300)
+    setPrevCounts((prev) => ({ ...prev, [key]: reactions[key as keyof typeof reactions] }))
     // Spawn floating reaction emoji
     if (isActivating) {
       const emoji = REACTION_EMOJIS.find(r => r.key === key)?.emoji || '❤️'
@@ -71,6 +81,18 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
       setTimeout(() => {
         setFloatingReactions(prev => prev.filter(f => f.id !== id))
       }, 1000)
+      // Spawn burst particles
+      const particleColor = REACTION_EMOJIS.find(r => r.key === key)?.particleColor || '#6C5CE7'
+      const particles = Array.from({ length: 6 }, (_, i) => ({
+        id: `burst-${key}-${Date.now()}-${i}`,
+        x: Math.cos((i * 60) * Math.PI / 180) * 30 + 50,
+        y: Math.sin((i * 60) * Math.PI / 180) * 30 + 50,
+        color: particleColor,
+      }))
+      setBurstParticles(prev => [...prev, ...particles])
+      setTimeout(() => {
+        setBurstParticles(prev => prev.filter(p => !particles.find(sp => sp.id === p.id)))
+      }, 600)
     }
   }
 
@@ -80,7 +102,7 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   return (
     <motion.div
       className={cn(
-        'tochka-card overflow-hidden post-card-shadow card-border-glow relative',
+        'tochka-card card-shine overflow-hidden post-card-shadow card-border-glow relative',
         post.geoTag && 'geo-left-border'
       )}
       initial={{ opacity: 0, y: 20 }}
@@ -107,6 +129,27 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
           </motion.span>
         ))}
       </AnimatePresence>
+
+      {/* Burst particles on reaction */}
+      <AnimatePresence>
+        {burstParticles.map((p) => (
+          <motion.div
+            key={p.id}
+            initial={{ opacity: 1, scale: 0.5, x: 0, y: 0 }}
+            animate={{
+              opacity: 0,
+              scale: 1.5,
+              x: (p.x - 50) * 2,
+              y: (p.y - 50) * 2,
+            }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            className="absolute w-2 h-2 rounded-full pointer-events-none z-20"
+            style={{ left: '50%', bottom: '40%', backgroundColor: p.color }}
+          />
+        ))}
+      </AnimatePresence>
+
       {/* Pinned badge */}
       {isPinned && (
         <div className="px-4 pt-2">
@@ -205,9 +248,15 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
                   e.stopPropagation()
                   setExpanded(true)
                 }}
-                className="text-primary font-medium ml-1 hover:underline"
+                className="text-primary font-medium ml-1 hover:underline inline-flex items-center gap-0.5"
               >
                 ещё
+                <motion.span
+                  animate={{ rotate: expanded ? 180 : 0 }}
+                  transition={{ duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
+                >
+                  <ChevronDown className="size-3" />
+                </motion.span>
               </button>
             )}
           </p>
@@ -218,7 +267,7 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
       {post.images.length > 0 && (
         <div className="mt-2 px-4">
           {post.images.length === 1 ? (
-            // Single image with shimmer loading placeholder
+            // Single image with shimmer loading placeholder and gradient overlay
             <div className="relative overflow-hidden rounded-xl">
               <div className="image-placeholder image-shimmer-loading aspect-[3/2]">
                 <img
@@ -231,6 +280,8 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
                   }}
                 />
               </div>
+              {/* Gradient overlay at bottom of image */}
+              <div className="image-gradient-overlay" />
             </div>
           ) : (
             // Carousel
@@ -247,12 +298,13 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
         {REACTION_EMOJIS.map(({ key, emoji, activeBg, activeColor }) => {
           const isActive = activeReactions.has(key)
           const isBouncing = bouncingKey === key
+          const isChanging = changingKey === key
           return (
             <motion.button
               key={`reaction-${post.id}-${key}`}
               onClick={() => handleReaction(key)}
               className={cn(
-                'flex items-center gap-1 px-2.5 py-1 rounded-full text-sm transition-all duration-200 press-scale',
+                'flex items-center gap-1 px-2.5 py-1 rounded-full text-sm transition-all duration-200 press-scale ripple-effect-enhanced',
                 isActive
                   ? cn(activeBg, activeColor, 'font-medium reaction-glow')
                   : 'text-muted-foreground hover:bg-muted'
@@ -262,7 +314,15 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
               transition={{ type: 'spring', stiffness: 400, damping: 17 }}
             >
               <span className={cn('text-base', isBouncing && 'reaction-bounce')}>{emoji}</span>
-              <span className="text-xs">{formatNumber(reactions[key])}</span>
+              <motion.span
+                key={`count-${post.id}-${key}-${reactions[key]}`}
+                className={cn('text-xs counter-animated', isChanging && 'changing')}
+                initial={isChanging ? { y: -6, opacity: 0 } : false}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ duration: 0.25, ease: [0.34, 1.56, 0.64, 1] }}
+              >
+                {formatNumber(reactions[key])}
+              </motion.span>
             </motion.button>
           )
         })}
@@ -333,6 +393,8 @@ function ImageCarousel({ images }: { images: string[] }) {
                     (e.target as HTMLImageElement).style.display = 'none'
                   }}
                 />
+                {/* Gradient overlay at bottom of carousel images */}
+                <div className="image-gradient-overlay" />
               </div>
             </div>
           ))}

@@ -109,9 +109,17 @@ function AnimatedCounter({ value, label }: { value: number; label: string }) {
   return (
     <button
       ref={ref}
-      className="flex flex-col items-center p-2 rounded-xl hover:bg-muted/50 transition-colors"
+      className="flex flex-col items-center p-2 stats-counter-hover"
     >
-      <span className="text-base font-bold">{formatNumber(displayValue)}</span>
+      <motion.span
+        className="text-base font-bold counter-animated"
+        key={displayValue}
+        initial={{ y: -4, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.3, ease: [0.34, 1.56, 0.64, 1] }}
+      >
+        {formatNumber(displayValue)}
+      </motion.span>
       <span className="text-[10px] text-muted-foreground leading-tight text-center">
         {label}
       </span>
@@ -139,7 +147,7 @@ export function ProfileScreen() {
         <div className="relative">
           {/* Banner with parallax */}
           <motion.div
-            className="h-[120px] w-full tochka-gradient relative overflow-hidden"
+            className="h-[120px] w-full tochka-gradient-animated relative overflow-hidden"
             style={{ scale: bannerScale, y: bannerTranslate }}
           >
             <div className="absolute inset-0 bg-gradient-to-r from-[#6C5CE7]/80 to-[#a29bfe]/80" />
@@ -152,6 +160,8 @@ export function ProfileScreen() {
                 }}
               />
             </div>
+            {/* Parallax overlay gradient */}
+            <div className="parallax-header-overlay" />
           </motion.div>
 
           {/* Avatar - overlapping banner */}
@@ -178,16 +188,28 @@ export function ProfileScreen() {
           <KodexBadge level={currentUser.kodexLevel} size="md" />
         </div>
 
-        {/* Kodex Progress Bar */}
+        {/* Kodex Progress Bar - Gradient with animated fill */}
         <div className="px-4 pb-3">
           <div className="w-full">
-            <Progress
-              value={kodexProgress.percentage}
-              className="h-1 rounded-full"
-            />
-            <p className="text-[11px] text-muted-foreground mt-1">
-              {currentUser.kodexPoints} / {kodexProgress.next} очков
-            </p>
+            <div className="kodex-progress-gradient">
+              <div
+                className="fill"
+                style={{ width: `${kodexProgress.percentage}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between mt-1">
+              <p className="text-[11px] text-muted-foreground">
+                {currentUser.kodexPoints} / {kodexProgress.next} очков
+              </p>
+              <motion.span
+                className="text-[11px] font-medium text-primary"
+                initial={{ opacity: 0, x: -5 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.5, duration: 0.3 }}
+              >
+                {kodexProgress.percentage}%
+              </motion.span>
+            </div>
           </div>
         </div>
 

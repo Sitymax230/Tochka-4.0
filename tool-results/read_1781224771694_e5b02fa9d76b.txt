@@ -1,0 +1,2002 @@
+     1→@import "tailwindcss";
+     2→@import "tw-animate-css";
+     3→
+     4→@custom-variant dark (&:is(.dark *));
+     5→
+     6→@theme inline {
+     7→  --color-background: var(--background);
+     8→  --color-foreground: var(--foreground);
+     9→  --font-sans: var(--font-geist-sans);
+    10→  --font-mono: var(--font-geist-mono);
+    11→  --color-sidebar-ring: var(--sidebar-ring);
+    12→  --color-sidebar-border: var(--sidebar-border);
+    13→  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    14→  --color-sidebar-accent: var(--sidebar-accent);
+    15→  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    16→  --color-sidebar-primary: var(--sidebar-primary);
+    17→  --color-sidebar-foreground: var(--sidebar-foreground);
+    18→  --color-sidebar: var(--sidebar);
+    19→  --color-chart-5: var(--chart-5);
+    20→  --color-chart-4: var(--chart-4);
+    21→  --color-chart-3: var(--chart-3);
+    22→  --color-chart-2: var(--chart-2);
+    23→  --color-chart-1: var(--chart-1);
+    24→  --color-ring: var(--ring);
+    25→  --color-input: var(--input);
+    26→  --color-border: var(--border);
+    27→  --color-destructive: var(--destructive);
+    28→  --color-accent-foreground: var(--accent-foreground);
+    29→  --color-accent: var(--accent);
+    30→  --color-muted-foreground: var(--muted-foreground);
+    31→  --color-muted: var(--muted);
+    32→  --color-secondary-foreground: var(--secondary-foreground);
+    33→  --color-secondary: var(--secondary);
+    34→  --color-primary-foreground: var(--primary-foreground);
+    35→  --color-primary: var(--primary);
+    36→  --color-popover-foreground: var(--popover-foreground);
+    37→  --color-popover: var(--popover);
+    38→  --color-card-foreground: var(--card-foreground);
+    39→  --color-card: var(--card);
+    40→
+    41→  /* Tochka custom colors */
+    42→  --color-tochka: var(--tochka);
+    43→  --color-tochka-dark: var(--tochka-dark);
+    44→  --color-tochka-surface: var(--tochka-surface);
+    45→  --color-tochka-text: var(--tochka-text);
+    46→  --color-tochka-text-secondary: var(--tochka-text-secondary);
+    47→  --color-tochka-danger: var(--tochka-danger);
+    48→  --color-tochka-success: var(--tochka-success);
+    49→  --color-tochka-warning: var(--tochka-warning);
+    50→
+    51→  --radius-sm: calc(var(--radius) - 4px);
+    52→  --radius-md: calc(var(--radius) - 2px);
+    53→  --radius-lg: var(--radius);
+    54→  --radius-xl: calc(var(--radius) + 4px);
+    55→}
+    56→
+    57→:root {
+    58→  --radius: 0.75rem;
+    59→  /* Core shadcn variables - Tochka Light Theme */
+    60→  --background: oklch(1 0 0);
+    61→  --foreground: oklch(0.145 0.03 270);
+    62→  --card: oklch(0.98 0.002 270);
+    63→  --card-foreground: oklch(0.145 0.03 270);
+    64→  --popover: oklch(1 0 0);
+    65→  --popover-foreground: oklch(0.145 0.03 270);
+    66→  --primary: oklch(0.488 0.243 264.376);
+    67→  --primary-foreground: oklch(1 0 0);
+    68→  --secondary: oklch(0.96 0.01 270);
+    69→  --secondary-foreground: oklch(0.145 0.03 270);
+    70→  --muted: oklch(0.96 0.01 270);
+    71→  --muted-foreground: oklch(0.556 0.02 260);
+    72→  --accent: oklch(0.96 0.01 270);
+    73→  --accent-foreground: oklch(0.145 0.03 270);
+    74→  --destructive: oklch(0.577 0.245 27.325);
+    75→  --border: oklch(0 0 0 / 8%);
+    76→  --input: oklch(0 0 0 / 12%);
+    77→  --ring: oklch(0.488 0.243 264.376);
+    78→  --chart-1: oklch(0.488 0.243 264.376);
+    79→  --chart-2: oklch(0.72 0.19 163);
+    80→  --chart-3: oklch(0.9 0.18 95);
+    81→  --chart-4: oklch(0.627 0.265 303.9);
+    82→  --chart-5: oklch(0.577 0.245 27.325);
+    83→  --sidebar: oklch(0.98 0.002 270);
+    84→  --sidebar-foreground: oklch(0.145 0.03 270);
+    85→  --sidebar-primary: oklch(0.488 0.243 264.376);
+    86→  --sidebar-primary-foreground: oklch(1 0 0);
+    87→  --sidebar-accent: oklch(0.96 0.01 270);
+    88→  --sidebar-accent-foreground: oklch(0.145 0.03 270);
+    89→  --sidebar-border: oklch(0 0 0 / 8%);
+    90→  --sidebar-ring: oklch(0.488 0.243 264.376);
+    91→
+    92→  /* Tochka custom variables */
+    93→  --tochka: oklch(0.488 0.243 264.376);
+    94→  --tochka-dark: oklch(0.42 0.23 264);
+    95→  --tochka-surface: oklch(0.98 0.002 270);
+    96→  --tochka-text: oklch(0.145 0.03 270);
+    97→  --tochka-text-secondary: oklch(0.556 0.02 260);
+    98→  --tochka-danger: oklch(0.577 0.245 27.325);
+    99→  --tochka-success: oklch(0.72 0.19 163);
+   100→  --tochka-warning: oklch(0.9 0.18 95);
+   101→}
+   102→
+   103→.dark {
+   104→  --background: oklch(0.145 0.03 270);
+   105→  --foreground: oklch(1 0 0);
+   106→  --card: oklch(0.18 0.04 270);
+   107→  --card-foreground: oklch(1 0 0);
+   108→  --popover: oklch(0.18 0.04 270);
+   109→  --popover-foreground: oklch(1 0 0);
+   110→  --primary: oklch(0.488 0.243 264.376);
+   111→  --primary-foreground: oklch(1 0 0);
+   112→  --secondary: oklch(0.22 0.03 270);
+   113→  --secondary-foreground: oklch(1 0 0);
+   114→  --muted: oklch(0.22 0.03 270);
+   115→  --muted-foreground: oklch(0.708 0.02 270);
+   116→  --accent: oklch(0.22 0.03 270);
+   117→  --accent-foreground: oklch(1 0 0);
+   118→  --destructive: oklch(0.704 0.191 22.216);
+   119→  --border: oklch(1 0 0 / 8%);
+   120→  --input: oklch(1 0 0 / 12%);
+   121→  --ring: oklch(0.488 0.243 264.376);
+   122→  --chart-1: oklch(0.488 0.243 264.376);
+   123→  --chart-2: oklch(0.72 0.19 163);
+   124→  --chart-3: oklch(0.9 0.18 95);
+   125→  --chart-4: oklch(0.627 0.265 303.9);
+   126→  --chart-5: oklch(0.704 0.191 22.216);
+   127→  --sidebar: oklch(0.18 0.04 270);
+   128→  --sidebar-foreground: oklch(1 0 0);
+   129→  --sidebar-primary: oklch(0.488 0.243 264.376);
+   130→  --sidebar-primary-foreground: oklch(1 0 0);
+   131→  --sidebar-accent: oklch(0.22 0.03 270);
+   132→  --sidebar-accent-foreground: oklch(1 0 0);
+   133→  --sidebar-border: oklch(1 0 0 / 8%);
+   134→  --sidebar-ring: oklch(0.488 0.243 264.376);
+   135→
+   136→  /* Tochka custom variables - Dark */
+   137→  --tochka: oklch(0.488 0.243 264.376);
+   138→  --tochka-dark: oklch(0.42 0.23 264);
+   139→  --tochka-surface: oklch(0.18 0.04 270);
+   140→  --tochka-text: oklch(1 0 0);
+   141→  --tochka-text-secondary: oklch(0.708 0.02 270);
+   142→  --tochka-danger: oklch(0.704 0.191 22.216);
+   143→  --tochka-success: oklch(0.72 0.19 163);
+   144→  --tochka-warning: oklch(0.9 0.18 95);
+   145→}
+   146→
+   147→@layer base {
+   148→  * {
+   149→    @apply border-border outline-ring/50;
+   150→  }
+   151→  body {
+   152→    @apply bg-background text-foreground;
+   153→    -webkit-font-smoothing: antialiased;
+   154→    -moz-osx-font-smoothing: grayscale;
+   155→  }
+   156→}
+   157→
+   158→/* ============================================
+   159→   TOCHKA CUSTOM UTILITY CLASSES
+   160→   ============================================ */
+   161→
+   162→/* Violet gradient - primary brand gradient */
+   163→.tochka-gradient {
+   164→  background: linear-gradient(135deg, #6C5CE7, #a29bfe);
+   165→}
+   166→
+   167→.tochka-gradient-text {
+   168→  background: linear-gradient(135deg, #6C5CE7, #a29bfe);
+   169→  -webkit-background-clip: text;
+   170→  -webkit-text-fill-color: transparent;
+   171→  background-clip: text;
+   172→}
+   173→
+   174→/* Card with rounded corners, proper background, subtle border */
+   175→.tochka-card {
+   176→  border-radius: 12px;
+   177→  background: var(--card);
+   178→  border: 1px solid var(--border);
+   179→  box-shadow: 0 1px 3px oklch(0 0 0 / 4%);
+   180→}
+   181→
+   182→.dark .tochka-card {
+   183→  box-shadow: 0 1px 3px oklch(0 0 0 / 20%);
+   184→}
+   185→
+   186→/* Story ring - violet gradient border for story avatars */
+   187→.story-ring {
+   188→  background: linear-gradient(135deg, #6C5CE7, #a29bfe, #6C5CE7);
+   189→  padding: 2.5px;
+   190→  border-radius: 50%;
+   191→}
+   192→
+   193→.story-ring-viewed {
+   194→  background: var(--border);
+   195→  padding: 2.5px;
+   196→  border-radius: 50%;
+   197→}
+   198→
+   199→.story-ring-inner {
+   200→  background: var(--background);
+   201→  padding: 2px;
+   202→  border-radius: 50%;
+   203→  display: flex;
+   204→  align-items: center;
+   205→  justify-content: center;
+   206→}
+   207→
+   208→/* ============================================
+   209→   CUSTOM SCROLLBAR
+   210→   ============================================ */
+   211→
+   212→/* Webkit (Chrome, Safari, Edge) */
+   213→::-webkit-scrollbar {
+   214→  width: 6px;
+   215→  height: 6px;
+   216→}
+   217→
+   218→::-webkit-scrollbar-track {
+   219→  background: transparent;
+   220→}
+   221→
+   222→::-webkit-scrollbar-thumb {
+   223→  background: oklch(0.488 0.243 264.376 / 30%);
+   224→  border-radius: 3px;
+   225→}
+   226→
+   227→::-webkit-scrollbar-thumb:hover {
+   228→  background: oklch(0.488 0.243 264.376 / 50%);
+   229→}
+   230→
+   231→.dark ::-webkit-scrollbar-thumb {
+   232→  background: oklch(0.488 0.243 264.376 / 40%);
+   233→}
+   234→
+   235→.dark ::-webkit-scrollbar-thumb:hover {
+   236→  background: oklch(0.488 0.243 264.376 / 60%);
+   237→}
+   238→
+   239→/* Firefox */
+   240→* {
+   241→  scrollbar-width: thin;
+   242→  scrollbar-color: oklch(0.488 0.243 264.376 / 30%) transparent;
+   243→}
+   244→
+   245→.dark * {
+   246→  scrollbar-color: oklch(0.488 0.243 264.376 / 40%) transparent;
+   247→}
+   248→
+   249→/* ============================================
+   250→   BOTTOM TAB BAR
+   251→   ============================================ */
+   252→
+   253→.bottom-tab-bar {
+   254→  position: fixed;
+   255→  bottom: 0;
+   256→  left: 0;
+   257→  right: 0;
+   258→  z-index: 50;
+   259→  display: flex;
+   260→  align-items: center;
+   261→  justify-content: space-around;
+   262→  height: 64px;
+   263→  background: var(--background);
+   264→  border-top: 1px solid var(--border);
+   265→  padding-bottom: env(safe-area-inset-bottom, 0px);
+   266→  backdrop-filter: blur(12px);
+   267→  -webkit-backdrop-filter: blur(12px);
+   268→}
+   269→
+   270→.dark .bottom-tab-bar {
+   271→  background: oklch(0.145 0.03 270 / 90%);
+   272→}
+   273→
+   274→.bottom-tab-item {
+   275→  display: flex;
+   276→  flex-direction: column;
+   277→  align-items: center;
+   278→  justify-content: center;
+   279→  gap: 2px;
+   280→  padding: 6px 12px;
+   281→  border-radius: 12px;
+   282→  transition: all 0.2s ease;
+   283→  cursor: pointer;
+   284→  color: var(--muted-foreground);
+   285→  font-size: 10px;
+   286→  font-weight: 500;
+   287→  position: relative;
+   288→  -webkit-tap-highlight-color: transparent;
+   289→}
+   290→
+   291→.bottom-tab-item:hover {
+   292→  color: var(--primary);
+   293→}
+   294→
+   295→.bottom-tab-item.active {
+   296→  color: var(--primary);
+   297→}
+   298→
+   299→.bottom-tab-item.active::after {
+   300→  content: '';
+   301→  position: absolute;
+   302→  top: -1px;
+   303→  left: 50%;
+   304→  transform: translateX(-50%);
+   305→  width: 20px;
+   306→  height: 3px;
+   307→  background: var(--primary);
+   308→  border-radius: 0 0 3px 3px;
+   309→}
+   310→
+   311→.bottom-tab-create {
+   312→  width: 48px;
+   313→  height: 48px;
+   314→  border-radius: 16px;
+   315→  display: flex;
+   316→  align-items: center;
+   317→  justify-content: center;
+   318→  background: linear-gradient(135deg, #6C5CE7, #a29bfe);
+   319→  color: white;
+   320→  box-shadow: 0 4px 12px oklch(0.488 0.243 264.376 / 40%);
+   321→  transition: all 0.2s ease;
+   322→  cursor: pointer;
+   323→  -webkit-tap-highlight-color: transparent;
+   324→}
+   325→
+   326→.bottom-tab-create:hover {
+   327→  transform: scale(1.05);
+   328→  box-shadow: 0 6px 16px oklch(0.488 0.243 264.376 / 50%);
+   329→}
+   330→
+   331→.bottom-tab-create:active {
+   332→  transform: scale(0.95);
+   333→}
+   334→
+   335→/* ============================================
+   336→   ADDITIONAL TOCHKA UTILITIES
+   337→   ============================================ */
+   338→
+   339→/* Feed post card */
+   340→.post-card {
+   341→  border-bottom: 1px solid var(--border);
+   342→  padding: 16px;
+   343→  transition: background 0.15s ease;
+   344→}
+   345→
+   346→.post-card:hover {
+   347→  background: var(--muted);
+   348→}
+   349→
+   350→/* Reaction button */
+   351→.reaction-btn {
+   352→  display: flex;
+   353→  align-items: center;
+   354→  gap: 4px;
+   355→  padding: 4px 8px;
+   356→  border-radius: 20px;
+   357→  transition: all 0.15s ease;
+   358→  cursor: pointer;
+   359→  font-size: 13px;
+   360→  color: var(--muted-foreground);
+   361→}
+   362→
+   363→.reaction-btn:hover {
+   364→  background: var(--muted);
+   365→}
+   366→
+   367→.reaction-btn.active {
+   368→  color: var(--primary);
+   369→  background: oklch(0.488 0.243 264.376 / 10%);
+   370→}
+   371→
+   372→/* Chip / tag */
+   373→.tochka-chip {
+   374→  display: inline-flex;
+   375→  align-items: center;
+   376→  padding: 4px 12px;
+   377→  border-radius: 20px;
+   378→  font-size: 13px;
+   379→  font-weight: 500;
+   380→  background: oklch(0.488 0.243 264.376 / 10%);
+   381→  color: var(--primary);
+   382→  cursor: pointer;
+   383→  transition: all 0.15s ease;
+   384→}
+   385→
+   386→.tochka-chip:hover {
+   387→  background: oklch(0.488 0.243 264.376 / 20%);
+   388→}
+   389→
+   390→.tochka-chip.active {
+   391→  background: var(--primary);
+   392→  color: var(--primary-foreground);
+   393→}
+   394→
+   395→/* Kodex level badge */
+   396→.kodex-badge {
+   397→  display: inline-flex;
+   398→  align-items: center;
+   399→  gap: 4px;
+   400→  padding: 2px 8px;
+   401→  border-radius: 10px;
+   402→  font-size: 11px;
+   403→  font-weight: 600;
+   404→  text-transform: uppercase;
+   405→  letter-spacing: 0.5px;
+   406→}
+   407→
+   408→.kodex-badge-1 { background: oklch(0.85 0.05 95); color: oklch(0.45 0.1 95); }
+   409→.kodex-badge-2 { background: oklch(0.85 0.08 163); color: oklch(0.45 0.15 163); }
+   410→.kodex-badge-3 { background: oklch(0.85 0.1 264); color: oklch(0.42 0.2 264); }
+   411→.kodex-badge-4 { background: oklch(0.85 0.12 303); color: oklch(0.42 0.22 303); }
+   412→.kodex-badge-5 { background: oklch(0.85 0.15 27); color: oklch(0.42 0.2 27); }
+   413→
+   414→/* Smooth page transitions */
+   415→.page-transition {
+   416→  animation: fadeInUp 0.25s ease-out;
+   417→}
+   418→
+   419→@keyframes fadeInUp {
+   420→  from {
+   421→    opacity: 0;
+   422→    transform: translateY(8px);
+   423→  }
+   424→  to {
+   425→    opacity: 1;
+   426→    transform: translateY(0);
+   427→  }
+   428→}
+   429→
+   430→/* Mini audio player */
+   431→.audio-player-mini {
+   432→  position: fixed;
+   433→  bottom: 64px;
+   434→  left: 0;
+   435→  right: 0;
+   436→  z-index: 40;
+   437→  background: var(--card);
+   438→  border-top: 1px solid var(--border);
+   439→  padding: 8px 16px;
+   440→  display: flex;
+   441→  align-items: center;
+   442→  gap: 12px;
+   443→  backdrop-filter: blur(12px);
+   444→  -webkit-backdrop-filter: blur(12px);
+   445→}
+   446→
+   447→.audio-progress-bar {
+   448→  position: absolute;
+   449→  top: 0;
+   450→  left: 0;
+   451→  height: 2px;
+   452→  background: var(--primary);
+   453→  transition: width 0.3s linear;
+   454→}
+   455→
+   456→/* Unread indicator dot */
+   457→.unread-dot {
+   458→  width: 8px;
+   459→  height: 8px;
+   460→  border-radius: 50%;
+   461→  background: var(--primary);
+   462→  flex-shrink: 0;
+   463→}
+   464→
+   465→.unread-dot-pulse {
+   466→  animation: pulse-dot 2s infinite;
+   467→}
+   468→
+   469→@keyframes pulse-dot {
+   470→  0%, 100% { opacity: 1; }
+   471→  50% { opacity: 0.5; }
+   472→}
+   473→
+   474→/* Notification badge */
+   475→.notification-badge {
+   476→  position: absolute;
+   477→  top: -4px;
+   478→  right: -4px;
+   479→  min-width: 16px;
+   480→  height: 16px;
+   481→  border-radius: 8px;
+   482→  background: oklch(0.577 0.245 27.325);
+   483→  color: white;
+   484→  font-size: 10px;
+   485→  font-weight: 700;
+   486→  display: flex;
+   487→  align-items: center;
+   488→  justify-content: center;
+   489→  padding: 0 4px;
+   490→  line-height: 1;
+   491→}
+   492→
+   493→/* Safe area for bottom navigation */
+   494→.safe-bottom {
+   495→  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+   496→}
+   497→
+   498→/* Hide scrollbar but keep scroll functionality */
+   499→.no-scrollbar {
+   500→  -ms-overflow-style: none;
+   501→  scrollbar-width: none;
+   502→}
+   503→
+   504→.no-scrollbar::-webkit-scrollbar {
+   505→  display: none;
+   506→}
+   507→
+   508→/* ============================================
+   509→   TOCHKA ENHANCED ANIMATIONS & UTILITIES
+   510→   ============================================ */
+   511→
+   512→/* --- Tochka Pulse Animation --- */
+   513→@keyframes tochka-pulse {
+   514→  0%, 100% { transform: scale(1); }
+   515→  50% { transform: scale(1.05); }
+   516→}
+   517→
+   518→.tochka-pulse {
+   519→  animation: tochka-pulse 2s ease-in-out infinite;
+   520→}
+   521→
+   522→/* --- Glass Morphism Utility --- */
+   523→.glass {
+   524→  backdrop-filter: blur(24px) saturate(180%);
+   525→  -webkit-backdrop-filter: blur(24px) saturate(180%);
+   526→  background: rgba(255, 255, 255, 0.1);
+   527→  border: 1px solid rgba(255, 255, 255, 0.2);
+   528→}
+   529→
+   530→.dark .glass {
+   531→  background: rgba(255, 255, 255, 0.05);
+   532→  border: 1px solid rgba(255, 255, 255, 0.1);
+   533→}
+   534→
+   535→/* --- Card Hover Effect --- */
+   536→.tochka-card-hover {
+   537→  transition: transform 0.2s ease, box-shadow 0.2s ease;
+   538→}
+   539→
+   540→.tochka-card-hover:hover {
+   541→  transform: translateY(-2px);
+   542→  box-shadow: 0 8px 25px oklch(0 0 0 / 10%), 0 4px 10px oklch(0 0 0 / 5%);
+   543→}
+   544→
+   545→.dark .tochka-card-hover:hover {
+   546→  box-shadow: 0 8px 25px oklch(0 0 0 / 30%), 0 4px 10px oklch(0 0 0 / 15%);
+   547→}
+   548→
+   549→/* --- Animated Gradient Border (Rotating) --- */
+   550→@keyframes border-rotate {
+   551→  0% { --border-angle: 0deg; }
+   552→  100% { --border-angle: 360deg; }
+   553→}
+   554→
+   555→.tochka-border-glow {
+   556→  position: relative;
+   557→  border: 2px solid transparent;
+   558→  background-clip: padding-box;
+   559→  background-origin: border-box;
+   560→}
+   561→
+   562→.tochka-border-glow::before {
+   563→  content: '';
+   564→  position: absolute;
+   565→  inset: -2px;
+   566→  border-radius: inherit;
+   567→  background: conic-gradient(
+   568→    from var(--border-angle, 0deg),
+   569→    #6C5CE7,
+   570→    #a29bfe,
+   571→    #fd79a8,
+   572→    #6C5CE7
+   573→  );
+   574→  z-index: -1;
+   575→  animation: border-spin 3s linear infinite;
+   576→}
+   577→
+   578→@keyframes border-spin {
+   579→  to { --border-angle: 360deg; }
+   580→}
+   581→
+   582→@property --border-angle {
+   583→  syntax: '<angle>';
+   584→  initial-value: 0deg;
+   585→  inherits: false;
+   586→}
+   587→
+   588→/* --- Skeleton Loading with Shimmer --- */
+   589→@keyframes shimmer {
+   590→  0% { background-position: -200% 0; }
+   591→  100% { background-position: 200% 0; }
+   592→}
+   593→
+   594→.tochka-skeleton {
+   595→  background: linear-gradient(
+   596→    90deg,
+   597→    var(--muted) 25%,
+   598→    oklch(0.85 0.02 270) 37%,
+   599→    var(--muted) 63%
+   600→  );
+   601→  background-size: 200% 100%;
+   602→  animation: shimmer 1.5s ease-in-out infinite;
+   603→  border-radius: 8px;
+   604→}
+   605→
+   606→.dark .tochka-skeleton {
+   607→  background: linear-gradient(
+   608→    90deg,
+   609→    oklch(0.22 0.03 270) 25%,
+   610→    oklch(0.28 0.03 270) 37%,
+   611→    oklch(0.22 0.03 270) 63%
+   612→  );
+   613→  background-size: 200% 100%;
+   614→  animation: shimmer 1.5s ease-in-out infinite;
+   615→}
+   616→
+   617→/* --- Floating Action Button --- */
+   618→.fab {
+   619→  box-shadow: 0 6px 20px oklch(0.488 0.243 264.376 / 40%);
+   620→  transition: transform 0.2s ease, box-shadow 0.2s ease;
+   621→}
+   622→
+   623→.fab:hover {
+   624→  transform: scale(1.08);
+   625→  box-shadow: 0 8px 28px oklch(0.488 0.243 264.376 / 55%);
+   626→}
+   627→
+   628→.fab:active {
+   629→  transform: scale(0.95);
+   630→}
+   631→
+   632→/* --- Enhanced Notification Badge Pulse --- */
+   633→@keyframes badge-pulse {
+   634→  0%, 100% {
+   635→    transform: scale(1);
+   636→    box-shadow: 0 0 0 0 oklch(0.577 0.245 27.325 / 40%);
+   637→  }
+   638→  50% {
+   639→    transform: scale(1.1);
+   640→    box-shadow: 0 0 0 6px oklch(0.577 0.245 27.325 / 0%);
+   641→  }
+   642→}
+   643→
+   644→.notification-badge-pulse {
+   645→  animation: badge-pulse 2s ease-in-out infinite;
+   646→}
+   647→
+   648→/* --- Feed Card Entrance Animation --- */
+   649→@keyframes feed-enter {
+   650→  from {
+   651→    opacity: 0;
+   652→    transform: translateY(16px);
+   653→  }
+   654→  to {
+   655→    opacity: 1;
+   656→    transform: translateY(0);
+   657→  }
+   658→}
+   659→
+   660→.feed-card-enter {
+   661→  animation: feed-enter 0.4s ease-out both;
+   662→}
+   663→
+   664→/* --- Tab Indicator Animation --- */
+   665→@keyframes tab-slide {
+   666→  from { transform: scaleX(0); }
+   667→  to { transform: scaleX(1); }
+   668→}
+   669→
+   670→.tab-indicator {
+   671→  animation: tab-slide 0.25s ease-out;
+   672→  transform-origin: left center;
+   673→}
+   674→
+   675→/* --- Gradient Animation for Headers --- */
+   676→@keyframes gradient-shift {
+   677→  0% { background-position: 0% 50%; }
+   678→  50% { background-position: 100% 50%; }
+   679→  100% { background-position: 0% 50%; }
+   680→}
+   681→
+   682→.tochka-gradient-animated {
+   683→  background: linear-gradient(135deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7);
+   684→  background-size: 300% 300%;
+   685→  animation: gradient-shift 6s ease infinite;
+   686→}
+   687→
+   688→/* --- Spinning Disc Animation --- */
+   689→@keyframes spin-slow {
+   690→  from { transform: rotate(0deg); }
+   691→  to { transform: rotate(360deg); }
+   692→}
+   693→
+   694→.spin-slow {
+   695→  animation: spin-slow 4s linear infinite;
+   696→}
+   697→
+   698→/* --- Story Ring Rotation for Unviewed --- */
+   699→@keyframes story-ring-rotate {
+   700→  0% { background-position: 0% 50%; }
+   701→  100% { background-position: 200% 50%; }
+   702→}
+   703→
+   704→.story-ring-animated {
+   705→  background: linear-gradient(
+   706→    90deg,
+   707→    #6C5CE7,
+   708→    #a29bfe,
+   709→    #fd79a8,
+   710→    #6C5CE7,
+   711→    #a29bfe,
+   712→    #fd79a8
+   713→  );
+   714→  background-size: 200% 100%;
+   715→  animation: story-ring-rotate 3s linear infinite;
+   716→  padding: 2.5px;
+   717→  border-radius: 50%;
+   718→}
+   719→
+   720→/* --- Menu Item Hover Accent --- */
+   721→.menu-item-accent {
+   722→  position: relative;
+   723→  transition: all 0.2s ease;
+   724→}
+   725→
+   726→.menu-item-accent::before {
+   727→  content: '';
+   728→  position: absolute;
+   729→  left: 0;
+   730→  top: 50%;
+   731→  transform: translateY(-50%) scaleY(0);
+   732→  width: 3px;
+   733→  height: 60%;
+   734→  border-radius: 0 3px 3px 0;
+   735→  background: var(--primary);
+   736→  transition: transform 0.2s ease;
+   737→}
+   738→
+   739→.menu-item-accent:hover::before {
+   740→  transform: translateY(-50%) scaleY(1);
+   741→}
+   742→
+   743→/* --- Plus Button Pulse --- */
+   744→@keyframes plus-pulse {
+   745→  0%, 100% {
+   746→    box-shadow: 0 0 0 0 oklch(0.488 0.243 264.376 / 40%);
+   747→  }
+   748→  50% {
+   749→    box-shadow: 0 0 0 8px oklch(0.488 0.243 264.376 / 0%);
+   750→  }
+   751→}
+   752→
+   753→.plus-pulse {
+   754→  animation: plus-pulse 2s ease-in-out infinite;
+   755→}
+   756→
+   757→/* --- Create Button Glow --- */
+   758→@keyframes create-glow {
+   759→  0%, 100% {
+   760→    box-shadow: 0 4px 12px oklch(0.488 0.243 264.376 / 40%);
+   761→  }
+   762→  50% {
+   763→    box-shadow: 0 4px 20px oklch(0.488 0.243 264.376 / 60%), 0 0 30px oklch(0.488 0.243 264.376 / 20%);
+   764→  }
+   765→}
+   766→
+   767→.create-btn-glow {
+   768→  animation: create-glow 3s ease-in-out infinite;
+   769→}
+   770→
+   771→/* --- Geo Tag Pill --- */
+   772→.geo-tag-pill {
+   773→  display: inline-flex;
+   774→  align-items: center;
+   775→  gap: 4px;
+   776→  padding: 2px 8px;
+   777→  border-radius: 12px;
+   778→  font-size: 11px;
+   779→  background: oklch(0.488 0.243 264.376 / 8%);
+   780→  color: var(--primary);
+   781→  white-space: nowrap;
+   782→}
+   783→
+   784→.dark .geo-tag-pill {
+   785→  background: oklch(0.488 0.243 264.376 / 15%);
+   786→}
+   787→
+   788→/* --- Reaction Pop Animation --- */
+   789→@keyframes reaction-pop {
+   790→  0% { transform: scale(1); }
+   791→  50% { transform: scale(1.25); }
+   792→  100% { transform: scale(1); }
+   793→}
+   794→
+   795→.reaction-pop {
+   796→  animation: reaction-pop 0.3s ease-out;
+   797→}
+   798→
+   799→/* --- Progress Bar Gradient --- */
+   800→.progress-gradient {
+   801→  background: linear-gradient(90deg, #6C5CE7, #fd79a8);
+   802→  border-radius: 999px;
+   803→}
+   804→
+   805→/* --- Action Button Hover BG --- */
+   806→.action-btn-hover {
+   807→  transition: all 0.15s ease;
+   808→  border-radius: 8px;
+   809→  padding: 6px 10px;
+   810→}
+   811→
+   812→.action-btn-hover:hover {
+   813→  background: var(--muted);
+   814→}
+   815→
+   816→/* --- Beacon Dot --- */
+   817→.beacon-dot {
+   818→  width: 10px;
+   819→  height: 10px;
+   820→  border-radius: 50%;
+   821→  background: #2ECC71;
+   822→  border: 2px solid var(--background);
+   823→  position: absolute;
+   824→  bottom: 0;
+   825→  right: 0;
+   826→}
+   827→
+   828→@keyframes beacon-pulse {
+   829→  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4); }
+   830→  50% { box-shadow: 0 0 0 4px rgba(46, 204, 113, 0); }
+   831→}
+   832→
+   833→.beacon-dot {
+   834→  animation: beacon-pulse 2s ease-in-out infinite;
+   835→}
+   836→
+   837→/* --- Image Placeholder Gradient --- */
+   838→.image-placeholder {
+   839→  background: linear-gradient(135deg, oklch(0.488 0.243 264.376 / 20%), oklch(0.627 0.265 303.9 / 20%), oklch(0.577 0.245 27.325 / 20%));
+   840→  position: relative;
+   841→  overflow: hidden;
+   842→}
+   843→
+   844→.image-placeholder::after {
+   845→  content: '';
+   846→  position: absolute;
+   847→  inset: 0;
+   848→  background: repeating-linear-gradient(
+   849→    45deg,
+   850→    transparent,
+   851→    transparent 10px,
+   852→    oklch(0 0 0 / 3%) 10px,
+   853→    oklch(0 0 0 / 3%) 20px
+   854→  );
+   855→}
+   856→
+   857→/* --- Carousel Bar Indicators (Instagram-style) --- */
+   858→.carousel-bar {
+   859→  height: 2px;
+   860→  border-radius: 1px;
+   861→  background: oklch(1 0 0 / 30%);
+   862→  overflow: hidden;
+   863→  transition: all 0.3s ease;
+   864→}
+   865→
+   866→.carousel-bar.active {
+   867→  background: oklch(1 0 0 / 30%);
+   868→}
+   869→
+   870→.carousel-bar .fill {
+   871→  height: 100%;
+   872→  border-radius: 1px;
+   873→  background: white;
+   874→  transition: width 0.3s ease;
+   875→}
+   876→
+   877→/* --- Duel/Remix Badge with Animated Border --- */
+   878→.duel-badge {
+   879→  position: relative;
+   880→  padding: 2px 10px;
+   881→  border-radius: 20px;
+   882→  font-size: 10px;
+   883→  font-weight: 700;
+   884→  text-transform: uppercase;
+   885→  letter-spacing: 0.5px;
+   886→  overflow: hidden;
+   887→}
+   888→
+   889→.duel-badge::before {
+   890→  content: '';
+   891→  position: absolute;
+   892→  inset: 0;
+   893→  border-radius: inherit;
+   894→  padding: 1.5px;
+   895→  background: linear-gradient(135deg, #e74c3c, #fd79a8, #6C5CE7, #e74c3c);
+   896→  background-size: 300% 300%;
+   897→  animation: gradient-shift 3s ease infinite;
+   898→  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+   899→  -webkit-mask-composite: xor;
+   900→  mask-composite: exclude;
+   901→}
+   902→
+   903→.remix-badge {
+   904→  position: relative;
+   905→  padding: 2px 10px;
+   906→  border-radius: 20px;
+   907→  font-size: 10px;
+   908→  font-weight: 700;
+   909→  text-transform: uppercase;
+   910→  letter-spacing: 0.5px;
+   911→  overflow: hidden;
+   912→}
+   913→
+   914→.remix-badge::before {
+   915→  content: '';
+   916→  position: absolute;
+   917→  inset: 0;
+   918→  border-radius: inherit;
+   919→  padding: 1.5px;
+   920→  background: linear-gradient(135deg, #3498db, #a29bfe, #6C5CE7, #3498db);
+   921→  background-size: 300% 300%;
+   922→  animation: gradient-shift 3s ease infinite;
+   923→  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+   924→  -webkit-mask-composite: xor;
+   925→  mask-composite: exclude;
+   926→}
+   927→
+   928→/* ============================================
+   929→   R3-2 ADDITIONAL UTILITIES & KEYFRAMES
+   930→   ============================================ */
+   931→
+   932→/* --- Gradient Card with Subtle Glow Border --- */
+   933→.tochka-gradient-card {
+   934→  position: relative;
+   935→  border-radius: 12px;
+   936→  background: var(--card);
+   937→  border: 1px solid transparent;
+   938→  background-clip: padding-box;
+   939→}
+   940→
+   941→.tochka-gradient-card::before {
+   942→  content: '';
+   943→  position: absolute;
+   944→  inset: -1px;
+   945→  border-radius: inherit;
+   946→  background: linear-gradient(135deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7);
+   947→  background-size: 300% 300%;
+   948→  animation: gradient-shift 6s ease infinite;
+   949→  z-index: -1;
+   950→  opacity: 0.4;
+   951→}
+   952→
+   953→/* --- Shimmer Loading Animation --- */
+   954→@keyframes shimmer-slide {
+   955→  0% { transform: translateX(-100%); }
+   956→  100% { transform: translateX(100%); }
+   957→}
+   958→
+   959→.shimmer-loading {
+   960→  position: relative;
+   961→  overflow: hidden;
+   962→  background: var(--muted);
+   963→  border-radius: 8px;
+   964→}
+   965→
+   966→.shimmer-loading::after {
+   967→  content: '';
+   968→  position: absolute;
+   969→  inset: 0;
+   970→  background: linear-gradient(
+   971→    90deg,
+   972→    transparent 0%,
+   973→    oklch(1 0 0 / 20%) 50%,
+   974→    transparent 100%
+   975→  );
+   976→  animation: shimmer-slide 1.5s ease-in-out infinite;
+   977→}
+   978→
+   979→.dark .shimmer-loading::after {
+   980→  background: linear-gradient(
+   981→    90deg,
+   982→    transparent 0%,
+   983→    oklch(1 0 0 / 8%) 50%,
+   984→    transparent 100%
+   985→  );
+   986→}
+   987→
+   988→/* --- Slide Up Enter (Spring Easing) --- */
+   989→@keyframes slide-up-spring {
+   990→  0% {
+   991→    opacity: 0;
+   992→    transform: translateY(20px);
+   993→  }
+   994→  60% {
+   995→    opacity: 1;
+   996→    transform: translateY(-3px);
+   997→  }
+   998→  80% {
+   999→    transform: translateY(1px);
+  1000→  }
+  1001→  100% {
+  1002→    opacity: 1;
+  1003→    transform: translateY(0);
+  1004→  }
+  1005→}
+  1006→
+  1007→.slide-up-enter {
+  1008→  animation: slide-up-spring 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  1009→}
+  1010→
+  1011→/* --- Scale Pop Animation --- */
+  1012→@keyframes scale-pop {
+  1013→  0% { transform: scale(1); }
+  1014→  50% { transform: scale(1.12); }
+  1015→  100% { transform: scale(1); }
+  1016→}
+  1017→
+  1018→.scale-pop {
+  1019→  animation: scale-pop 0.2s ease-out;
+  1020→}
+  1021→
+  1022→/* --- Float Shadow (subtle animated shadow) --- */
+  1023→@keyframes float-shadow {
+  1024→  0%, 100% {
+  1025→    box-shadow: 0 2px 8px oklch(0 0 0 / 8%), 0 1px 3px oklch(0 0 0 / 4%);
+  1026→  }
+  1027→  50% {
+  1028→    box-shadow: 0 6px 16px oklch(0 0 0 / 12%), 0 3px 8px oklch(0 0 0 / 6%);
+  1029→  }
+  1030→}
+  1031→
+  1032→.dark .float-shadow {
+  1033→  animation: float-shadow-dark 3s ease-in-out infinite;
+  1034→}
+  1035→
+  1036→@keyframes float-shadow-dark {
+  1037→  0%, 100% {
+  1038→    box-shadow: 0 2px 8px oklch(0 0 0 / 30%), 0 1px 3px oklch(0 0 0 / 15%);
+  1039→  }
+  1040→  50% {
+  1041→    box-shadow: 0 6px 16px oklch(0 0 0 / 40%), 0 3px 8px oklch(0 0 0 / 20%);
+  1042→  }
+  1043→}
+  1044→
+  1045→.float-shadow {
+  1046→  animation: float-shadow 3s ease-in-out infinite;
+  1047→  transition: box-shadow 0.3s ease;
+  1048→}
+  1049→
+  1050→/* --- Text Balance Utility --- */
+  1051→.text-balance {
+  1052→  text-wrap: balance;
+  1053→}
+  1054→
+  1055→/* --- Horizontal Scroll Snap --- */
+  1056→.scroll-snap-x {
+  1057→  scroll-snap-type: x mandatory;
+  1058→  -webkit-overflow-scrolling: touch;
+  1059→}
+  1060→
+  1061→.scroll-snap-x > * {
+  1062→  scroll-snap-align: start;
+  1063→}
+  1064→
+  1065→/* --- Fade Mask at Bottom --- */
+  1066→.mask-fade-bottom {
+  1067→  -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  1068→  mask-image: linear-gradient(to bottom, black 70%, transparent 100%);
+  1069→}
+  1070→
+  1071→/* --- Waveform Bar Animation --- */
+  1072→@keyframes waveform-bar {
+  1073→  0%, 100% { transform: scaleY(0.3); }
+  1074→  25% { transform: scaleY(1); }
+  1075→  50% { transform: scaleY(0.5); }
+  1076→  75% { transform: scaleY(0.8); }
+  1077→}
+  1078→
+  1079→.waveform-bar {
+  1080→  transform-origin: bottom;
+  1081→  animation: waveform-bar 1.2s ease-in-out infinite;
+  1082→}
+  1083→
+  1084→/* --- Vinyl Spin Animation --- */
+  1085→@keyframes vinyl-spin {
+  1086→  from { transform: rotate(0deg); }
+  1087→  to { transform: rotate(360deg); }
+  1088→}
+  1089→
+  1090→.vinyl-spin {
+  1091→  animation: vinyl-spin 3s linear infinite;
+  1092→}
+  1093→
+  1094→.vinyl-spin-paused {
+  1095→  animation: vinyl-spin 3s linear infinite;
+  1096→  animation-play-state: paused;
+  1097→}
+  1098→
+  1099→/* --- Pinned Post Indicator --- */
+  1100→.pinned-indicator {
+  1101→  display: inline-flex;
+  1102→  align-items: center;
+  1103→  gap: 4px;
+  1104→  padding: 1px 8px;
+  1105→  border-radius: 8px;
+  1106→  font-size: 10px;
+  1107→  font-weight: 600;
+  1108→  background: oklch(0.488 0.243 264.376 / 10%);
+  1109→  color: var(--primary);
+  1110→  text-transform: uppercase;
+  1111→  letter-spacing: 0.5px;
+  1112→}
+  1113→
+  1114→/* --- Typing Indicator Dots --- */
+  1115→@keyframes typing-dot {
+  1116→  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  1117→  30% { transform: translateY(-4px); opacity: 1; }
+  1118→}
+  1119→
+  1120→.typing-dot {
+  1121→  display: inline-block;
+  1122→  width: 4px;
+  1123→  height: 4px;
+  1124→  border-radius: 50%;
+  1125→  background: var(--muted-foreground);
+  1126→  animation: typing-dot 1.4s ease-in-out infinite;
+  1127→}
+  1128→
+  1129→/* --- Counter Value Animation --- */
+  1130→@keyframes counter-pop {
+  1131→  0% { transform: scale(1); }
+  1132→  50% { transform: scale(1.15); }
+  1133→  100% { transform: scale(1); }
+  1134→}
+  1135→
+  1136→.counter-pop {
+  1137→  animation: counter-pop 0.3s ease-out;
+  1138→}
+  1139→
+  1140→/* --- Reaction Glow Effect --- */
+  1141→.reaction-glow {
+  1142→  box-shadow: 0 0 12px oklch(0.488 0.243 264.376 / 25%);
+  1143→}
+  1144→
+  1145→.dark .reaction-glow {
+  1146→  box-shadow: 0 0 12px oklch(0.488 0.243 264.376 / 35%);
+  1147→}
+  1148→
+  1149→/* --- Geo Left Border Accent --- */
+  1150→.geo-left-border {
+  1151→  border-left: 3px solid var(--primary);
+  1152→  border-top-left-radius: 0;
+  1153→  border-bottom-left-radius: 0;
+  1154→}
+  1155→
+  1156→/* --- New Messages Divider --- */
+  1157→.new-messages-divider {
+  1158→  display: flex;
+  1159→  align-items: center;
+  1160→  gap: 8px;
+  1161→  padding: 8px 0;
+  1162→}
+  1163→
+  1164→.new-messages-divider::before,
+  1165→.new-messages-divider::after {
+  1166→  content: '';
+  1167→  flex: 1;
+  1168→  height: 1px;
+  1169→  background: var(--primary);
+  1170→  opacity: 0.3;
+  1171→}
+  1172→
+  1173→/* --- Online Status Indicator --- */
+  1174→.online-indicator {
+  1175→  width: 10px;
+  1176→  height: 10px;
+  1177→  border-radius: 50%;
+  1178→  background: #2ECC71;
+  1179→  border: 2px solid var(--background);
+  1180→  position: absolute;
+  1181→  bottom: 0;
+  1182→  right: 0;
+  1183→}
+  1184→
+  1185→.offline-indicator {
+  1186→  width: 10px;
+  1187→  height: 10px;
+  1188→  border-radius: 50%;
+  1189→  background: #95a5a6;
+  1190→  border: 2px solid var(--background);
+  1191→  position: absolute;
+  1192→  bottom: 0;
+  1193→  right: 0;
+  1194→}
+  1195→
+  1196→/* --- Notification Swipe Background --- */
+  1197→.swipe-dismiss-bg {
+  1198→  background: oklch(0.577 0.245 27.325 / 10%);
+  1199→  display: flex;
+  1200→  align-items: center;
+  1201→  justify-content: flex-end;
+  1202→  padding-right: 16px;
+  1203→  border-radius: 12px;
+  1204→}
+  1205→
+  1206→/* --- Parallax Banner --- */
+  1207→.parallax-banner {
+  1208→  transform-origin: center top;
+  1209→  transition: transform 0.1s ease-out;
+  1210→}
+  1211→
+  1212→/* --- QR Code Dialog --- */
+  1213→.qr-code-container {
+  1214→  background: white;
+  1215→  padding: 24px;
+  1216→  border-radius: 16px;
+  1217→  display: flex;
+  1218→  flex-direction: column;
+  1219→  align-items: center;
+  1220→  gap: 12px;
+  1221→}
+  1222→
+  1223→.qr-code-container svg {
+  1224→  width: 180px;
+  1225→  height: 180px;
+  1226→}
+  1227→
+  1228→/* ============================================
+  1229→   R2-C ENHANCED VISUAL POLISH UTILITIES
+  1230→   ============================================ */
+  1231→
+  1232→/* --- Glass Card - Premium Glass Morphism --- */
+  1233→.glass-card {
+  1234→  backdrop-filter: blur(24px) saturate(180%);
+  1235→  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  1236→  background: rgba(255, 255, 255, 0.65);
+  1237→  border: 1px solid rgba(255, 255, 255, 0.18);
+  1238→  border-radius: 16px;
+  1239→  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+  1240→}
+  1241→
+  1242→.dark .glass-card {
+  1243→  background: rgba(255, 255, 255, 0.08);
+  1244→  border: 1px solid rgba(255, 255, 255, 0.1);
+  1245→  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  1246→}
+  1247→
+  1248→/* --- Tochka Glow - Subtle Primary Color Glow/Shadow --- */
+  1249→.tochka-glow {
+  1250→  box-shadow: 0 0 20px rgba(108, 92, 231, 0.15), 0 4px 12px rgba(108, 92, 231, 0.1);
+  1251→}
+  1252→
+  1253→.dark .tochka-glow {
+  1254→  box-shadow: 0 0 24px rgba(108, 92, 231, 0.25), 0 4px 14px rgba(108, 92, 231, 0.18);
+  1255→}
+  1256→
+  1257→/* --- Shimmer - Sleek Loading Shimmer Animation --- */
+  1258→@keyframes shimmer-move {
+  1259→  0% { transform: translateX(-100%); }
+  1260→  100% { transform: translateX(100%); }
+  1261→}
+  1262→
+  1263→.shimmer {
+  1264→  position: relative;
+  1265→  overflow: hidden;
+  1266→}
+  1267→
+  1268→.shimmer::after {
+  1269→  content: '';
+  1270→  position: absolute;
+  1271→  inset: 0;
+  1272→  background: linear-gradient(
+  1273→    90deg,
+  1274→    transparent 0%,
+  1275→    rgba(255, 255, 255, 0.3) 40%,
+  1276→    rgba(255, 255, 255, 0.5) 50%,
+  1277→    rgba(255, 255, 255, 0.3) 60%,
+  1278→    transparent 100%
+  1279→  );
+  1280→  animation: shimmer-move 2s ease-in-out infinite;
+  1281→}
+  1282→
+  1283→.dark .shimmer::after {
+  1284→  background: linear-gradient(
+  1285→    90deg,
+  1286→    transparent 0%,
+  1287→    rgba(255, 255, 255, 0.08) 40%,
+  1288→    rgba(255, 255, 255, 0.14) 50%,
+  1289→    rgba(255, 255, 255, 0.08) 60%,
+  1290→    transparent 100%
+  1291→  );
+  1292→}
+  1293→
+  1294→/* --- Gradient Text - Animated Gradient on Text --- */
+  1295→@keyframes gradient-text-flow {
+  1296→  0% { background-position: 0% 50%; }
+  1297→  50% { background-position: 100% 50%; }
+  1298→  100% { background-position: 0% 50%; }
+  1299→}
+  1300→
+  1301→.gradient-text {
+  1302→  background: linear-gradient(135deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7);
+  1303→  background-size: 300% 300%;
+  1304→  -webkit-background-clip: text;
+  1305→  background-clip: text;
+  1306→  -webkit-text-fill-color: transparent;
+  1307→  animation: gradient-text-flow 4s ease infinite;
+  1308→}
+  1309→
+  1310→/* --- Hover Lift - Scale + Enhanced Shadow on Hover --- */
+  1311→.hover-lift {
+  1312→  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+  1313→}
+  1314→
+  1315→.hover-lift:hover {
+  1316→  transform: translateY(-4px) scale(1.01);
+  1317→  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.06);
+  1318→}
+  1319→
+  1320→.dark .hover-lift:hover {
+  1321→  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 4px 10px rgba(0, 0, 0, 0.2);
+  1322→}
+  1323→
+  1324→/* --- Press Scale - Active Press Down Scale Effect --- */
+  1325→.press-scale {
+  1326→  transition: transform 0.1s ease;
+  1327→}
+  1328→
+  1329→.press-scale:active {
+  1330→  transform: scale(0.95);
+  1331→}
+  1332→
+  1333→/* --- Fade In Up - Smooth Entrance Animation --- */
+  1334→@keyframes fade-in-up {
+  1335→  from {
+  1336→    opacity: 0;
+  1337→    transform: translateY(12px);
+  1338→  }
+  1339→  to {
+  1340→    opacity: 1;
+  1341→    transform: translateY(0);
+  1342→  }
+  1343→}
+  1344→
+  1345→.fade-in-up {
+  1346→  animation: fade-in-up 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  1347→}
+  1348→
+  1349→/* --- Frosted Tab Bar - Enhanced frosted glass for tab bar --- */
+  1350→.frosted-tab-bar {
+  1351→  backdrop-filter: blur(20px) saturate(180%);
+  1352→  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  1353→  background: rgba(255, 255, 255, 0.72);
+  1354→  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  1355→}
+  1356→
+  1357→.dark .frosted-tab-bar {
+  1358→  background: rgba(20, 15, 45, 0.85);
+  1359→  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  1360→}
+  1361→
+  1362→/* --- Active Tab Dot - Animated indicator under active tab --- */
+  1363→@keyframes active-dot-pulse {
+  1364→  0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; }
+  1365→  50% { transform: translateX(-50%) scale(1.4); opacity: 0.7; }
+  1366→}
+  1367→
+  1368→.active-tab-dot {
+  1369→  position: absolute;
+  1370→  bottom: -4px;
+  1371→  left: 50%;
+  1372→  width: 4px;
+  1373→  height: 4px;
+  1374→  border-radius: 50%;
+  1375→  background: var(--primary);
+  1376→  animation: active-dot-pulse 2s ease-in-out infinite;
+  1377→  box-shadow: 0 0 6px rgba(108, 92, 231, 0.5);
+  1378→}
+  1379→
+  1380→/* --- Create Button Pulsing Glow - Enhanced pulsing for create button --- */
+  1381→@keyframes create-pulse-glow {
+  1382→  0%, 100% {
+  1383→    box-shadow: 0 4px 12px rgba(108, 92, 231, 0.4), 0 0 0 0 rgba(108, 92, 231, 0);
+  1384→  }
+  1385→  50% {
+  1386→    box-shadow: 0 4px 20px rgba(108, 92, 231, 0.6), 0 0 24px rgba(108, 92, 231, 0.3);
+  1387→  }
+  1388→}
+  1389→
+  1390→.create-pulse-glow {
+  1391→  animation: create-pulse-glow 2.5s ease-in-out infinite;
+  1392→}
+  1393→
+  1394→/* --- Frosted Menu - Frosted glass for side menu --- */
+  1395→.frosted-menu {
+  1396→  backdrop-filter: blur(24px) saturate(180%);
+  1397→  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  1398→  background: rgba(255, 255, 255, 0.78) !important;
+  1399→}
+  1400→
+  1401→.dark .frosted-menu {
+  1402→  background: rgba(20, 15, 45, 0.88) !important;
+  1403→}
+  1404→
+  1405→/* --- Gradient Avatar Border - Kodex level color ring --- */
+  1406→.gradient-avatar-border {
+  1407→  position: relative;
+  1408→  border-radius: 50%;
+  1409→  padding: 3px;
+  1410→  background: linear-gradient(135deg, #6C5CE7, #a29bfe, #fd79a8);
+  1411→}
+  1412→
+  1413→.dark .gradient-avatar-border {
+  1414→  background: linear-gradient(135deg, #6C5CE7, #fd79a8, #a29bfe);
+  1415→}
+  1416→
+  1417→/* --- Menu Item Hover Slide Indicator --- */
+  1418→.menu-item-slide {
+  1419→  position: relative;
+  1420→  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  1421→  overflow: hidden;
+  1422→}
+  1423→
+  1424→.menu-item-slide::before {
+  1425→  content: '';
+  1426→  position: absolute;
+  1427→  left: 0;
+  1428→  top: 50%;
+  1429→  transform: translateY(-50%) scaleY(0);
+  1430→  width: 3px;
+  1431→  height: 60%;
+  1432→  border-radius: 0 4px 4px 0;
+  1433→  background: linear-gradient(180deg, #6C5CE7, #fd79a8);
+  1434→  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  1435→}
+  1436→
+  1437→.menu-item-slide:hover::before {
+  1438→  transform: translateY(-50%) scaleY(1);
+  1439→}
+  1440→
+  1441→.menu-item-slide::after {
+  1442→  content: '';
+  1443→  position: absolute;
+  1444→  inset: 0;
+  1445→  background: linear-gradient(90deg, rgba(108, 92, 231, 0.08), transparent);
+  1446→  opacity: 0;
+  1447→  transition: opacity 0.2s ease;
+  1448→}
+  1449→
+  1450→.menu-item-slide:hover::after {
+  1451→  opacity: 1;
+  1452→}
+  1453→
+  1454→/* --- Gradient Section Divider --- */
+  1455→.gradient-divider {
+  1456→  height: 1px;
+  1457→  background: linear-gradient(90deg, transparent, rgba(108, 92, 231, 0.3), rgba(253, 121, 168, 0.3), transparent);
+  1458→  margin: 8px 20px;
+  1459→}
+  1460→
+  1461→/* --- Frosted Header - Frosted glass for app header --- */
+  1462→.frosted-header {
+  1463→  backdrop-filter: blur(20px) saturate(180%);
+  1464→  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  1465→  background: rgba(255, 255, 255, 0.75);
+  1466→}
+  1467→
+  1468→.dark .frosted-header {
+  1469→  background: rgba(20, 15, 45, 0.82);
+  1470→}
+  1471→
+  1472→/* --- Header Border Gradient --- */
+  1473→.header-border-gradient {
+  1474→  position: relative;
+  1475→}
+  1476→
+  1477→.header-border-gradient::after {
+  1478→  content: '';
+  1479→  position: absolute;
+  1480→  bottom: 0;
+  1481→  left: 0;
+  1482→  right: 0;
+  1483→  height: 1px;
+  1484→  background: linear-gradient(90deg, transparent, rgba(108, 92, 231, 0.25), rgba(253, 121, 168, 0.2), transparent);
+  1485→}
+  1486→
+  1487→/* --- Notification Badge Intense Pulse --- */
+  1488→@keyframes notification-intense-pulse {
+  1489→  0%, 100% {
+  1490→    transform: scale(1);
+  1491→    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+  1492→  }
+  1493→  50% {
+  1494→    transform: scale(1.12);
+  1495→    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  1496→  }
+  1497→}
+  1498→
+  1499→.notification-intense-pulse {
+  1500→  animation: notification-intense-pulse 1.8s ease-in-out infinite;
+  1501→}
+  1502→
+  1503→/* --- Post Card Shadow Hover --- */
+  1504→.post-card-shadow {
+  1505→  transition: box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  1506→  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  1507→}
+  1508→
+  1509→.dark .post-card-shadow {
+  1510→  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.1);
+  1511→}
+  1512→
+  1513→.post-card-shadow:hover {
+  1514→  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.05);
+  1515→  transform: translateY(-2px);
+  1516→}
+  1517→
+  1518→.dark .post-card-shadow:hover {
+  1519→  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 4px 8px rgba(0, 0, 0, 0.18);
+  1520→}
+  1521→
+  1522→/* --- Reaction Bounce Animation --- */
+  1523→@keyframes reaction-bounce {
+  1524→  0% { transform: scale(1); }
+  1525→  30% { transform: scale(1.25); }
+  1526→  50% { transform: scale(0.9); }
+  1527→  70% { transform: scale(1.1); }
+  1528→  100% { transform: scale(1); }
+  1529→}
+  1530→
+  1531→.reaction-bounce {
+  1532→  animation: reaction-bounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  1533→}
+  1534→
+  1535→/* --- Image Shimmer Loading - Placeholder shimmer for images --- */
+  1536→@keyframes image-shimmer {
+  1537→  0% { background-position: -200% 0; }
+  1538→  100% { background-position: 200% 0; }
+  1539→}
+  1540→
+  1541→.image-shimmer-loading {
+  1542→  background: linear-gradient(
+  1543→    90deg,
+  1544→    rgba(108, 92, 231, 0.08) 25%,
+  1545→    rgba(162, 155, 254, 0.15) 37%,
+  1546→    rgba(108, 92, 231, 0.08) 63%
+  1547→  );
+  1548→  background-size: 200% 100%;
+  1549→  animation: image-shimmer 1.8s ease-in-out infinite;
+  1550→}
+  1551→
+  1552→.dark .image-shimmer-loading {
+  1553→  background: linear-gradient(
+  1554→    90deg,
+  1555→    rgba(108, 92, 231, 0.15) 25%,
+  1556→    rgba(162, 155, 254, 0.25) 37%,
+  1557→    rgba(108, 92, 231, 0.15) 63%
+  1558→  );
+  1559→  background-size: 200% 100%;
+  1560→  animation: image-shimmer 1.8s ease-in-out infinite;
+  1561→}
+  1562→
+  1563→/* --- Clip Gradient Overlay Hover - Intensifies on hover --- */
+  1564→.clip-gradient-overlay {
+  1565→  transition: opacity 0.3s ease;
+  1566→  opacity: 0.5;
+  1567→}
+  1568→
+  1569→.clip-card-wrapper:hover .clip-gradient-overlay {
+  1570→  opacity: 0.75;
+  1571→}
+  1572→
+  1573→/* --- Play Button Pulse --- */
+  1574→@keyframes play-pulse {
+  1575→  0%, 100% {
+  1576→    transform: translate(-50%, -50%) scale(1);
+  1577→    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4);
+  1578→  }
+  1579→  50% {
+  1580→    transform: translate(-50%, -50%) scale(1.08);
+  1581→    box-shadow: 0 0 0 10px rgba(255, 255, 255, 0);
+  1582→  }
+  1583→}
+  1584→
+  1585→.play-pulse {
+  1586→  animation: play-pulse 2.5s ease-in-out infinite;
+  1587→}
+  1588→
+  1589→/* --- Clip Parallax Background --- */
+  1590→.clip-parallax-bg {
+  1591→  transition: transform 0.3s ease-out;
+  1592→  transform-origin: center center;
+  1593→}
+  1594→
+  1595→.clip-card-wrapper:hover .clip-parallax-bg {
+  1596→  transform: scale(1.05);
+  1597→}
+  1598→
+  1599→/* --- More Menu Smooth Scale - For dropdown menus --- */
+  1600→@keyframes more-menu-enter {
+  1601→  from {
+  1602→    opacity: 0;
+  1603→    transform: scale(0.9) translateY(-4px);
+  1604→  }
+  1605→  to {
+  1606→    opacity: 1;
+  1607→    transform: scale(1) translateY(0);
+  1608→  }
+  1609→}
+  1610→
+  1611→.more-menu-smooth {
+  1612→  animation: more-menu-enter 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  1613→}
+  1614→
+  1615→/* --- Tab Bar Separator Gradient Line --- */
+  1616→.tab-bar-top-gradient {
+  1617→  position: relative;
+  1618→}
+  1619→
+  1620→.tab-bar-top-gradient::before {
+  1621→  content: '';
+  1622→  position: absolute;
+  1623→  top: 0;
+  1624→  left: 0;
+  1625→  right: 0;
+  1626→  height: 1px;
+  1627→  background: linear-gradient(90deg, transparent, rgba(108, 92, 231, 0.2), rgba(253, 121, 168, 0.15), transparent);
+  1628→  z-index: 1;
+  1629→}
+  1630→
+  1631→/* ============================================ */
+  1632→/* Phase 6: Enhanced CSS Animations & Utilities */
+  1633→/* ============================================ */
+  1634→
+  1635→/* --- Page Slide Transition --- */
+  1636→.page-slide-enter {
+  1637→  animation: page-slide-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  1638→}
+  1639→
+  1640→@keyframes page-slide-in {
+  1641→  from {
+  1642→    opacity: 0;
+  1643→    transform: translateX(20px);
+  1644→  }
+  1645→  to {
+  1646→    opacity: 1;
+  1647→    transform: translateX(0);
+  1648→  }
+  1649→}
+  1650→
+  1651→/* --- Staggered List Item Entrance --- */
+  1652→.stagger-item {
+  1653→  animation: stagger-fade-in 0.4s ease-out both;
+  1654→}
+  1655→
+  1656→@keyframes stagger-fade-in {
+  1657→  from {
+  1658→    opacity: 0;
+  1659→    transform: translateY(12px);
+  1660→  }
+  1661→  to {
+  1662→    opacity: 1;
+  1663→    transform: translateY(0);
+  1664→  }
+  1665→}
+  1666→
+  1667→/* --- Ripple Effect on Click --- */
+  1668→.ripple-effect {
+  1669→  position: relative;
+  1670→  overflow: hidden;
+  1671→}
+  1672→
+  1673→.ripple-effect::after {
+  1674→  content: '';
+  1675→  position: absolute;
+  1676→  inset: 0;
+  1677→  background: radial-gradient(circle at var(--ripple-x, 50%) var(--ripple-y, 50%), rgba(108, 92, 231, 0.15) 0%, transparent 60%);
+  1678→  opacity: 0;
+  1679→  transition: opacity 0.3s ease;
+  1680→}
+  1681→
+  1682→.ripple-effect:active::after {
+  1683→  opacity: 1;
+  1684→}
+  1685→
+  1686→/* --- Smooth Card Border Glow on Hover --- */
+  1687→.card-border-glow {
+  1688→  position: relative;
+  1689→  transition: all 0.3s ease;
+  1690→}
+  1691→
+  1692→.card-border-glow::before {
+  1693→  content: '';
+  1694→  position: absolute;
+  1695→  inset: -1px;
+  1696→  border-radius: inherit;
+  1697→  background: linear-gradient(135deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7);
+  1698→  background-size: 300% 300%;
+  1699→  z-index: -1;
+  1700→  opacity: 0;
+  1701→  transition: opacity 0.3s ease;
+  1702→  animation: gradient-shift 6s ease infinite;
+  1703→}
+  1704→
+  1705→.card-border-glow:hover::before {
+  1706→  opacity: 0.6;
+  1707→}
+  1708→
+  1709→/* --- Floating Tooltip --- */
+  1710→.float-tooltip {
+  1711→  position: absolute;
+  1712→  bottom: calc(100% + 8px);
+  1713→  left: 50%;
+  1714→  transform: translateX(-50%) scale(0.9);
+  1715→  padding: 6px 12px;
+  1716→  border-radius: 8px;
+  1717→  font-size: 12px;
+  1718→  font-weight: 500;
+  1719→  background: var(--foreground);
+  1720→  color: var(--background);
+  1721→  white-space: nowrap;
+  1722→  opacity: 0;
+  1723→  pointer-events: none;
+  1724→  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  1725→  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  1726→}
+  1727→
+  1728→.float-tooltip::after {
+  1729→  content: '';
+  1730→  position: absolute;
+  1731→  top: 100%;
+  1732→  left: 50%;
+  1733→  transform: translateX(-50%);
+  1734→  border: 5px solid transparent;
+  1735→  border-top-color: var(--foreground);
+  1736→}
+  1737→
+  1738→/* --- Micro-shake Animation (for errors/invalid input) --- */
+  1739→@keyframes micro-shake {
+  1740→  0%, 100% { transform: translateX(0); }
+  1741→  20% { transform: translateX(-4px); }
+  1742→  40% { transform: translateX(4px); }
+  1743→  60% { transform: translateX(-3px); }
+  1744→  80% { transform: translateX(2px); }
+  1745→}
+  1746→
+  1747→.micro-shake {
+  1748→  animation: micro-shake 0.4s ease-in-out;
+  1749→}
+  1750→
+  1751→/* --- Success Checkmark Animation --- */
+  1752→@keyframes success-check {
+  1753→  0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+  1754→  50% { transform: scale(1.2) rotate(0deg); opacity: 1; }
+  1755→  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  1756→}
+  1757→
+  1758→.success-check {
+  1759→  animation: success-check 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  1760→}
+  1761→
+  1762→/* --- Breathing Glow for Active States --- */
+  1763→@keyframes breathing-glow {
+  1764→  0%, 100% {
+  1765→    box-shadow: 0 0 8px rgba(108, 92, 231, 0.2);
+  1766→  }
+  1767→  50% {
+  1768→    box-shadow: 0 0 20px rgba(108, 92, 231, 0.4), 0 0 40px rgba(108, 92, 231, 0.1);
+  1769→  }
+  1770→}
+  1771→
+  1772→.breathing-glow {
+  1773→  animation: breathing-glow 3s ease-in-out infinite;
+  1774→}
+  1775→
+  1776→/* --- Smooth Expand/Collapse --- */
+  1777→.expand-enter {
+  1778→  animation: expand-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  1779→  transform-origin: top center;
+  1780→}
+  1781→
+  1782→@keyframes expand-in {
+  1783→  from {
+  1784→    opacity: 0;
+  1785→    max-height: 0;
+  1786→    transform: scaleY(0.8);
+  1787→  }
+  1788→  to {
+  1789→    opacity: 1;
+  1790→    max-height: 500px;
+  1791→    transform: scaleY(1);
+  1792→  }
+  1793→}
+  1794→
+  1795→/* --- Notification Slide-In --- */
+  1796→@keyframes notification-slide {
+  1797→  from {
+  1798→    transform: translateX(100%);
+  1799→    opacity: 0;
+  1800→  }
+  1801→  to {
+  1802→    transform: translateX(0);
+  1803→    opacity: 1;
+  1804→  }
+  1805→}
+  1806→
+  1807→.notification-slide {
+  1808→  animation: notification-slide 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  1809→}
+  1810→
+  1811→/* --- Status Bar Pulse for Live/Active --- */
+  1812→@keyframes status-pulse {
+  1813→  0%, 100% { opacity: 1; }
+  1814→  50% { opacity: 0.5; }
+  1815→}
+  1816→
+  1817→.status-pulse {
+  1818→  animation: status-pulse 1.5s ease-in-out infinite;
+  1819→}
+  1820→
+  1821→/* --- Smooth Skeleton Pulse --- */
+  1822→@keyframes skeleton-pulse {
+  1823→  0%, 100% { opacity: 0.4; }
+  1824→  50% { opacity: 0.7; }
+  1825→}
+  1826→
+  1827→.skeleton-pulse {
+  1828→  animation: skeleton-pulse 1.5s ease-in-out infinite;
+  1829→}
+  1830→
+  1831→/* --- Magnetic Hover (subtle pull toward cursor) --- */
+  1832→.magnetic-hover {
+  1833→  transition: transform 0.2s ease-out;
+  1834→}
+  1835→
+  1836→.magnetic-hover:hover {
+  1837→  transform: scale(1.02);
+  1838→}
+  1839→
+  1840→/* --- Ambient Background Gradient --- */
+  1841→.ambient-gradient {
+  1842→  background: linear-gradient(135deg,
+  1843→    rgba(108, 92, 231, 0.03) 0%,
+  1844→    rgba(162, 155, 254, 0.02) 25%,
+  1845→    rgba(253, 121, 168, 0.03) 50%,
+  1846→    rgba(108, 92, 231, 0.02) 75%,
+  1847→    rgba(162, 155, 254, 0.03) 100%
+  1848→  );
+  1849→  background-size: 400% 400%;
+  1850→  animation: gradient-shift 15s ease infinite;
+  1851→}
+  1852→
+  1853→.dark .ambient-gradient {
+  1854→  background: linear-gradient(135deg,
+  1855→    rgba(108, 92, 231, 0.06) 0%,
+  1856→    rgba(162, 155, 254, 0.04) 25%,
+  1857→    rgba(253, 121, 168, 0.06) 50%,
+  1858→    rgba(108, 92, 231, 0.04) 75%,
+  1859→    rgba(162, 155, 254, 0.06) 100%
+  1860→  );
+  1861→  background-size: 400% 400%;
+  1862→}
+  1863→
+  1864→/* --- Glass Button --- */
+  1865→.glass-button {
+  1866→  backdrop-filter: blur(12px) saturate(180%);
+  1867→  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  1868→  background: rgba(255, 255, 255, 0.15);
+  1869→  border: 1px solid rgba(255, 255, 255, 0.2);
+  1870→  border-radius: 12px;
+  1871→  transition: all 0.2s ease;
+  1872→}
+  1873→
+  1874→.glass-button:hover {
+  1875→  background: rgba(255, 255, 255, 0.25);
+  1876→  border-color: rgba(255, 255, 255, 0.3);
+  1877→}
+  1878→
+  1879→.glass-button:active {
+  1880→  transform: scale(0.97);
+  1881→}
+  1882→
+  1883→.dark .glass-button {
+  1884→  background: rgba(255, 255, 255, 0.08);
+  1885→  border: 1px solid rgba(255, 255, 255, 0.1);
+  1886→}
+  1887→
+  1888→.dark .glass-button:hover {
+  1889→  background: rgba(255, 255, 255, 0.12);
+  1890→  border-color: rgba(255, 255, 255, 0.15);
+  1891→}
+  1892→
+  1893→/* ============================================
+  1894→   TASK 3-a: ENHANCED MICRO-INTERACTIONS,
+  1895→   ANIMATIONS & VISUAL POLISH
+  1896→   ============================================ */
+  1897→
+  1898→/* --- 1. Micro-interaction Animations --- */
+  1899→
+  1900→/* Heart beat animation for like reactions */
+  1901→@keyframes heartbeat {
+  1902→  0%, 100% { transform: scale(1); }
+  1903→  15% { transform: scale(1.3); }
+  1904→  30% { transform: scale(1); }
+  1905→  45% { transform: scale(1.15); }
+  1906→}
+  1907→.animate-heartbeat { animation: heartbeat 0.6s ease-in-out; }
+  1908→
+  1909→/* Float up animation for reactions */
+  1910→@keyframes floatUp {
+  1911→  0% { opacity: 1; transform: translateY(0) scale(1); }
+  1912→  100% { opacity: 0; transform: translateY(-60px) scale(1.5); }
+  1913→}
+  1914→.animate-float-up { animation: floatUp 0.8s ease-out forwards; }
+  1915→
+  1916→/* Shimmer loading effect (animate-shimmer utility) */
+  1917→.animate-shimmer {
+  1918→  background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.1) 50%, transparent 75%);
+  1919→  background-size: 200% 100%;
+  1920→  animation: shimmer 1.5s infinite;
+  1921→}
+  1922→
+  1923→/* Stagger children animation helper */
+  1924→@keyframes fadeSlideUp {
+  1925→  0% { opacity: 0; transform: translateY(12px); }
+  1926→  100% { opacity: 1; transform: translateY(0); }
+  1927→}
+  1928→.animate-fade-slide-up {
+  1929→  animation: fadeSlideUp 0.4s ease-out both;
+  1930→}
+  1931→
+  1932→/* Ripple effect for button clicks */
+  1933→@keyframes ripple {
+  1934→  0% { transform: scale(0); opacity: 0.5; }
+  1935→  100% { transform: scale(4); opacity: 0; }
+  1936→}
+  1937→
+  1938→/* Pulse glow for important elements */
+  1939→@keyframes pulseGlow {
+  1940→  0%, 100% { box-shadow: 0 0 0 0 rgba(108, 92, 231, 0.4); }
+  1941→  50% { box-shadow: 0 0 20px 4px rgba(108, 92, 231, 0.2); }
+  1942→}
+  1943→.animate-pulse-glow { animation: pulseGlow 2s ease-in-out infinite; }
+  1944→
+  1945→/* Scale in animation */
+  1946→@keyframes scaleIn {
+  1947→  0% { transform: scale(0.8); opacity: 0; }
+  1948→  100% { transform: scale(1); opacity: 1; }
+  1949→}
+  1950→.animate-scale-in { animation: scaleIn 0.3s ease-out; }
+  1951→
+  1952→/* Badge pop animation */
+  1953→@keyframes badgePop {
+  1954→  0% { transform: scale(0); }
+  1955→  60% { transform: scale(1.2); }
+  1956→  100% { transform: scale(1); }
+  1957→}
+  1958→.animate-badge-pop { animation: badgePop 0.4s ease-out; }
+  1959→
+  1960→/* --- 2. Enhanced Card Styles --- */
+  1961→
+  1962→/* Premium card with gradient border */
+  1963→.premium-card {
+  1964→  position: relative;
+  1965→  border-radius: 1rem;
+  1966→  background: var(--card);
+  1967→  overflow: hidden;
+  1968→}
+  1969→.premium-card::before {
+  1970→  content: '';
+  1971→  position: absolute;
+  1972→  inset: 0;
+  1973→  border-radius: 1rem;
+  1974→  padding: 1px;
+  1975→  background: linear-gradient(135deg, var(--primary) 0%, #a29bfe 50%, #fd79a8 100%);
+  1976→  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  1977→  -webkit-mask-composite: xor;
+  1978→  mask-composite: exclude;
+  1979→  opacity: 0.5;
+  1980→  transition: opacity 0.3s;
+  1981→}
+  1982→.premium-card:hover::before {
+  1983→  opacity: 1;
+  1984→}
+  1985→
+  1986→/* Floating card with enhanced shadow */
+  1987→.floating-card {
+  1988→  border-radius: 1rem;
+  1989→  background: var(--card);
+  1990→  box-shadow: 0 4px 24px -4px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  1991→  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  1992→}
+  1993→.floating-card:hover {
+  1994→  box-shadow: 0 12px 40px -8px rgba(108, 92, 231, 0.15), 0 4px 8px rgba(0,0,0,0.06);
+  1995→  transform: translateY(-2px);
+  1996→}
+  1997→
+  1998→/* Glass card with blur (enhanced version) */
+  1999→.glass-card-v2 {
+  2000→  background: rgba(255, 255, 255, 0.6);
+
+[showing lines 1-2000 of 2130; use offset=2001 with limit to continue reading]

@@ -31,11 +31,11 @@ export function BottomTabBar() {
               aria-label={tab.label}
             >
               <motion.div
-                className="bottom-tab-create create-pulse-glow"
+                className="create-btn-rotating create-pulse-glow"
                 whileTap={{ scale: 0.88 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 15 }}
               >
-                <Plus className="size-6" />
+                <Plus className="size-6 text-white" style={{ position: 'relative', zIndex: 1 }} />
               </motion.div>
               <span className="text-[10px] font-medium text-muted-foreground">
                 {tab.label}
@@ -63,18 +63,19 @@ export function BottomTabBar() {
               >
                 <tab.icon className="size-5" />
               </motion.div>
-              {/* Active indicator dot below icon - with pulse animation */}
+              {/* Glowing indicator line under active tab */}
               {isActive && (
                 <motion.div
-                  className="active-tab-dot"
-                  layoutId="tab-dot"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
+                  className="tab-glow-line"
+                  layoutId="tab-glow"
+                  initial={{ scaleX: 0, opacity: 0 }}
+                  animate={{ scaleX: 1, opacity: 1 }}
+                  exit={{ scaleX: 0, opacity: 0 }}
                   transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                 />
               )}
               {tab.id === 'messages' && unreadMessages > 0 && (
-                <span className="notification-badge notification-intense-pulse">
+                <span className="notification-badge-enhanced">
                   {unreadMessages > 99 ? '99+' : unreadMessages}
                 </span>
               )}

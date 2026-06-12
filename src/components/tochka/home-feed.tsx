@@ -36,6 +36,9 @@ import { ClipCard } from './clip-card'
 import { VideoCard } from './video-card'
 import { AudioCard } from './audio-card'
 import { DuelsSection } from './duels-section'
+import { WeatherWidget } from './weather-widget'
+import { QuickActions } from './quick-actions'
+import { PollWidget } from './poll-widget'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 
 // ============================================
@@ -314,6 +317,8 @@ function FeedContent() {
 
         <SectionHeader title="Свежие посты" icon={<Sparkles className="size-4" />} />
 
+        <PollWidget />
+
         {postsWithUsers.slice(3).map((post, idx) => (
           <div key={post.id}>
             <PostCard post={post} index={idx} />
@@ -458,6 +463,8 @@ export function HomeFeed() {
     <div className="page-transition">
       <FeedFilterTabs />
       <StoriesRow />
+      <WeatherWidget />
+      <QuickActions />
       <div className="px-4 space-y-4 pb-4">
         <FeedContent />
       </div>
