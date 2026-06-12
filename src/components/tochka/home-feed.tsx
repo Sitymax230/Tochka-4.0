@@ -57,20 +57,25 @@ export function FeedFilterTabs() {
   const setFeedFilter = useAppStore((s) => s.setFeedFilter)
 
   return (
-    <div className="flex gap-2 px-4 py-2 overflow-x-auto no-scrollbar scroll-snap-x">
-      {FEED_FILTERS.map(({ key, label, icon }) => (
-        <button
-          key={`feed-filter-${key}`}
-          onClick={() => setFeedFilter(key)}
-          className={cn(
-            'tochka-chip shrink-0 flex items-center gap-1',
-            feedFilter === key && 'active'
-          )}
-        >
-          {icon}
-          {label}
-        </button>
-      ))}
+    <div className="flex gap-1.5 px-4 py-2 overflow-x-auto no-scrollbar scroll-snap-x">
+      {FEED_FILTERS.map(({ key, label, icon }) => {
+        const isActive = feedFilter === key
+        return (
+          <button
+            key={`feed-filter-${key}`}
+            onClick={() => setFeedFilter(key)}
+            className={cn(
+              'shrink-0 flex items-center gap-1 h-8 px-3 rounded-full text-[13px] font-medium transition-all duration-200',
+              isActive
+                ? 'bg-primary text-primary-foreground shadow-sm'
+                : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground'
+            )}
+          >
+            {icon}
+            {label}
+          </button>
+        )
+      })}
     </div>
   )
 }

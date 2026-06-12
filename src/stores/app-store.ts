@@ -98,6 +98,10 @@ interface AppState {
   isAudioPlaying: boolean;
   setIsAudioPlaying: (playing: boolean) => void;
 
+  // Full-screen audio player
+  audioFullPlayerOpen: boolean;
+  setAudioFullPlayerOpen: (open: boolean) => void;
+
   // Admin panel
   adminPanelOpen: boolean;
   setAdminPanelOpen: (open: boolean) => void;
@@ -113,6 +117,10 @@ interface AppState {
   // Kodex screen
   kodexOpen: boolean;
   setKodexOpen: (open: boolean) => void;
+
+  // Settings screen
+  settingsOpen: boolean;
+  setSettingsOpen: (open: boolean) => void;
 
   // Wallet screen
   walletOpen: boolean;
@@ -238,6 +246,10 @@ export const useAppStore = create<AppState>((set) => ({
   isAudioPlaying: false,
   setIsAudioPlaying: (playing) => set({ isAudioPlaying: playing }),
 
+  // Full-screen audio player
+  audioFullPlayerOpen: false,
+  setAudioFullPlayerOpen: (open) => set({ audioFullPlayerOpen: open }),
+
   // Admin panel
   adminPanelOpen: false,
   setAdminPanelOpen: (open) => set({ adminPanelOpen: open }),
@@ -253,6 +265,10 @@ export const useAppStore = create<AppState>((set) => ({
   // Kodex screen
   kodexOpen: false,
   setKodexOpen: (open) => set({ kodexOpen: open }),
+
+  // Settings screen
+  settingsOpen: false,
+  setSettingsOpen: (open) => set({ settingsOpen: open }),
 
   // Wallet screen
   walletOpen: false,
@@ -304,5 +320,7 @@ export const useAppStore = create<AppState>((set) => ({
     onboardingOpen: false,
     userProfileOpen: false,
     viewingUserId: null,
+    audioFullPlayerOpen: false,
+    settingsOpen: false,
   }),
 }));

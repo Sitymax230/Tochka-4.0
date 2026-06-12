@@ -7,6 +7,7 @@ import { SideMenu } from '@/components/tochka/side-menu'
 import { AppHeader } from '@/components/tochka/app-header'
 import { BottomTabBar } from '@/components/tochka/bottom-tab-bar'
 import { AudioMiniPlayer } from '@/components/tochka/audio-mini-player'
+import { AudioFullPlayer } from '@/components/tochka/audio-full-player'
 import { HomeFeed } from '@/components/tochka/home-feed'
 import { MapScreen } from '@/components/tochka/map-screen'
 import { CreateContentScreen } from '@/components/tochka/create-content'
@@ -26,6 +27,7 @@ import { PostDetail } from '@/components/tochka/post-detail'
 import { StoryViewer } from '@/components/tochka/story-viewer'
 import { OnboardingScreen } from '@/components/tochka/onboarding-screen'
 import { UserProfileView } from '@/components/tochka/user-profile-view'
+import { SettingsScreen } from '@/components/tochka/settings-screen'
 
 // Splash Screen Component
 function SplashScreen() {
@@ -126,7 +128,7 @@ export default function Home() {
   const bottomPadding = audioPlayerOpen ? 120 : 64
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background ambient-gradient">
       {/* Splash Screen */}
       <AnimatePresence>
         {showSplash && <SplashScreen />}
@@ -177,6 +179,9 @@ export default function Home() {
       {/* User Profile View (full-screen overlay) */}
       <UserProfileView />
 
+      {/* Settings Screen (full-screen overlay) */}
+      <SettingsScreen />
+
       {/* Onboarding Screen (full-screen overlay, shown on first visit) */}
       <OnboardingScreen />
 
@@ -204,6 +209,9 @@ export default function Home() {
 
       {/* Mini Audio Player */}
       <AudioMiniPlayer />
+
+      {/* Full-Screen Audio Player */}
+      <AudioFullPlayer />
 
       {/* Bottom Tab Bar */}
       <BottomTabBar />

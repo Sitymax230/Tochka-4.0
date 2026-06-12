@@ -56,8 +56,8 @@ export function StoriesRow() {
               </div>
             )}
           </div>
-          <span className="text-[11px] text-muted-foreground truncate max-w-[64px] text-center leading-tight">
-            Моя сторис
+          <span className="text-[11px] text-muted-foreground truncate max-w-[72px] text-center leading-tight">
+            Сторис
           </span>
         </button>
 
@@ -85,7 +85,7 @@ export function StoriesRow() {
               </div>
               <span
                 className={cn(
-                  'text-[11px] truncate max-w-[64px] text-center leading-tight',
+                  'text-[11px] truncate max-w-[72px] text-center leading-tight',
                   story.viewed ? 'text-muted-foreground/50' : 'text-muted-foreground'
                 )}
               >

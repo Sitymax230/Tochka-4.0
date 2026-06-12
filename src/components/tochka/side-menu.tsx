@@ -37,7 +37,7 @@ interface MenuItem {
 }
 
 export function SideMenu() {
-  const { sideMenuOpen, setSideMenuOpen, currentUser, closeAllOverlays, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen, setWalletOpen, setVolunteerOpen } = useAppStore()
+  const { sideMenuOpen, setSideMenuOpen, currentUser, closeAllOverlays, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen, setWalletOpen, setVolunteerOpen, setSettingsOpen } = useAppStore()
   const { theme, setTheme } = useTheme()
   const isAdmin = currentUser.badges.includes('admin')
 
@@ -56,7 +56,7 @@ export function SideMenu() {
     { icon: Heart, label: 'Закладки' },
     { icon: Target, label: 'Цели и сезон' },
     { icon: Palette, label: 'Стать креатором', section: 'Настройки' },
-    { icon: Settings, label: 'Настройки' },
+    { icon: Settings, label: 'Настройки', action: () => { closeAllOverlays(); setSettingsOpen(true) } },
     {
       icon: theme === 'dark' ? Sun : Moon,
       label: theme === 'dark' ? 'Светлая тема' : 'Тёмная тема',

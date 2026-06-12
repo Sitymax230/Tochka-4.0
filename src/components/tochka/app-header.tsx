@@ -113,7 +113,7 @@ export function AppHeader() {
         </button>
         <button
           onClick={() => setNotificationsOpen(true)}
-          className="relative p-2 rounded-full hover:bg-accent/70 transition-all press-scale"
+          className="relative p-2.5 rounded-full hover:bg-accent/70 transition-all press-scale"
           aria-label="Уведомления"
         >
           <Bell className="size-5" />

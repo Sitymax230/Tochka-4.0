@@ -12,9 +12,14 @@ export function AudioMiniPlayer() {
     currentAudioTrack,
     isAudioPlaying,
     setIsAudioPlaying,
+    audioFullPlayerOpen,
+    setAudioFullPlayerOpen,
   } = useAppStore()
 
   if (!audioPlayerOpen || !currentAudioTrack) return null
+
+  // Hide mini player when full player is open
+  if (audioFullPlayerOpen) return null
 
   return (
     <div className="audio-player-mini">
@@ -38,19 +43,26 @@ export function AudioMiniPlayer() {
         </AvatarFallback>
       </Avatar>
 
-      {/* Title & Author */}
-      <div className="flex-1 min-w-0">
+      {/* Title & Author - clickable to open full player */}
+      <button
+        className="flex-1 min-w-0 text-left"
+        onClick={() => setAudioFullPlayerOpen(true)}
+        aria-label="Открыть плеер"
+      >
         <p className="text-sm font-medium truncate">
           {currentAudioTrack.title}
         </p>
         <p className="text-xs text-muted-foreground truncate">
           {currentAudioTrack.author}
         </p>
-      </div>
+      </button>
 
       {/* Play/Pause */}
       <button
-        onClick={() => setIsAudioPlaying(!isAudioPlaying)}
+        onClick={(e) => {
+          e.stopPropagation()
+          setIsAudioPlaying(!isAudioPlaying)
+        }}
         className="p-2 rounded-full hover:bg-accent transition-colors shrink-0"
         aria-label={isAudioPlaying ? 'Пауза' : 'Воспроизвести'}
       >
@@ -63,7 +75,10 @@ export function AudioMiniPlayer() {
 
       {/* Close */}
       <button
-        onClick={() => setAudioPlayerOpen(false)}
+        onClick={(e) => {
+          e.stopPropagation()
+          setAudioPlayerOpen(false)
+        }}
         className="p-1.5 rounded-full hover:bg-accent transition-colors shrink-0"
         aria-label="Закрыть плеер"
       >

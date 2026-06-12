@@ -474,8 +474,8 @@
 /* Notification badge */
 .notification-badge {
   position: absolute;
-  top: -2px;
-  right: -2px;
+  top: -4px;
+  right: -4px;
   min-width: 16px;
   height: 16px;
   border-radius: 8px;
@@ -1626,4 +1626,266 @@
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(108, 92, 231, 0.2), rgba(253, 121, 168, 0.15), transparent);
   z-index: 1;
+}
+
+/* ============================================ */
+/* Phase 6: Enhanced CSS Animations & Utilities */
+/* ============================================ */
+
+/* --- Page Slide Transition --- */
+.page-slide-enter {
+  animation: page-slide-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes page-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* --- Staggered List Item Entrance --- */
+.stagger-item {
+  animation: stagger-fade-in 0.4s ease-out both;
+}
+
+@keyframes stagger-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Ripple Effect on Click --- */
+.ripple-effect {
+  position: relative;
+  overflow: hidden;
+}
+
+.ripple-effect::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--ripple-x, 50%) var(--ripple-y, 50%), rgba(108, 92, 231, 0.15) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ripple-effect:active::after {
+  opacity: 1;
+}
+
+/* --- Smooth Card Border Glow on Hover --- */
+.card-border-glow {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.card-border-glow::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7);
+  background-size: 300% 300%;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  animation: gradient-shift 6s ease infinite;
+}
+
+.card-border-glow:hover::before {
+  opacity: 0.6;
+}
+
+/* --- Floating Tooltip --- */
+.float-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.9);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--foreground);
+  color: var(--background);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.float-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--foreground);
+}
+
+/* --- Micro-shake Animation (for errors/invalid input) --- */
+@keyframes micro-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+.micro-shake {
+  animation: micro-shake 0.4s ease-in-out;
+}
+
+/* --- Success Checkmark Animation --- */
+@keyframes success-check {
+  0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+  50% { transform: scale(1.2) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.success-check {
+  animation: success-check 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* --- Breathing Glow for Active States --- */
+@keyframes breathing-glow {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(108, 92, 231, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(108, 92, 231, 0.4), 0 0 40px rgba(108, 92, 231, 0.1);
+  }
+}
+
+.breathing-glow {
+  animation: breathing-glow 3s ease-in-out infinite;
+}
+
+/* --- Smooth Expand/Collapse --- */
+.expand-enter {
+  animation: expand-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-origin: top center;
+}
+
+@keyframes expand-in {
+  from {
+    opacity: 0;
+    max-height: 0;
+    transform: scaleY(0.8);
+  }
+  to {
+    opacity: 1;
+    max-height: 500px;
+    transform: scaleY(1);
+  }
+}
+
+/* --- Notification Slide-In --- */
+@keyframes notification-slide {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.notification-slide {
+  animation: notification-slide 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* --- Status Bar Pulse for Live/Active --- */
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.status-pulse {
+  animation: status-pulse 1.5s ease-in-out infinite;
+}
+
+/* --- Smooth Skeleton Pulse --- */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.7; }
+}
+
+.skeleton-pulse {
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+/* --- Magnetic Hover (subtle pull toward cursor) --- */
+.magnetic-hover {
+  transition: transform 0.2s ease-out;
+}
+
+.magnetic-hover:hover {
+  transform: scale(1.02);
+}
+
+/* --- Ambient Background Gradient --- */
+.ambient-gradient {
+  background: linear-gradient(135deg,
+    rgba(108, 92, 231, 0.03) 0%,
+    rgba(162, 155, 254, 0.02) 25%,
+    rgba(253, 121, 168, 0.03) 50%,
+    rgba(108, 92, 231, 0.02) 75%,
+    rgba(162, 155, 254, 0.03) 100%
+  );
+  background-size: 400% 400%;
+  animation: gradient-shift 15s ease infinite;
+}
+
+.dark .ambient-gradient {
+  background: linear-gradient(135deg,
+    rgba(108, 92, 231, 0.06) 0%,
+    rgba(162, 155, 254, 0.04) 25%,
+    rgba(253, 121, 168, 0.06) 50%,
+    rgba(108, 92, 231, 0.04) 75%,
+    rgba(162, 155, 254, 0.06) 100%
+  );
+  background-size: 400% 400%;
+}
+
+/* --- Glass Button --- */
+.glass-button {
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+.glass-button:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.glass-button:active {
+  transform: scale(0.97);
+}
+
+.dark .glass-button {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dark .glass-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.15);
 }
