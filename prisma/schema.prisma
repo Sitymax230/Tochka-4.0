@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -14,75 +8,150 @@ datasource db {
 }
 
 model User {
-  id            String   @id @default(cuid())
-  email         String   @unique
-  name          String
-  username      String   @unique
-  avatar        String   @default("")
-  bio           String   @default("")
-  kodexLevel    Int      @default(1)
-  kodexPoints   Int      @default(0)
-  badges        String   @default("") // comma-separated
-  followers     Int      @default(0)
-  following     Int      @default(0)
-  isCreator     Boolean  @default(false)
-  isBeaconActive Boolean @default(false)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  posts         Post[]
-  clips         Clip[]
+  id              String   @id @default(cuid())
+  phone           String   @unique
+  username        String   @unique
+  name            String   @default("")
+  avatar          String   @default("")
+  bio             String   @default("")
+  dateOfBirth     String   @default("") // ISO date string
+  isMinor         Boolean  @default(false)
+  kodexLevel      Int      @default(1)
+  kodexPoints     Int      @default(0)
+  badges          String   @default("") // comma-separated
+  followers       Int      @default(0)
+  following       Int      @default(0)
+  isCreator       Boolean  @default(false)
+  isBeaconActive  Boolean  @default(false)
+  isBeaconMuted   Boolean  @default(false)
+  isEsiaLinked    Boolean  @default(false)
+  mood            String   @default("")
+  subscriptionPlan String  @default("basic")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  posts           Post[]
+  clips           Clip[]
+  sentMessages    Message[]
+  chatMembers     ChatMember[]
+  likes           Like[]
+  comments        Comment[]
+  products        Product[]
+  notifications   Notification[]
+  stories         Story[]
+  followers_rel   Follow[] @relation("UserFollowers")
+  following_rel   Follow[] @relation("UserFollowing")
 }
 
 model Post {
   id            String   @id @default(cuid())
   text          String
-  images        String   @default("") // comma-separated URLs
-  reactions     String   @default("{}") // JSON
+  images        String   @default("") // JSON array of URLs
+  reactions     String   @default("{}") // JSON: {fire: count, laugh: count, etc}
   commentsCount Int      @default(0)
   sharesCount   Int      @default(0)
   geoTag        String?
   tags          String   @default("") // comma-separated
+  isPinned      Boolean  @default(false)
+  isAdultContent Boolean @default(false)
   authorId      String
-  author        User     @relation(fields: [authorId], references: [id])
+  author        User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  
+  likes         Like[]
+  comments      Comment[]
 }
 
 model Clip {
   id            String   @id @default(cuid())
   description   String
   thumbnailUrl  String   @default("")
+  videoUrl      String   @default("")
   musicTrack    String   @default("")
+  musicArtist   String   @default("")
   reactions     String   @default("{}")
   commentsCount Int      @default(0)
   sharesCount   Int      @default(0)
   isDuel        Boolean  @default(false)
   isRemix       Boolean  @default(false)
   authorId      String
-  author        User     @relation(fields: [authorId], references: [id])
+  author        User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+}
+
+model Story {
+  id          String   @id @default(cuid())
+  type        String   @default("image") // image, video, text
+  url         String   @default("")
+  text        String   @default("")
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
 }
 
 model Chat {
   id             String   @id @default(cuid())
   type           String   @default("private") // private, group, channel
-  name           String
+  name           String   @default("")
   avatar         String   @default("")
   lastMessage    String   @default("")
   lastMessageAt  DateTime @default(now())
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
+  
   messages       Message[]
+  members        ChatMember[]
+}
+
+model ChatMember {
+  id        String   @id @default(cuid())
+  chatId    String
+  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String   @default("member") // admin, member
+  muted     Boolean  @default(false)
+  joinedAt  DateTime @default(now())
+  
+  @@unique([chatId, userId])
 }
 
 model Message {
+  id          String   @id @default(cuid())
+  chatId      String
+  chat        Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  senderId    String
+  sender      User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  text        String   @default("")
+  type        String   @default("text") // text, image, voice, video, system
+  mediaUrl    String   @default("")
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model Like {
   id        String   @id @default(cuid())
-  chatId    String
-  chat      Chat     @relation(fields: [chatId], references: [id])
-  senderId  String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    String?
+  post      Post?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  clipId    String?
+  type      String   @default("fire") // fire, laugh, heart, hundred, handshake
+  
+  @@unique([userId, postId, type])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
   text      String
-  type      String   @default("text") // text, image, voice, system
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  parentId  String?  // for nested replies
   createdAt DateTime @default(now())
 }
 
@@ -90,22 +159,37 @@ model Product {
   id           String   @id @default(cuid())
   title        String
   description  String
-  price        Int
-  pricePoints  Int
+  price        Int      // in kopecks (cents)
+  pricePoints  Int      @default(0) // in tochka points
   sellerId     String
-  images       String   @default("")
+  seller       User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  images       String   @default("") // JSON array
   category     String
   rating       Float    @default(0)
   reviewsCount Int      @default(0)
+  inStock      Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  follower    User     @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String
+  following   User     @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  
+  @@unique([followerId, followingId])
 }
 
 model Notification {
   id        String   @id @default(cuid())
   userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   type      String   @default("social") // social, system, promo
   icon      String   @default("")
+  title     String   @default("")
   text      String
   read      Boolean  @default(false)
   createdAt DateTime @default(now())

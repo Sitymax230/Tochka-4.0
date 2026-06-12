@@ -199,6 +199,20 @@ export function getKodexLevelBadgeClass(level: number): string {
 }
 
 // --------------------------------------------
+// Badge Parsing
+// --------------------------------------------
+
+/**
+ * Parses badges from various formats into a string array.
+ * The DB stores badges as a comma-separated string, but the frontend expects string[].
+ */
+export function parseBadges(badges: string | string[] | undefined | null): string[] {
+  if (Array.isArray(badges)) return badges
+  if (typeof badges === 'string' && badges.length > 0) return badges.split(',').filter(Boolean)
+  return []
+}
+
+// --------------------------------------------
 // Duration Formatting
 // --------------------------------------------
 

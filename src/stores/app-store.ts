@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { getKodexLevelName, parseBadges } from '@/lib/utils-tochka';
 
 export type ActiveTab = 'home' | 'map' | 'create' | 'messages' | 'profile';
 export type FeedFilter = 'all' | 'posts' | 'clips' | 'video' | 'audio' | 'subscriptions' | 'district';
@@ -42,6 +43,9 @@ interface CurrentUser {
   isCreator: boolean;
   isBeaconActive: boolean;
   dateOfBirth?: string;
+  phone?: string;
+  bio?: string;
+  interests?: string[];
 }
 
 interface PendingAction {
@@ -81,8 +85,12 @@ interface AppState {
   theme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
 
-  // User (current logged-in user mock)
-  currentUser: CurrentUser;
+  // User (current logged-in user)
+  currentUser: CurrentUser | null;
+  currentUserId: string | null;
+  setCurrentUser: (user: CurrentUser | null) => void;
+  loginUser: (userId: string) => Promise<void>;
+  logoutUser: () => void;
 
   // Notifications
   unreadNotifications: number;
@@ -329,20 +337,121 @@ export const useAppStore = create<AppState>((set) => ({
   theme: 'auto',
   setTheme: (theme) => set({ theme }),
 
-  // Current user mock
+  // Current user — loaded from localStorage or API (default mock user for demo)
   currentUser: {
     id: 'user-1',
     name: 'Алексей Петров',
     username: 'alexey_p',
     avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Алексей',
-    kodexLevel: 3,
-    kodexPoints: 2450,
-    kodexLevelName: 'Мастер',
-    badges: ['early_adopter', 'content_creator', 'beacon_pioneer', 'admin'],
+    kodexLevel: 5,
+    kodexPoints: 12450,
+    kodexLevelName: 'Легенда',
+    badges: ['early_adopter', 'content_creator', 'beacon_pioneer'],
     followers: 1234,
     following: 567,
     isCreator: true,
     isBeaconActive: true,
+  },
+  currentUserId: (typeof window !== 'undefined' && typeof localStorage !== 'undefined')
+    ? localStorage.getItem('tochka_user_id')
+    : null,
+  setCurrentUser: (user) => set({ currentUser: user }),
+  loginUser: async (userId: string) => {
+    try {
+      const res = await fetch(`/api/users/${userId}`);
+      if (res.ok) {
+        const user = await res.json();
+        const kodexLevel = user.kodexLevel ?? 1;
+        const mappedUser: CurrentUser = {
+          id: user.id,
+          name: user.name || '',
+          username: user.username || '',
+          avatar: user.avatar || '',
+          kodexLevel,
+          kodexPoints: user.kodexPoints ?? 0,
+          kodexLevelName: user.kodexLevelName || getKodexLevelName(kodexLevel),
+          badges: parseBadges(user.badges),
+          followers: user.followers ?? 0,
+          following: user.following ?? 0,
+          isCreator: user.isCreator ?? false,
+          isBeaconActive: user.isBeaconActive ?? false,
+          dateOfBirth: user.dateOfBirth,
+          phone: user.phone,
+          bio: user.bio,
+          interests: user.interests,
+        };
+        set({ currentUser: mappedUser, currentUserId: userId, authState: 'authenticated' });
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('tochka_user_id', userId);
+        }
+      } else {
+        // Fallback to mock data if API fails
+        const { users } = await import('@/lib/mock-data');
+        const mockUser = users.find((u) => u.id === userId);
+        if (mockUser) {
+          const mappedUser: CurrentUser = {
+            id: mockUser.id,
+            name: mockUser.name,
+            username: mockUser.username,
+            avatar: mockUser.avatar,
+            kodexLevel: mockUser.kodexLevel,
+            kodexPoints: mockUser.kodexPoints,
+            kodexLevelName: mockUser.kodexLevelName,
+            badges: mockUser.badges,
+            followers: mockUser.followers,
+            following: mockUser.following,
+            isCreator: true,
+            isBeaconActive: mockUser.isBeaconActive,
+            interests: mockUser.interests,
+          };
+          set({ currentUser: mappedUser, currentUserId: userId, authState: 'authenticated' });
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('tochka_user_id', userId);
+          }
+        }
+      }
+    } catch {
+      // Fallback to mock data on network error
+      try {
+        const { users } = await import('@/lib/mock-data');
+        const mockUser = users.find((u) => u.id === userId);
+        if (mockUser) {
+          const mappedUser: CurrentUser = {
+            id: mockUser.id,
+            name: mockUser.name,
+            username: mockUser.username,
+            avatar: mockUser.avatar,
+            kodexLevel: mockUser.kodexLevel,
+            kodexPoints: mockUser.kodexPoints,
+            kodexLevelName: mockUser.kodexLevelName,
+            badges: mockUser.badges,
+            followers: mockUser.followers,
+            following: mockUser.following,
+            isCreator: true,
+            isBeaconActive: mockUser.isBeaconActive,
+            interests: mockUser.interests,
+          };
+          set({ currentUser: mappedUser, currentUserId: userId, authState: 'authenticated' });
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem('tochka_user_id', userId);
+          }
+        }
+      } catch {
+        // Final fallback
+      }
+    }
+  },
+  logoutUser: () => {
+    set({
+      currentUser: null,
+      currentUserId: null,
+      authState: 'unauthenticated',
+      phoneNumber: '',
+      isMinor: false,
+    });
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('tochka_user_id');
+    }
   },
 
   // Notifications

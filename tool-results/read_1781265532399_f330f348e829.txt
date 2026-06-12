@@ -1,0 +1,959 @@
+     1→'use client'
+     2→
+     3→import { useState, useCallback, useEffect, useRef } from 'react'
+     4→import { motion, AnimatePresence } from 'framer-motion'
+     5→import { Search, ShoppingCart, X, Plus, Minus, Star, ChevronLeft, Heart, Zap, Timer, Gift, Truck, Lock } from 'lucide-react'
+     6→import { useAppStore } from '@/stores/app-store'
+     7→import { shopProducts, users, type ShopProduct } from '@/lib/mock-data'
+     8→import { formatPrice, cn } from '@/lib/utils-tochka'
+     9→import { Button } from '@/components/ui/button'
+    10→import { Badge } from '@/components/ui/badge'
+    11→import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+    12→import { Input } from '@/components/ui/input'
+    13→import { toast } from 'sonner'
+    14→
+    15→// Categories with icons
+    16→const categories = [
+    17→  { id: 'all', label: 'Все', icon: '✨' },
+    18→  { id: 'творчество', label: 'Творчество', icon: '🎨' },
+    19→  { id: 'техника', label: 'Техника', icon: '💻' },
+    20→  { id: 'одежда', label: 'Одежда', icon: '👗' },
+    21→  { id: 'дом', label: 'Дом', icon: '🏠' },
+    22→  { id: 'еда', label: 'Еда', icon: '🍕' },
+    23→  { id: 'обучение', label: 'Обучение', icon: '📚' },
+    24→  { id: 'игры', label: 'Игры', icon: '🎮' },
+    25→  { id: 'услуги', label: 'Услуги', icon: '💇' },
+    26→  { id: 'мерч', label: 'Мерч', icon: '👕' },
+    27→  { id: 'цифровой', label: 'Цифровой', icon: '💾' },
+    28→  { id: 'музыка', label: 'Музыка', icon: '🎵' },
+    29→]
+    30→
+    31→// Flash deals mock data
+    32→const FLASH_DEALS = [
+    33→  { id: 'fd1', title: 'Мерч Точки Худи', originalPrice: 4990, salePrice: 2990, gradient: 'from-rose-500 to-pink-600', hoursLeft: 2, minutesLeft: 34 },
+    34→  { id: 'fd2', title: 'Наушники Pro', originalPrice: 8990, salePrice: 5990, gradient: 'from-violet-500 to-purple-600', hoursLeft: 5, minutesLeft: 12 },
+    35→  { id: 'fd3', title: 'Арт-принт "Москва"', originalPrice: 2500, salePrice: 1490, gradient: 'from-amber-500 to-orange-600', hoursLeft: 1, minutesLeft: 45 },
+    36→]
+    37→
+    38→// Cart item interface
+    39→interface CartItem {
+    40→  product: ShopProduct
+    41→  quantity: number
+    42→}
+    43→
+    44→// ============================================
+    45→// Flash Deal Card
+    46→// ============================================
+    47→
+    48→function FlashDealCard({ deal }: { deal: typeof FLASH_DEALS[0] }) {
+    49→  const [timeLeft, setTimeLeft] = useState({
+    50→    hours: deal.hoursLeft,
+    51→    minutes: deal.minutesLeft,
+    52→    seconds: 59,
+    53→  })
+    54→
+    55→  useEffect(() => {
+    56→    const interval = setInterval(() => {
+    57→      setTimeLeft((prev) => {
+    58→        let { hours, minutes, seconds } = prev
+    59→        seconds--
+    60→        if (seconds < 0) {
+    61→          seconds = 59
+    62→          minutes--
+    63→        }
+    64→        if (minutes < 0) {
+    65→          minutes = 59
+    66→          hours--
+    67→        }
+    68→        if (hours < 0) {
+    69→          return { hours: 0, minutes: 0, seconds: 0 }
+    70→        }
+    71→        return { hours, minutes, seconds }
+    72→      })
+    73→    }, 1000)
+    74→    return () => clearInterval(interval)
+    75→  }, [])
+    76→
+    77→  const pad = (n: number) => n.toString().padStart(2, '0')
+    78→
+    79→  const discount = Math.round(((deal.originalPrice - deal.salePrice) / deal.originalPrice) * 100)
+    80→
+    81→  return (
+    82→    <motion.div
+    83→      whileHover={{ y: -3, scale: 1.02 }}
+    84→      whileTap={{ scale: 0.97 }}
+    85→      className="shrink-0 w-[200px] rounded-2xl overflow-hidden shadow-md"
+    86→    >
+    87→      <div className={cn('bg-gradient-to-br p-4 relative', deal.gradient)}>
+    88→        {/* Pulsing badge */}
+    89→        <div className="absolute top-2 right-2">
+    90→          <span className="text-[9px] font-black text-white bg-white/25 backdrop-blur-sm px-2 py-0.5 rounded-full animate-pulse">
+    91→            ⚡ ГОРЯТ
+    92→          </span>
+    93→        </div>
+    94→
+    95→        {/* Product name */}
+    96→        <h3 className="text-white font-bold text-sm mb-1 mt-4 drop-shadow-sm">
+    97→          {deal.title}
+    98→        </h3>
+    99→
+   100→        {/* Prices */}
+   101→        <div className="flex items-center gap-2 mb-3">
+   102→          <span className="text-white/60 text-xs line-through">
+   103→            {formatPrice(deal.originalPrice)}
+   104→          </span>
+   105→          <span className="text-white font-bold text-base">
+   106→            {formatPrice(deal.salePrice)}
+   107→          </span>
+   108→        </div>
+   109→
+   110→        {/* Discount badge */}
+   111→        <Badge className="bg-white/20 text-white border-0 text-[10px] mb-3 hover:bg-white/30">
+   112→          -{discount}%
+   113→        </Badge>
+   114→
+   115→        {/* Countdown timer */}
+   116→        <div className="flex items-center gap-1">
+   117→          <Timer className="size-3 text-white/70" />
+   118→          <div className="flex items-center gap-0.5">
+   119→            <span className="bg-white/20 backdrop-blur-sm text-white text-[11px] font-mono font-bold px-1.5 py-0.5 rounded">
+   120→              {pad(timeLeft.hours)}
+   121→            </span>
+   122→            <span className="text-white/60 text-[11px]">:</span>
+   123→            <span className="bg-white/20 backdrop-blur-sm text-white text-[11px] font-mono font-bold px-1.5 py-0.5 rounded">
+   124→              {pad(timeLeft.minutes)}
+   125→            </span>
+   126→            <span className="text-white/60 text-[11px]">:</span>
+   127→            <span className="bg-white/20 backdrop-blur-sm text-white text-[11px] font-mono font-bold px-1.5 py-0.5 rounded">
+   128→              {pad(timeLeft.seconds)}
+   129→            </span>
+   130→          </div>
+   131→        </div>
+   132→      </div>
+   133→    </motion.div>
+   134→  )
+   135→}
+   136→
+   137→// ============================================
+   138→// Product Card Component (Enhanced)
+   139→// ============================================
+   140→
+   141→function ProductCard({
+   142→  product,
+   143→  onAddToCart,
+   144→  onClick,
+   145→}: {
+   146→  product: ShopProduct
+   147→  onAddToCart: (product: ShopProduct) => void
+   148→  onClick: (product: ShopProduct) => void
+   149→}) {
+   150→  const seller = users.find((u) => u.id === product.seller)
+   151→  const [isFavorited, setIsFavorited] = useState(false)
+   152→  const isNew = product.reviewsCount < 10
+   153→
+   154→  return (
+   155→    <motion.div
+   156→      whileTap={{ scale: 0.97 }}
+   157→      className="bg-card rounded-xl border border-border overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-200"
+   158→    >
+   159→      {/* Product Image */}
+   160→      <button
+   161→        onClick={() => onClick(product)}
+   162→        className="w-full h-[150px] relative overflow-hidden"
+   163→      >
+   164→        <img
+   165→          src={product.images[0]}
+   166→          alt={product.title}
+   167→          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+   168→        />
+   169→        {/* Sale / Points badge */}
+   170→        {product.pricePoints > 0 && (
+   171→          <Badge className="absolute top-2 left-2 text-[10px] bg-gradient-to-r from-primary to-primary/80 text-white border-0 shadow-sm">
+   172→            {product.pricePoints} очков
+   173→          </Badge>
+   174→        )}
+   175→        {/* NEW badge */}
+   176→        {isNew && (
+   177→          <Badge className="absolute top-2 right-10 text-[9px] bg-emerald-500 text-white border-0 shadow-sm font-bold">
+   178→            NEW
+   179→          </Badge>
+   180→        )}
+   181→        {/* Heart/Favorite button */}
+   182→        <motion.button
+   183→          onClick={(e) => {
+   184→            e.stopPropagation()
+   185→            setIsFavorited(!isFavorited)
+   186→          }}
+   187→          className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center hover:bg-black/50 transition-colors"
+   188→          whileTap={{ scale: 0.8 }}
+   189→        >
+   190→          <Heart
+   191→            className={cn(
+   192→              'size-3.5 transition-colors',
+   193→              isFavorited ? 'fill-red-500 text-red-500' : 'text-white'
+   194→            )}
+   195→          />
+   196→        </motion.button>
+   197→      </button>
+   198→
+   199→      {/* Product Info */}
+   200→      <div className="p-3">
+   201→        <button
+   202→          onClick={() => onClick(product)}
+   203→          className="text-left w-full"
+   204→        >
+   205→          <h3 className="font-semibold text-sm line-clamp-2 leading-tight mb-1">
+   206→            {product.title}
+   207→          </h3>
+   208→        </button>
+   209→
+   210→        {seller && (
+   211→          <p className="text-xs text-muted-foreground mb-1.5 truncate">
+   212→            {seller.name}
+   213→          </p>
+   214→        )}
+   215→
+   216→        {/* Rating */}
+   217→        <div className="flex items-center gap-1 mb-2">
+   218→          <Star className="size-3 fill-yellow-400 text-yellow-400" />
+   219→          <span className="text-xs font-medium">{product.rating}</span>
+   220→          <span className="text-xs text-muted-foreground">
+   221→            ({product.reviewsCount})
+   222→          </span>
+   223→        </div>
+   224→
+   225→        {/* Price */}
+   226→        <div className="flex items-baseline gap-1.5 mb-2">
+   227→          <span className="font-bold text-sm text-foreground">
+   228→            {formatPrice(product.price)}
+   229→          </span>
+   230→          {product.pricePoints > 0 && (
+   231→            <span className="text-xs text-primary font-medium">
+   232→              или {product.pricePoints} очков
+   233→            </span>
+   234→          )}
+   235→        </div>
+   236→
+   237→        {/* Add to Cart Button - gradient background */}
+   238→        <Button
+   239→          size="sm"
+   240→          className="w-full h-8 text-xs gap-1.5 bg-gradient-to-r from-primary to-primary/85 hover:from-primary/90 hover:to-primary/75 shadow-sm"
+   241→          onClick={(e) => {
+   242→            e.stopPropagation()
+   243→            onAddToCart(product)
+   244→          }}
+   245→        >
+   246→          <ShoppingCart className="size-3" />
+   247→          В корзину
+   248→        </Button>
+   249→      </div>
+   250→    </motion.div>
+   251→  )
+   252→}
+   253→
+   254→// ============================================
+   255→// Product Detail Component
+   256→// ============================================
+   257→
+   258→function ProductDetail({
+   259→  product,
+   260→  onClose,
+   261→  onAddToCart,
+   262→}: {
+   263→  product: ShopProduct
+   264→  onClose: () => void
+   265→  onAddToCart: (product: ShopProduct) => void
+   266→}) {
+   267→  const seller = users.find((u) => u.id === product.seller)
+   268→  const [currentImage, setCurrentImage] = useState(0)
+   269→
+   270→  return (
+   271→    <motion.div
+   272→      initial={{ opacity: 0, y: 40 }}
+   273→      animate={{ opacity: 1, y: 0 }}
+   274→      exit={{ opacity: 0, y: 40 }}
+   275→      transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+   276→      className="fixed inset-0 z-50 bg-background flex flex-col"
+   277→    >
+   278→      {/* Header */}
+   279→      <div className="flex items-center justify-between px-4 h-14 border-b border-border">
+   280→        <button
+   281→          onClick={onClose}
+   282→          className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+   283→        >
+   284→          <ChevronLeft className="size-5" />
+   285→          <span className="text-sm">Назад</span>
+   286→        </button>
+   287→        <button className="p-2 rounded-full hover:bg-accent transition-colors">
+   288→          <Heart className="size-5" />
+   289→        </button>
+   290→      </div>
+   291→
+   292→      {/* Content */}
+   293→      <div className="flex-1 overflow-y-auto">
+   294→        {/* Image Gallery */}
+   295→        <div className="relative aspect-square bg-muted">
+   296→          <img
+   297→            src={product.images[currentImage]}
+   298→            alt={product.title}
+   299→            className="w-full h-full object-cover"
+   300→          />
+   301→          {product.images.length > 1 && (
+   302→            <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-1.5">
+   303→              {product.images.map((_, idx) => (
+   304→                <button
+   305→                  key={`img-dot-${product.id}-${idx}`}
+   306→                  onClick={() => setCurrentImage(idx)}
+   307→                  className={cn(
+   308→                    'size-2 rounded-full transition-all',
+   309→                    idx === currentImage ? 'bg-primary w-6' : 'bg-white/50'
+   310→                  )}
+   311→                />
+   312→              ))}
+   313→            </div>
+   314→          )}
+   315→        </div>
+   316→
+   317→        {/* Info */}
+   318→        <div className="p-4">
+   319→          {/* Seller */}
+   320→          {seller && (
+   321→            <div className="flex items-center gap-2 mb-3 pb-3 border-b border-border">
+   322→              <Avatar className="size-8">
+   323→                <AvatarImage src={seller.avatar} alt={seller.name} />
+   324→                <AvatarFallback className="text-xs">
+   325→                  {seller.name.slice(0, 2).toUpperCase()}
+   326→                </AvatarFallback>
+   327→              </Avatar>
+   328→              <div>
+   329→                <p className="text-sm font-medium">{seller.name}</p>
+   330→                <p className="text-xs text-muted-foreground">@{seller.username}</p>
+   331→              </div>
+   332→            </div>
+   333→          )}
+   334→
+   335→          {/* Title */}
+   336→          <h1 className="text-lg font-bold mb-2">{product.title}</h1>
+   337→
+   338→          {/* Rating */}
+   339→          <div className="flex items-center gap-2 mb-3">
+   340→            <div className="flex items-center gap-0.5">
+   341→              {[1, 2, 3, 4, 5].map((star) => (
+   342→                <Star
+   343→                  key={`rating-star-${star}`}
+   344→                  className={cn(
+   345→                    'size-4',
+   346→                    star <= Math.round(product.rating)
+   347→                      ? 'fill-yellow-400 text-yellow-400'
+   348→                      : 'text-muted-foreground/30'
+   349→                  )}
+   350→                />
+   351→              ))}
+   352→            </div>
+   353→            <span className="text-sm font-medium">{product.rating}</span>
+   354→            <span className="text-sm text-muted-foreground">
+   355→              ({product.reviewsCount} отзывов)
+   356→            </span>
+   357→          </div>
+   358→
+   359→          {/* Price */}
+   360→          <div className="flex items-baseline gap-2 mb-4">
+   361→            <span className="text-2xl font-bold">{formatPrice(product.price)}</span>
+   362→            {product.pricePoints > 0 && (
+   363→              <Badge variant="secondary" className="text-xs">
+   364→                или {product.pricePoints} очков
+   365→              </Badge>
+   366→            )}
+   367→          </div>
+   368→
+   369→          {/* Description */}
+   370→          <div className="mb-4">
+   371→            <h3 className="font-semibold text-sm mb-1.5">Описание</h3>
+   372→            <p className="text-sm text-muted-foreground leading-relaxed">
+   373→              {product.description}
+   374→            </p>
+   375→          </div>
+   376→
+   377→          {/* Characteristics */}
+   378→          <div className="mb-4">
+   379→            <h3 className="font-semibold text-sm mb-1.5">Характеристики</h3>
+   380→            <div className="space-y-1.5">
+   381→              <div className="flex justify-between text-sm">
+   382→                <span className="text-muted-foreground">Категория</span>
+   383→                <span className="font-medium capitalize">{product.category}</span>
+   384→              </div>
+   385→              <div className="flex justify-between text-sm">
+   386→                <span className="text-muted-foreground">Рейтинг</span>
+   387→                <span className="font-medium">{product.rating}/5</span>
+   388→              </div>
+   389→              <div className="flex justify-between text-sm">
+   390→                <span className="text-muted-foreground">Отзывы</span>
+   391→                <span className="font-medium">{product.reviewsCount}</span>
+   392→              </div>
+   393→            </div>
+   394→          </div>
+   395→
+   396→          {/* Reviews Preview */}
+   397→          <div className="mb-4">
+   398→            <h3 className="font-semibold text-sm mb-2">Отзывы</h3>
+   399→            <div className="space-y-2">
+   400→              <div className="bg-muted/50 rounded-lg p-3">
+   401→                <div className="flex items-center gap-2 mb-1">
+   402→                  <Avatar className="size-6">
+   403→                    <AvatarFallback className="text-[10px]">АП</AvatarFallback>
+   404→                  </Avatar>
+   405→                  <span className="text-xs font-medium">Алексей П.</span>
+   406→                  <div className="flex gap-0.5 ml-auto">
+   407→                    {[1, 2, 3, 4, 5].map((s) => (
+   408→                      <Star key={`review1-star-${s}`} className="size-2.5 fill-yellow-400 text-yellow-400" />
+   409→                    ))}
+   410→                  </div>
+   411→                </div>
+   412→                <p className="text-xs text-muted-foreground">
+   413→                  Отличный товар! Качество на высоте, рекомендую всем.
+   414→                </p>
+   415→              </div>
+   416→              <div className="bg-muted/50 rounded-lg p-3">
+   417→                <div className="flex items-center gap-2 mb-1">
+   418→                  <Avatar className="size-6">
+   419→                    <AvatarFallback className="text-[10px]">МИ</AvatarFallback>
+   420→                  </Avatar>
+   421→                  <span className="text-xs font-medium">Мария И.</span>
+   422→                  <div className="flex gap-0.5 ml-auto">
+   423→                    {[1, 2, 3, 4].map((s) => (
+   424→                      <Star key={`review2-star-${s}`} className="size-2.5 fill-yellow-400 text-yellow-400" />
+   425→                    ))}
+   426→                    <Star className="size-2.5 text-muted-foreground/30" />
+   427→                  </div>
+   428→                </div>
+   429→                <p className="text-xs text-muted-foreground">
+   430→                  Быстрая доставка, всё соответствует описанию.
+   431→                </p>
+   432→              </div>
+   433→            </div>
+   434→          </div>
+   435→        </div>
+   436→      </div>
+   437→
+   438→      {/* Bottom Action */}
+   439→      <div className="p-4 border-t border-border bg-background">
+   440→        <Button
+   441→          className="w-full h-12 text-base font-semibold bg-gradient-to-r from-primary to-primary/85 hover:from-primary/90 hover:to-primary/75"
+   442→          onClick={() => {
+   443→            onAddToCart(product)
+   444→            onClose()
+   445→          }}
+   446→        >
+   447→          Добавить в корзину за {formatPrice(product.price)}
+   448→        </Button>
+   449→      </div>
+   450→    </motion.div>
+   451→  )
+   452→}
+   453→
+   454→// ============================================
+   455→// Cart Sheet Component (Enhanced)
+   456→// ============================================
+   457→
+   458→function CartSheet({
+   459→  open,
+   460→  onClose,
+   461→  cart,
+   462→  onUpdateQuantity,
+   463→  onRemoveItem,
+   464→}: {
+   465→  open: boolean
+   466→  onClose: () => void
+   467→  cart: CartItem[]
+   468→  onUpdateQuantity: (productId: string, delta: number) => void
+   469→  onRemoveItem: (productId: string) => void
+   470→}) {
+   471→  const [promoCode, setPromoCode] = useState('')
+   472→  const [payWithPoints, setPayWithPoints] = useState(false)
+   473→
+   474→  const total = cart.reduce(
+   475→    (sum, item) => sum + item.product.price * item.quantity,
+   476→    0
+   477→  )
+   478→  const totalPoints = cart.reduce(
+   479→    (sum, item) => sum + item.product.pricePoints * item.quantity,
+   480→    0
+   481→  )
+   482→
+   483→  // Recommended products (pick 3 that aren't in the cart)
+   484→  const cartIds = new Set(cart.map((i) => i.product.id))
+   485→  const recommendedProducts = shopProducts.filter((p) => !cartIds.has(p.id)).slice(0, 3)
+   486→
+   487→  return (
+   488→    <AnimatePresence>
+   489→      {open && (
+   490→        <>
+   491→          <motion.div
+   492→            initial={{ opacity: 0 }}
+   493→            animate={{ opacity: 1 }}
+   494→            exit={{ opacity: 0 }}
+   495→            className="fixed inset-0 z-50 bg-black/50"
+   496→            onClick={onClose}
+   497→          />
+   498→          <motion.div
+   499→            initial={{ y: '100%' }}
+   500→            animate={{ y: 0 }}
+   501→            exit={{ y: '100%' }}
+   502→            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+   503→            className="fixed inset-x-0 bottom-0 z-50 bg-background rounded-t-2xl max-h-[85vh] flex flex-col"
+   504→          >
+   505→            {/* Header */}
+   506→            <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+   507→              <h2 className="font-bold text-lg">Корзина</h2>
+   508→              <button
+   509→                onClick={onClose}
+   510→                className="p-2 rounded-full hover:bg-accent transition-colors"
+   511→              >
+   512→                <X className="size-5" />
+   513→              </button>
+   514→            </div>
+   515→
+   516→            {/* Items */}
+   517→            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+   518→              {cart.length === 0 ? (
+   519→                <div className="text-center py-12">
+   520→                  <ShoppingCart className="size-12 mx-auto text-muted-foreground/30 mb-3" />
+   521→                  <p className="text-muted-foreground">Корзина пуста</p>
+   522→                  <p className="text-xs text-muted-foreground mt-1">
+   523→                    Добавьте товары из каталога
+   524→                  </p>
+   525→                </div>
+   526→              ) : (
+   527→                <>
+   528→                  {cart.map((item) => {
+   529→                    const seller = users.find((u) => u.id === item.product.seller)
+   530→                    return (
+   531→                      <div
+   532→                        key={item.product.id}
+   533→                        className="flex gap-3 bg-muted/30 rounded-xl p-3"
+   534→                      >
+   535→                        <img
+   536→                          src={item.product.images[0]}
+   537→                          alt={item.product.title}
+   538→                          className="size-16 rounded-lg object-cover flex-shrink-0"
+   539→                        />
+   540→                        <div className="flex-1 min-w-0">
+   541→                          <h4 className="text-sm font-medium line-clamp-1">
+   542→                            {item.product.title}
+   543→                          </h4>
+   544→                          {seller && (
+   545→                            <p className="text-xs text-muted-foreground">
+   546→                              {seller.name}
+   547→                            </p>
+   548→                          )}
+   549→                          <p className="text-sm font-bold mt-1">
+   550→                            {formatPrice(item.product.price * item.quantity)}
+   551→                          </p>
+   552→                        </div>
+   553→                        <div className="flex flex-col items-center gap-1">
+   554→                          <button
+   555→                            onClick={() =>
+   556→                              onUpdateQuantity(item.product.id, 1)
+   557→                            }
+   558→                            className="size-7 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 transition-colors"
+   559→                          >
+   560→                            <Plus className="size-3.5" />
+   561→                          </button>
+   562→                          <span className="text-sm font-medium w-6 text-center">
+   563→                            {item.quantity}
+   564→                          </span>
+   565→                          <button
+   566→                            onClick={() => {
+   567→                              if (item.quantity <= 1) {
+   568→                                onRemoveItem(item.product.id)
+   569→                              } else {
+   570→                                onUpdateQuantity(item.product.id, -1)
+   571→                              }
+   572→                            }}
+   573→                            className="size-7 rounded-full bg-muted text-muted-foreground flex items-center justify-center hover:bg-muted/80 transition-colors"
+   574→                          >
+   575→                            <Minus className="size-3.5" />
+   576→                          </button>
+   577→                        </div>
+   578→                      </div>
+   579→                    )
+   580→                  })}
+   581→
+   582→                  {/* Delivery estimate */}
+   583→                  <div className="flex items-center gap-2 px-1 py-2 text-sm text-muted-foreground">
+   584→                    <Truck className="size-4" />
+   585→                    <span>Доставка: 2-3 дня</span>
+   586→                  </div>
+   587→
+   588→                  {/* Recommended Products */}
+   589→                  {recommendedProducts.length > 0 && (
+   590→                    <div className="pt-2">
+   591→                      <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+   592→                        Рекомендуемые товары
+   593→                      </h4>
+   594→                      <div className="flex gap-2 overflow-x-auto no-scrollbar">
+   595→                        {recommendedProducts.map((product) => (
+   596→                          <div
+   597→                            key={product.id}
+   598→                            className="shrink-0 w-[80px] rounded-lg overflow-hidden border border-border"
+   599→                          >
+   600→                            <img
+   601→                              src={product.images[0]}
+   602→                              alt={product.title}
+   603→                              className="w-full h-16 object-cover"
+   604→                            />
+   605→                            <div className="p-1.5">
+   606→                              <p className="text-[10px] font-medium line-clamp-1">
+   607→                                {product.title}
+   608→                              </p>
+   609→                              <p className="text-[10px] font-bold text-primary">
+   610→                                {formatPrice(product.price)}
+   611→                              </p>
+   612→                            </div>
+   613→                          </div>
+   614→                        ))}
+   615→                      </div>
+   616→                    </div>
+   617→                  )}
+   618→                </>
+   619→              )}
+   620→            </div>
+   621→
+   622→            {/* Footer */}
+   623→            {cart.length > 0 && (
+   624→              <div className="p-4 border-t border-border space-y-3">
+   625→                {/* Promo Code Input */}
+   626→                <div className="flex gap-2">
+   627→                  <div className="relative flex-1">
+   628→                    <Gift className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground" />
+   629→                    <Input
+   630→                      value={promoCode}
+   631→                      onChange={(e) => setPromoCode(e.target.value)}
+   632→                      placeholder="Промокод"
+   633→                      className="pl-9 h-9 text-xs rounded-lg bg-muted/50 border-0"
+   634→                    />
+   635→                  </div>
+   636→                  <Button
+   637→                    variant="outline"
+   638→                    size="sm"
+   639→                    className="h-9 text-xs"
+   640→                    onClick={() => {
+   641→                      if (promoCode.trim()) {
+   642→                        toast.success('Промокод применён!', {
+   643→                          description: promoCode,
+   644→                        })
+   645→                      }
+   646→                    }}
+   647→                  >
+   648→                    Применить
+   649→                  </Button>
+   650→                </div>
+   651→
+   652→                {/* Pay with Points Toggle */}
+   653→                <div className="flex items-center justify-between px-1">
+   654→                  <div className="flex items-center gap-2">
+   655→                    <Zap className="size-4 text-amber-500" />
+   656→                    <span className="text-sm font-medium">Оплатить очками</span>
+   657→                  </div>
+   658→                  <button
+   659→                    onClick={() => setPayWithPoints(!payWithPoints)}
+   660→                    className={cn(
+   661→                      'relative w-11 h-6 rounded-full transition-colors duration-200',
+   662→                      payWithPoints ? 'bg-primary' : 'bg-muted'
+   663→                    )}
+   664→                  >
+   665→                    <motion.span
+   666→                      className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-sm"
+   667→                      animate={{ x: payWithPoints ? 20 : 0 }}
+   668→                      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+   669→                    />
+   670→                  </button>
+   671→                </div>
+   672→
+   673→                {/* Total */}
+   674→                <div className="flex items-baseline justify-between">
+   675→                  <span className="text-muted-foreground">Итого:</span>
+   676→                  <div className="text-right">
+   677→                    <span className="text-xl font-bold">
+   678→                      {formatPrice(total)}
+   679→                    </span>
+   680→                    {totalPoints > 0 && (
+   681→                      <p className="text-xs text-primary">
+   682→                        или {totalPoints} очков
+   683→                      </p>
+   684→                    )}
+   685→                  </div>
+   686→                </div>
+   687→
+   688→                <Button
+   689→                  className="w-full h-12 text-base font-semibold bg-gradient-to-r from-primary to-primary/85 hover:from-primary/90 hover:to-primary/75"
+   690→                  onClick={() => {
+   691→                    toast.success('Заказ оформлен!', {
+   692→                      description: `Товаров: ${cart.reduce((s, i) => s + i.quantity, 0)} на сумму ${formatPrice(total)}`,
+   693→                    })
+   694→                    onClose()
+   695→                  }}
+   696→                >
+   697→                  Оформить заказ
+   698→                </Button>
+   699→              </div>
+   700→            )}
+   701→          </motion.div>
+   702→        </>
+   703→      )}
+   704→    </AnimatePresence>
+   705→  )
+   706→}
+   707→
+   708→// ============================================
+   709→// Main Shop Screen
+   710→// ============================================
+   711→
+   712→export function ShopScreen() {
+   713→  const { shopOpen, setShopOpen, isMinor } = useAppStore()
+   714→  const [activeCategory, setActiveCategory] = useState('all')
+   715→  const [shopTab, setShopTab] = useState<'goods' | 'services'>('goods')
+   716→  const [searchQuery, setSearchQuery] = useState('')
+   717→  const [cart, setCart] = useState<CartItem[]>([])
+   718→  const [cartOpen, setCartOpen] = useState(false)
+   719→  const [selectedProduct, setSelectedProduct] = useState<ShopProduct | null>(null)
+   720→
+   721→  // Filter products by category and search
+   722→  const filteredProducts = shopProducts.filter((p) => {
+   723→    const matchesCategory =
+   724→      activeCategory === 'all' || p.category === activeCategory
+   725→    const matchesSearch =
+   726→      !searchQuery ||
+   727→      p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+   728→      p.description.toLowerCase().includes(searchQuery.toLowerCase())
+   729→    return matchesCategory && matchesSearch
+   730→  })
+   731→
+   732→  // Cart operations
+   733→  const addToCart = useCallback((product: ShopProduct) => {
+   734→    setCart((prev) => {
+   735→      const existing = prev.find((item) => item.product.id === product.id)
+   736→      if (existing) {
+   737→        return prev.map((item) =>
+   738→          item.product.id === product.id
+   739→            ? { ...item, quantity: item.quantity + 1 }
+   740→            : item
+   741→        )
+   742→      }
+   743→      return [...prev, { product, quantity: 1 }]
+   744→    })
+   745→    toast.success('Добавлено в корзину', {
+   746→      description: product.title,
+   747→    })
+   748→  }, [])
+   749→
+   750→  const updateQuantity = useCallback((productId: string, delta: number) => {
+   751→    setCart((prev) =>
+   752→      prev.map((item) =>
+   753→        item.product.id === productId
+   754→          ? { ...item, quantity: Math.max(0, item.quantity + delta) }
+   755→          : item
+   756→      ).filter((item) => item.quantity > 0)
+   757→    )
+   758→  }, [])
+   759→
+   760→  const removeItem = useCallback((productId: string) => {
+   761→    setCart((prev) => prev.filter((item) => item.product.id !== productId))
+   762→  }, [])
+   763→
+   764→  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0)
+   765→
+   766→  return (
+   767→    <>
+   768→      <AnimatePresence>
+   769→        {shopOpen && (
+   770→          <motion.div
+   771→            initial={{ opacity: 0, x: '100%' }}
+   772→            animate={{ opacity: 1, x: 0 }}
+   773→            exit={{ opacity: 0, x: '100%' }}
+   774→            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+   775→            className="fixed inset-0 z-40 bg-background"
+   776→          >
+   777→          {/* Header */}
+   778→          <div className="sticky top-0 z-10 bg-background/80 backdrop-blur-lg border-b border-border">
+   779→            <div className="flex items-center justify-between px-4 h-14">
+   780→              <button
+   781→                onClick={() => setShopOpen(false)}
+   782→                className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+   783→              >
+   784→                <ChevronLeft className="size-5" />
+   785→              </button>
+   786→              <h1 className="font-bold text-lg">Магазин</h1>
+   787→              <button
+   788→                onClick={() => setCartOpen(true)}
+   789→                className="relative p-2 rounded-full hover:bg-accent transition-colors"
+   790→              >
+   791→                <ShoppingCart className="size-5" />
+   792→                {cartCount > 0 && (
+   793→                  <span className="absolute -top-0.5 -right-0.5 size-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
+   794→                    {cartCount > 99 ? '99+' : cartCount}
+   795→                  </span>
+   796→                )}
+   797→              </button>
+   798→            </div>
+   799→
+   800→            {/* Search Bar */}
+   801→            <div className="px-4 pb-3">
+   802→              <div className="relative">
+   803→                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+   804→                <input
+   805→                  type="text"
+   806→                  placeholder="Поиск товаров..."
+   807→                  value={searchQuery}
+   808→                  onChange={(e) => setSearchQuery(e.target.value)}
+   809→                  className="w-full h-10 pl-9 pr-9 rounded-xl bg-muted/50 border-0 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground"
+   810→                />
+   811→                {searchQuery && (
+   812→                  <button
+   813→                    onClick={() => setSearchQuery('')}
+   814→                    className="absolute right-3 top-1/2 -translate-y-1/2"
+   815→                  >
+   816→                    <X className="size-4 text-muted-foreground" />
+   817→                  </button>
+   818→                )}
+   819→              </div>
+   820→            </div>
+   821→
+   822→            {/* Toggle: Товары / Услуги */}
+   823→            {/* Minor restriction notice */}
+   824→            {isMinor && (
+   825→              <div className="mx-4 mb-3 p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center gap-2">
+   826→                <Lock className="size-4 text-destructive shrink-0" />
+   827→                <div>
+   828→                  <p className="text-xs font-medium text-destructive">Покупки недоступны</p>
+   829→                  <p className="text-[11px] text-muted-foreground">Недоступно до 18 лет</p>
+   830→                </div>
+   831→              </div>
+   832→            )}
+   833→            {/* Toggle: Товары / Услуги */}
+   834→            <div className="flex px-4 pb-3 gap-2">
+   835→              <button
+   836→                onClick={() => setShopTab('goods')}
+   837→                className={cn(
+   838→                  'flex-1 h-9 rounded-lg text-sm font-medium transition-all',
+   839→                  shopTab === 'goods'
+   840→                    ? 'bg-primary text-primary-foreground'
+   841→                    : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+   842→                )}
+   843→              >
+   844→                Товары
+   845→              </button>
+   846→              <button
+   847→                onClick={() => setShopTab('services')}
+   848→                className={cn(
+   849→                  'flex-1 h-9 rounded-lg text-sm font-medium transition-all',
+   850→                  shopTab === 'services'
+   851→                    ? 'bg-primary text-primary-foreground'
+   852→                    : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+   853→                )}
+   854→              >
+   855→                Услуги
+   856→              </button>
+   857→            </div>
+   858→
+   859→            {/* Categories */}
+   860→            <div className="flex gap-2 px-4 pb-3 overflow-x-auto no-scrollbar">
+   861→              {categories.map((cat) => (
+   862→                <button
+   863→                  key={cat.id}
+   864→                  onClick={() => setActiveCategory(cat.id)}
+   865→                  className={cn(
+   866→                    'flex-shrink-0 flex items-center gap-1.5 px-3 h-8 rounded-full text-xs font-medium transition-all whitespace-nowrap',
+   867→                    activeCategory === cat.id
+   868→                      ? 'bg-primary text-primary-foreground'
+   869→                      : 'bg-muted/50 text-muted-foreground hover:bg-muted'
+   870→                  )}
+   871→                >
+   872→                  <span>{cat.icon}</span>
+   873→                  {cat.label}
+   874→                </button>
+   875→              ))}
+   876→            </div>
+   877→          </div>
+   878→
+   879→          {/* Product Grid Area */}
+   880→          <div className="p-4 overflow-y-auto" style={{ paddingBottom: 80 }}>
+   881→            {/* Flash Deals Banner */}
+   882→            {shopTab === 'goods' && (
+   883→              <div className="mb-4">
+   884→                <div className="flex items-center gap-2 mb-3">
+   885→                  <Zap className="size-4 text-rose-500" />
+   886→                  <h2 className="text-base font-bold">Горящие предложения</h2>
+   887→                </div>
+   888→                <div className="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+   889→                  {FLASH_DEALS.map((deal) => (
+   890→                    <FlashDealCard key={deal.id} deal={deal} />
+   891→                  ))}
+   892→                </div>
+   893→              </div>
+   894→            )}
+   895→
+   896→            {shopTab === 'goods' ? (
+   897→              filteredProducts.length > 0 ? (
+   898→                <div className="grid grid-cols-2 gap-3">
+   899→                  {filteredProducts.map((product, idx) => (
+   900→                    <motion.div
+   901→                      key={product.id}
+   902→                      initial={{ opacity: 0, y: 20 }}
+   903→                      animate={{ opacity: 1, y: 0 }}
+   904→                      transition={{ delay: idx * 0.05 }}
+   905→                    >
+   906→                      <ProductCard
+   907→                        product={product}
+   908→                        onAddToCart={addToCart}
+   909→                        onClick={setSelectedProduct}
+   910→                      />
+   911→                    </motion.div>
+   912→                  ))}
+   913→                </div>
+   914→              ) : (
+   915→                <div className="text-center py-16">
+   916→                  <p className="text-muted-foreground">Товары не найдены</p>
+   917→                  <p className="text-xs text-muted-foreground mt-1">
+   918→                    Попробуйте изменить фильтры
+   919→                  </p>
+   920→                </div>
+   921→              )
+   922→            ) : (
+   923→              <div className="text-center py-16">
+   924→                <span className="text-4xl mb-3 block">💇</span>
+   925→                <p className="text-muted-foreground font-medium">Услуги скоро появятся</p>
+   926→                <p className="text-xs text-muted-foreground mt-1">
+   927→                  Раздел услуг находится в разработке
+   928→                </p>
+   929→              </div>
+   930→            )}
+   931→          </div>
+   932→        </motion.div>
+   933→      )}
+   934→
+   935→      </AnimatePresence>
+   936→
+   937→      {/* Product Detail Overlay */}
+   938→      <AnimatePresence>
+   939→        {selectedProduct && (
+   940→          <ProductDetail
+   941→            product={selectedProduct}
+   942→            onClose={() => setSelectedProduct(null)}
+   943→            onAddToCart={addToCart}
+   944→          />
+   945→        )}
+   946→      </AnimatePresence>
+   947→
+   948→      {/* Cart Sheet */}
+   949→      <CartSheet
+   950→        open={cartOpen}
+   951→        onClose={() => setCartOpen(false)}
+   952→        cart={cart}
+   953→        onUpdateQuantity={updateQuantity}
+   954→        onRemoveItem={removeItem}
+   955→      />
+   956→    </>
+   957→  )
+   958→}
+   959→

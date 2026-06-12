@@ -382,7 +382,7 @@ export function CommunitiesScreen() {
   const featuredCommunities = filteredCommunities.filter(c => c.isFeatured)
   const regularCommunities = filteredCommunities.filter(c => !c.isFeatured)
   const myCommunities = communities.filter(c => c.isJoined)
-  const canCreateCommunity = currentUser.kodexPoints >= 500
+  const canCreateCommunity = (currentUser?.kodexPoints ?? 0) >= 500
 
   return (
     <AnimatePresence>
@@ -540,13 +540,13 @@ export function CommunitiesScreen() {
                     {!canCreateCommunity && (
                       <div className="mt-2">
                         <div className="flex justify-between text-[10px] text-muted-foreground mb-1">
-                          <span>{currentUser.kodexPoints}/500 очков</span>
-                          <span>{Math.round((currentUser.kodexPoints / 500) * 100)}%</span>
+                          <span>{currentUser?.kodexPoints ?? 0}/500 очков</span>
+                          <span>{Math.round(((currentUser?.kodexPoints ?? 0) / 500) * 100)}%</span>
                         </div>
                         <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
                           <div
                             className="h-full bg-primary rounded-full transition-all"
-                            style={{ width: `${Math.min((currentUser.kodexPoints / 500) * 100, 100)}%` }}
+                            style={{ width: `${Math.min(((currentUser?.kodexPoints ?? 0) / 500) * 100, 100)}%` }}
                           />
                         </div>
                       </div>
@@ -560,7 +560,7 @@ export function CommunitiesScreen() {
                         }
                       }}
                     >
-                      {canCreateCommunity ? 'Создать сообщество' : `Нужно ещё ${500 - currentUser.kodexPoints} очков`}
+                      {canCreateCommunity ? 'Создать сообщество' : `Нужно ещё ${500 - (currentUser?.kodexPoints ?? 0)} очков`}
                     </Button>
                   </motion.div>
                 </div>

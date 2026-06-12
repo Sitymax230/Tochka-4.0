@@ -201,7 +201,7 @@ function BeaconUserCard({ user, index }: { user: BeaconUser; index: number }) {
 // ============================================
 export function BeaconScreen() {
   const { beaconOpen, setBeaconOpen, currentUser, isMinor } = useAppStore()
-  const [isBeaconActive, setIsBeaconActive] = useState(currentUser.isBeaconActive)
+  const [isBeaconActive, setIsBeaconActive] = useState(currentUser?.isBeaconActive ?? false)
   const [activeFilter, setActiveFilter] = useState('all')
   const [showCreateInvitation, setShowCreateInvitation] = useState(false)
 

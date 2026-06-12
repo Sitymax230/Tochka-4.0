@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useEffect, useCallback } from 'react'
+import { useMemo, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Bell,
@@ -22,19 +22,20 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { useAppStore, type FeedFilter } from '@/stores/app-store'
+import { usePosts, useClips } from '@/hooks/use-api'
 import {
+  audioTracks,
+  users as mockUsers,
   getPostsWithUsers,
   getClipsWithUsers,
-  clips,
-  audioTracks,
-  users,
   type Clip,
+  type PostWithUser,
+  type ClipWithUser,
 } from '@/lib/mock-data'
-import { cn, formatNumber } from '@/lib/utils-tochka'
+import { cn, formatNumber, getKodexLevelName, parseBadges } from '@/lib/utils-tochka'
 import { StoriesRow } from './stories-row'
 import { PostCard } from './post-card'
 import { ClipCard } from './clip-card'
-import { VideoCard } from './video-card'
 import { AudioCard } from './audio-card'
 import { VideoHome } from './video-home'
 import { DuelsSection } from './duels-section'
@@ -43,6 +44,7 @@ import { QuickActions } from './quick-actions'
 import { PollWidget } from './poll-widget'
 import { PendingUploadBadge } from './network-status'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+import { Skeleton } from '@/components/ui/skeleton'
 
 // ============================================
 // Feed Filter Tabs
@@ -127,11 +129,47 @@ function SectionHeader({ title, icon }: { title: string; icon?: React.ReactNode 
 }
 
 // ============================================
+// Feed Skeleton Loaders
+// ============================================
+
+function PostSkeleton() {
+  return (
+    <div className="premium-card p-4 space-y-3">
+      <div className="flex items-center gap-3">
+        <Skeleton className="size-9 rounded-full" />
+        <div className="space-y-1.5 flex-1">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-2.5 w-20" />
+        </div>
+      </div>
+      <div className="space-y-1.5">
+        <Skeleton className="h-3 w-full" />
+        <Skeleton className="h-3 w-4/5" />
+      </div>
+      <Skeleton className="h-40 w-full rounded-xl" />
+      <div className="flex gap-3">
+        <Skeleton className="h-6 w-16 rounded-full" />
+        <Skeleton className="h-6 w-16 rounded-full" />
+        <Skeleton className="h-6 w-16 rounded-full" />
+      </div>
+    </div>
+  )
+}
+
+function ClipSkeleton() {
+  return (
+    <div className="premium-card overflow-hidden">
+      <Skeleton className="aspect-[9/16] w-full" />
+    </div>
+  )
+}
+
+// ============================================
 // Suggested Users Section
 // ============================================
 
 function SuggestedUsersSection() {
-  const suggestedUsers = users.filter((u) => u.id !== 'user-1').slice(0, 6)
+  const suggestedUsers = mockUsers.filter((u) => u.id !== 'user-1').slice(0, 6)
   const [followedIds, setFollowedIds] = useState<Set<string>>(new Set())
 
   const toggleFollow = (id: string) => {
@@ -277,6 +315,150 @@ function EmptyState({ filter }: { filter: FeedFilter }) {
 }
 
 // ============================================
+// Error State
+// ============================================
+
+function ErrorState({ onRetry }: { onRetry: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="text-center py-12"
+    >
+      <div className="size-16 rounded-full bg-destructive/10 flex items-center justify-center mx-auto mb-3">
+        <RefreshCw className="size-7 text-destructive/50" />
+      </div>
+      <p className="text-muted-foreground font-medium">Не удалось загрузить</p>
+      <p className="text-xs text-muted-foreground mt-1">Проверьте подключение к интернету</p>
+      <button
+        onClick={onRetry}
+        className="mt-3 text-primary text-sm font-medium hover:underline"
+      >
+        Попробовать снова
+      </button>
+    </motion.div>
+  )
+}
+
+// ============================================
+// Map API data to PostWithUser format
+// ============================================
+
+function mapPostToPostWithUser(post: Record<string, unknown>): PostWithUser {
+  const author = post.author as Record<string, unknown> | undefined
+  const authorKodexLevel = (author?.kodexLevel as number) || 1
+  // Parse images: could be JSON array string or comma-separated string
+  const rawImages = post.images as string | undefined
+  let parsedImages: string[] = []
+  if (rawImages) {
+    try {
+      const jsonParsed = JSON.parse(rawImages)
+      if (Array.isArray(jsonParsed)) {
+        parsedImages = jsonParsed.filter(Boolean)
+      }
+    } catch {
+      parsedImages = rawImages.split(',').filter(Boolean)
+    }
+  }
+  // Parse tags: could be comma-separated string
+  const rawTags = post.tags as string | undefined
+  let parsedTags: string[] = []
+  if (rawTags) {
+    parsedTags = rawTags.split(',').filter(Boolean)
+  }
+  // Parse reactions: could be JSON string
+  const rawReactions = post.reactions
+  const defaultReactions: Record<string, number> = { fire: 0, laugh: 0, heart: 0, hundred: 0, handshake: 0 }
+  let parsedReactions: Record<string, number> = { ...defaultReactions }
+  if (rawReactions) {
+    if (typeof rawReactions === 'string') {
+      try {
+        parsedReactions = { ...defaultReactions, ...JSON.parse(rawReactions) }
+      } catch {
+        // keep default
+      }
+    } else if (typeof rawReactions === 'object' && rawReactions !== null) {
+      parsedReactions = { ...defaultReactions, ...(rawReactions as Record<string, number>) }
+    }
+  }
+
+  return {
+    id: (post.id as string) || '',
+    userId: (post.authorId as string) || '',
+    text: (post.text as string) || '',
+    images: parsedImages,
+    tags: parsedTags,
+    geoTag: post.geoTag as string | undefined,
+    isAdultContent: post.isAdultContent as boolean | undefined,
+    reactions: parsedReactions,
+    commentsCount: (post.commentsCount as number) || 0,
+    sharesCount: (post.sharesCount as number) || 0,
+    timestamp: (post.timestamp as string) || (post.createdAt as string) || new Date().toISOString(),
+    user: author ? {
+      id: (author.id as string) || '',
+      name: (author.name as string) || 'Пользователь',
+      username: (author.username as string) || 'user',
+      avatar: (author.avatar as string) || '',
+      kodexLevel: authorKodexLevel,
+      kodexLevelName: (author.kodexLevelName as string) || getKodexLevelName(authorKodexLevel),
+    } : {
+      id: (post.authorId as string) || '',
+      name: 'Пользователь',
+      username: 'user',
+      avatar: '',
+      kodexLevel: 1,
+      kodexLevelName: 'Новичок',
+    },
+  }
+}
+
+function mapClipToClipWithUser(clip: Record<string, unknown>): ClipWithUser {
+  const author = clip.author as Record<string, unknown> | undefined
+  const authorKodexLevel = (author?.kodexLevel as number) || 1
+  // Parse reactions: could be JSON string or object
+  const rawReactions = clip.reactions
+  let parsedReactions: { fire: number; laugh: number; heart: number; hundred: number; handshake: number } = { fire: 0, laugh: 0, heart: 0, hundred: 0, handshake: 0 }
+  if (rawReactions) {
+    if (typeof rawReactions === 'string') {
+      try {
+        parsedReactions = { ...parsedReactions, ...JSON.parse(rawReactions) }
+      } catch {
+        // keep default
+      }
+    } else if (typeof rawReactions === 'object' && rawReactions !== null) {
+      parsedReactions = { ...parsedReactions, ...(rawReactions as Record<string, number>) }
+    }
+  }
+  return {
+    id: (clip.id as string) || '',
+    userId: (clip.authorId as string) || '',
+    description: (clip.description as string) || '',
+    thumbnailUrl: (clip.thumbnailUrl as string) || '',
+    musicTrack: (clip.musicTrack as string) || '',
+    reactions: parsedReactions,
+    commentsCount: (clip.commentsCount as number) || 0,
+    sharesCount: (clip.sharesCount as number) || 0,
+    isDuel: (clip.isDuel as boolean) || false,
+    isRemix: (clip.isRemix as boolean) || false,
+    user: author ? {
+      id: (author.id as string) || '',
+      name: (author.name as string) || 'Пользователь',
+      username: (author.username as string) || 'user',
+      avatar: (author.avatar as string) || '',
+      kodexLevel: authorKodexLevel,
+      kodexLevelName: (author.kodexLevelName as string) || getKodexLevelName(authorKodexLevel),
+    } : {
+      id: (clip.authorId as string) || '',
+      name: 'Пользователь',
+      username: 'user',
+      avatar: '',
+      kodexLevel: 1,
+      kodexLevelName: 'Новичок',
+    },
+  }
+}
+
+// ============================================
 // Feed Content based on filter
 // ============================================
 
@@ -284,10 +466,40 @@ function FeedContent() {
   const feedFilter = useAppStore((s) => s.feedFilter)
   const isMinor = useAppStore((s) => s.isMinor)
   const [isRefreshing, setIsRefreshing] = useState(false)
-  const [showLoading, setShowLoading] = useState(false)
 
-  const postsWithUsers = useMemo(() => getPostsWithUsers(), [])
-  const clipsWithUsers = useMemo(() => getClipsWithUsers(), [])
+  // Fetch posts from API with React Query
+  const postsQuery = usePosts(1, feedFilter === 'all' ? 'all' : feedFilter)
+  const clipsQuery = useClips(1)
+
+  // Map API data to component-compatible format, fallback to mock
+  const postsWithUsers: PostWithUser[] = useMemo(() => {
+    if (postsQuery.data?.posts?.length) {
+      return postsQuery.data.posts.map(mapPostToPostWithUser)
+    }
+    // Fallback to mock data
+    if (postsQuery.isError || (!postsQuery.isLoading && !postsQuery.data?.posts?.length)) {
+      try {
+        return getPostsWithUsers() as PostWithUser[]
+      } catch {
+        return []
+      }
+    }
+    return []
+  }, [postsQuery.data, postsQuery.isError, postsQuery.isLoading])
+
+  const clipsWithUsers: ClipWithUser[] = useMemo(() => {
+    if (clipsQuery.data?.clips?.length) {
+      return clipsQuery.data.clips.map(mapClipToClipWithUser)
+    }
+    if (clipsQuery.isError || (!clipsQuery.isLoading && !clipsQuery.data?.clips?.length)) {
+      try {
+        return getClipsWithUsers() as ClipWithUser[]
+      } catch {
+        return []
+      }
+    }
+    return []
+  }, [clipsQuery.data, clipsQuery.isError, clipsQuery.isLoading])
 
   // Filter out adult content for minors
   const filteredPosts = useMemo(
@@ -303,11 +515,28 @@ function FeedContent() {
 
   const handleRefresh = useCallback(() => {
     setIsRefreshing(true)
+    postsQuery.refetch()
+    clipsQuery.refetch()
     setTimeout(() => setIsRefreshing(false), 1500)
-  }, [])
+  }, [postsQuery, clipsQuery])
+
+  // Show loading skeletons on first load
+  const isPostsLoading = postsQuery.isLoading && postsWithUsers.length === 0
+  const isClipsLoading = clipsQuery.isLoading && clipsWithUsers.length === 0
 
   // 'all' filter: mix of posts and clips
   if (feedFilter === 'all') {
+    if (isPostsLoading) {
+      return (
+        <div className="space-y-4">
+          <SectionHeader title="Популярное" icon={<TrendingUp className="size-4" />} />
+          <PostSkeleton />
+          <PostSkeleton />
+          <PostSkeleton />
+        </div>
+      )
+    }
+
     return (
       <div className="space-y-4">
         <PullToRefreshIndicator isRefreshing={isRefreshing} />
@@ -327,8 +556,10 @@ function FeedContent() {
 
         <SectionHeader title="Клипы для вас" icon={<Film className="size-4" />} />
 
-        {clipsWithUsers[0] && (
-          <ClipCard clip={clipsWithUsers[0]} />
+        {isClipsLoading ? (
+          <ClipSkeleton />
+        ) : (
+          clipsWithUsers[0] && <ClipCard clip={clipsWithUsers[0]} />
         )}
 
         <SectionHeader title="Свежие посты" icon={<Sparkles className="size-4" />} />
@@ -353,6 +584,10 @@ function FeedContent() {
           </div>
         ))}
 
+        {postsQuery.error && !postsWithUsers.length && (
+          <ErrorState onRetry={() => postsQuery.refetch()} />
+        )}
+
         <LoadingIndicator isLoading={isRefreshing} />
       </div>
     )
@@ -361,6 +596,9 @@ function FeedContent() {
   // 'subscriptions' filter
   if (feedFilter === 'subscriptions') {
     const subPosts = filteredPosts.slice(0, 6)
+    if (isPostsLoading) {
+      return <div className="space-y-4"><PostSkeleton /><PostSkeleton /><PostSkeleton /></div>
+    }
     if (subPosts.length === 0) return <EmptyState filter="subscriptions" />
 
     return (
@@ -384,6 +622,9 @@ function FeedContent() {
 
   // 'posts' filter
   if (feedFilter === 'posts') {
+    if (isPostsLoading) {
+      return <div className="space-y-4"><PostSkeleton /><PostSkeleton /><PostSkeleton /></div>
+    }
     if (filteredPosts.length === 0) return <EmptyState filter="posts" />
 
     return (
@@ -400,6 +641,9 @@ function FeedContent() {
 
   // 'clips' filter
   if (feedFilter === 'clips') {
+    if (isClipsLoading) {
+      return <div className="space-y-4"><ClipSkeleton /><ClipSkeleton /><ClipSkeleton /></div>
+    }
     if (clipsWithUsers.length === 0) return <EmptyState filter="clips" />
 
     return (
@@ -437,6 +681,9 @@ function FeedContent() {
 
   // 'district' filter
   if (feedFilter === 'district') {
+    if (isPostsLoading) {
+      return <div className="space-y-4"><PostSkeleton /><PostSkeleton /></div>
+    }
     return (
       <div className="space-y-4">
         <PullToRefreshIndicator isRefreshing={isRefreshing} />
@@ -458,10 +705,6 @@ function FeedContent() {
 
   return null
 }
-
-// ============================================
-// Main Home Feed (content only, no shell)
-// ============================================
 
 // ============================================
 // Discover Banner

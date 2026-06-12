@@ -116,7 +116,7 @@ export function QRProfileScreen() {
   const { qrProfileOpen, setQRProfileOpen, currentUser } = useAppStore()
   const [copied, setCopied] = useState(false)
 
-  const profileUrl = `tochka.app/@${currentUser.username}`
+  const profileUrl = `tochka.app/@${currentUser?.username ?? 'user'}`
 
   const handleCopyLink = () => {
     navigator.clipboard?.writeText(`https://${profileUrl}`).then(() => {
@@ -167,18 +167,18 @@ export function QRProfileScreen() {
             {/* Profile info */}
             <div className="flex items-center gap-3 mb-5 p-3 rounded-xl bg-muted/30">
               <Avatar className="size-12">
-                <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
-                <AvatarFallback>{currentUser.name.slice(0, 2).toUpperCase()}</AvatarFallback>
+                <AvatarImage src={currentUser?.avatar ?? ''} alt={currentUser?.name ?? ''} />
+                <AvatarFallback>{(currentUser?.name ?? 'U').slice(0, 2).toUpperCase()}</AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-sm">{currentUser.name}</p>
-                <p className="text-xs text-muted-foreground">@{currentUser.username}</p>
+                <p className="font-semibold text-sm">{currentUser?.name ?? 'Пользователь'}</p>
+                <p className="text-xs text-muted-foreground">@{currentUser?.username ?? 'user'}</p>
               </div>
               <Badge style={{
-                backgroundColor: `${getKodexLevelColor(currentUser.kodexLevel)}15`,
-                color: getKodexLevelColor(currentUser.kodexLevel),
+                backgroundColor: `${getKodexLevelColor(currentUser?.kodexLevel ?? 1)}15`,
+                color: getKodexLevelColor(currentUser?.kodexLevel ?? 1),
               }} className="text-[9px]">
-                {currentUser.kodexLevelName}
+                {currentUser?.kodexLevelName ?? 'Новичок'}
               </Badge>
             </div>
 

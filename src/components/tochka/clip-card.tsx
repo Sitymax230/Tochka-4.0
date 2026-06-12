@@ -14,7 +14,7 @@ interface ClipCardProps {
 
 export function ClipCard({ clip, fullScreen = false }: ClipCardProps) {
   const [liked, setLiked] = useState(false)
-  const [likeCount, setLikeCount] = useState(clip.reactions.heart)
+  const [likeCount, setLikeCount] = useState(clip.reactions?.heart ?? 0)
   const [showHeart, setShowHeart] = useState(false)
   const [subscribed, setSubscribed] = useState(false)
   const [progress, setProgress] = useState(35) // mock progress

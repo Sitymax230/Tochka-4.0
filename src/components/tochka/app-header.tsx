@@ -58,6 +58,8 @@ export function AppHeader() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  if (!currentUser) return null
+
   const currentFilter = feedFilters.find((f) => f.id === feedFilter) || feedFilters[0]
   const currentFilterLabel = currentFilter.label
   const currentFilterIcon = currentFilter.icon
@@ -78,13 +80,13 @@ export function AppHeader() {
       >
         <div className="relative">
           <Avatar className="size-8 cursor-pointer hover:opacity-80 transition-opacity ring-2 ring-primary/20">
-            <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+            <AvatarImage src={currentUser?.avatar ?? ''} alt={currentUser?.name ?? ''} />
             <AvatarFallback className="text-xs">
-              {currentUser.name.slice(0, 2).toUpperCase()}
+              {(currentUser?.name ?? '?').slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>
           {/* Beacon indicator - green dot when beacon is active */}
-          {currentUser.isBeaconActive && (
+          {currentUser?.isBeaconActive && (
             <div className="beacon-dot" />
           )}
         </div>

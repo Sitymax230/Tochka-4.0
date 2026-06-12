@@ -4,7 +4,8 @@ import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Search, ShoppingCart, X, Plus, Minus, Star, ChevronLeft, Heart, Zap, Timer, Gift, Truck, Lock } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
-import { shopProducts, users, type ShopProduct } from '@/lib/mock-data'
+import { shopProducts as mockShopProducts, users, type ShopProduct } from '@/lib/mock-data'
+import { useProducts } from '@/hooks/use-api'
 import { formatPrice, cn } from '@/lib/utils-tochka'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -482,7 +483,7 @@ function CartSheet({
 
   // Recommended products (pick 3 that aren't in the cart)
   const cartIds = new Set(cart.map((i) => i.product.id))
-  const recommendedProducts = shopProducts.filter((p) => !cartIds.has(p.id)).slice(0, 3)
+  const recommendedProducts = mockShopProducts.filter((p) => !cartIds.has(p.id)).slice(0, 3)
 
   return (
     <AnimatePresence>
@@ -717,6 +718,26 @@ export function ShopScreen() {
   const [cart, setCart] = useState<CartItem[]>([])
   const [cartOpen, setCartOpen] = useState(false)
   const [selectedProduct, setSelectedProduct] = useState<ShopProduct | null>(null)
+
+  // Fetch products from API, fallback to mock
+  const productsQuery = useProducts(1, activeCategory !== 'all' ? activeCategory : undefined)
+  const shopProducts: ShopProduct[] = productsQuery.data?.products?.length
+    ? productsQuery.data.products.map((p): ShopProduct => ({
+        id: p.id,
+        title: p.title,
+        description: p.description || '',
+        price: p.price,
+        pricePoints: p.price,
+        images: p.images ? p.images.split(',').filter(Boolean) : ['/placeholder.svg'],
+        category: p.category || 'другое',
+        seller: p.seller?.name || 'Продавец',
+        rating: p.rating || 4.5,
+        reviewCount: p.reviewCount || 0,
+        inStock: p.inStock !== false,
+        isAdultContent: false,
+        tags: [],
+      }))
+    : mockShopProducts
 
   // Filter products by category and search
   const filteredProducts = shopProducts.filter((p) => {

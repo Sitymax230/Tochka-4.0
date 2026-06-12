@@ -6,6 +6,7 @@ import { MoreHorizontal, MapPin, MessageCircle, Share2, Coins, Bookmark, Link2, 
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
 import { useAppStore } from '@/stores/app-store'
+import { useToggleLike } from '@/hooks/use-api'
 import type { PostWithUser } from '@/lib/mock-data'
 import { formatRelativeTime, formatNumber, cn, getKodexLevelColor } from '@/lib/utils-tochka'
 
@@ -35,7 +36,8 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   const [changingKey, setChangingKey] = useState<string | null>(null)
   const [showDoubleTapHeart, setShowDoubleTapHeart] = useState(false)
   const lastTapRef = useRef(0)
-  const { setPostDetailOpen, setPostDetailPostId, setUserProfileOpen, setViewingUserId, closeAllOverlays } = useAppStore()
+  const { setPostDetailOpen, setPostDetailPostId, setUserProfileOpen, setViewingUserId, closeAllOverlays, currentUserId } = useAppStore()
+  const toggleLikeMutation = useToggleLike()
 
   const openPostDetail = () => {
     closeAllOverlays()
@@ -51,6 +53,7 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
 
   const handleReaction = (key: string) => {
     const isActivating = !activeReactions.has(key)
+    // Optimistic update
     setReactions((prev) => {
       const newVal = {
         ...prev,
@@ -95,6 +98,14 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
       setTimeout(() => {
         setBurstParticles(prev => prev.filter(p => !particles.find(sp => sp.id === p.id)))
       }, 600)
+    }
+    // Send like to API (fire and forget, optimistic update already applied)
+    if (isActivating && currentUserId) {
+      toggleLikeMutation.mutate({
+        userId: currentUserId,
+        targetType: 'post',
+        targetId: post.id,
+      })
     }
   }
 

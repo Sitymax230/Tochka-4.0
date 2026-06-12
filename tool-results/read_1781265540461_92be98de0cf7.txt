@@ -1,0 +1,1471 @@
+     1→'use client';
+     2→
+     3→import { useState, useEffect, useRef, useCallback } from 'react';
+     4→import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
+     5→import {
+     6→  MessageCircle,
+     7→  Phone,
+     8→  Heart,
+     9→  Radio,
+    10→  Bookmark,
+    11→  Play,
+    12→  Pause,
+    13→  Music,
+    14→  Edit3,
+    15→  ExternalLink,
+    16→  Grid3X3,
+    17→  Film,
+    18→  Video,
+    19→  Headphones,
+    20→  ShoppingBag,
+    21→  User,
+    22→  Users2,
+    23→  X,
+    24→  QrCode,
+    25→  TrendingUp,
+    26→  Award,
+    27→  Zap,
+    28→  Eye,
+    29→  Calendar,
+    30→  BarChart3,
+    31→  Flame,
+    32→  Star,
+    33→  Trophy,
+    34→  Target,
+    35→  Shield,
+    36→  Rocket,
+    37→  Sparkles,
+    38→  ArrowUp,
+    39→  Clock,
+    40→  Image as ImageIcon,
+    41→  Mic,
+    42→  MapPin,
+    43→  Gift,
+    44→  Crown,
+    45→  Gem,
+    46→  Lock,
+    47→  CheckCircle2,
+    48→  ChevronRight,
+    49→  Settings,
+    50→  Share2,
+    51→} from 'lucide-react';
+    52→import { useAppStore } from '@/stores/app-store';
+    53→import {
+    54→  shopProducts,
+    55→  audioTracks,
+    56→  users,
+    57→  type ShopProduct,
+    58→  type AudioTrack,
+    59→} from '@/lib/mock-data';
+    60→import {
+    61→  cn,
+    62→  formatNumber,
+    63→  getKodexLevelProgress,
+    64→  getKodexLevelName,
+    65→  getKodexLevelColor,
+    66→  formatPrice,
+    67→  formatDuration,
+    68→} from '@/lib/utils-tochka';
+    69→import { KodexBadge } from '@/components/tochka/kodex-badge';
+    70→import { Button } from '@/components/ui/button';
+    71→import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+    72→import { Progress } from '@/components/ui/progress';
+    73→import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+    74→import { Input } from '@/components/ui/input';
+    75→import { Label } from '@/components/ui/label';
+    76→import {
+    77→  Dialog,
+    78→  DialogContent,
+    79→  DialogHeader,
+    80→  DialogTitle,
+    81→  DialogTrigger,
+    82→} from '@/components/ui/dialog';
+    83→
+    84→const PROFILE_TABS = ['Посты', 'Клипы', 'Аудио', 'Избранное'] as const;
+    85→type ProfileTab = (typeof PROFILE_TABS)[number];
+    86→
+    87→// ============================================
+    88→// Animated Counter Component (Enhanced)
+    89→// ============================================
+    90→
+    91→function AnimatedCounter({ value, label, icon: Icon, color = '#6C5CE7' }: { value: number; label: string; icon?: React.ElementType; color?: string }) {
+    92→  const [displayValue, setDisplayValue] = useState(0);
+    93→  const [hasAnimated, setHasAnimated] = useState(false);
+    94→  const ref = useRef<HTMLDivElement>(null);
+    95→
+    96→  useEffect(() => {
+    97→    if (hasAnimated) return;
+    98→
+    99→    const observer = new IntersectionObserver(
+   100→      ([entry]) => {
+   101→        if (entry.isIntersecting && !hasAnimated) {
+   102→          setHasAnimated(true);
+   103→          const duration = 1200;
+   104→          const startTime = Date.now();
+   105→
+   106→          const animate = () => {
+   107→            const elapsed = Date.now() - startTime;
+   108→            const progress = Math.min(elapsed / duration, 1);
+   109→            // Ease out quintic for smoother finish
+   110→            const eased = 1 - Math.pow(1 - progress, 5);
+   111→            setDisplayValue(Math.floor(eased * value));
+   112→
+   113→            if (progress < 1) {
+   114→              requestAnimationFrame(animate);
+   115→            } else {
+   116→              setDisplayValue(value);
+   117→            }
+   118→          };
+   119→
+   120→          requestAnimationFrame(animate);
+   121→        }
+   122→      },
+   123→      { threshold: 0.3 }
+   124→    );
+   125→
+   126→    if (ref.current) observer.observe(ref.current);
+   127→    return () => observer.disconnect();
+   128→  }, [value, hasAnimated]);
+   129→
+   130→  return (
+   131→    <motion.div
+   132→      ref={ref}
+   133→      initial={{ opacity: 0, y: 10 }}
+   134→      animate={{ opacity: 1, y: 0 }}
+   135→      transition={{ duration: 0.4 }}
+   136→      whileHover={{ scale: 1.05, y: -2 }}
+   137→      className="flex flex-col items-center p-3 rounded-2xl bg-muted/20 border border-border/30 cursor-pointer transition-all hover:border-[#6C5CE7]/30 hover:bg-[#6C5CE7]/5 relative overflow-hidden group"
+   138→    >
+   139→      {/* Background glow on hover */}
+   140→      <div
+   141→        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+   142→        style={{
+   143→          background: `radial-gradient(circle at 50% 80%, ${color}15, transparent 70%)`,
+   144→        }}
+   145→      />
+   146→      <div className="relative">
+   147→        {Icon && (
+   148→          <Icon className="w-3.5 h-3.5 mb-1" style={{ color }} />
+   149→        )}
+   150→        <motion.span
+   151→          className="text-lg font-bold block text-center"
+   152→          style={{ color }}
+   153→          key={displayValue}
+   154→          initial={{ y: -6, opacity: 0, scale: 0.8 }}
+   155→          animate={{ y: 0, opacity: 1, scale: 1 }}
+   156→          transition={{ duration: 0.35, ease: [0.34, 1.56, 0.64, 1] }}
+   157→        >
+   158→          {formatNumber(displayValue)}
+   159→        </motion.span>
+   160→        <span className="text-[10px] text-muted-foreground leading-tight text-center block mt-0.5">
+   161→          {label}
+   162→        </span>
+   163→      </div>
+   164→    </motion.div>
+   165→  );
+   166→}
+   167→
+   168→// ============================================
+   169→// Badge Data
+   170→// ============================================
+   171→
+   172→const BADGE_DATA: Record<string, { label: string; icon: React.ElementType; color: string; description: string }> = {
+   173→  early_adopter: { label: 'Ранний', icon: Rocket, color: '#6C5CE7', description: 'Один из первых пользователей' },
+   174→  content_creator: { label: 'Креатор', icon: Sparkles, color: '#f59e0b', description: 'Создатель контента' },
+   175→  beacon_pioneer: { label: 'Маяк', icon: Radio, color: '#10b981', description: 'Пионер маяков' },
+   176→  admin: { label: 'Админ', icon: Shield, color: '#ef4444', description: 'Администратор сообщества' },
+   177→  top_clips: { label: 'Клипы', icon: Film, color: '#ec4899', description: 'Топ по клипам' },
+   178→  audio_star: { label: 'Аудио', icon: Mic, color: '#8b5cf6', description: 'Звезда аудио' },
+   179→  community_leader: { label: 'Лидер', icon: Crown, color: '#f59e0b', description: 'Лидер сообщества' },
+   180→};
+   181→
+   182→// ============================================
+   183→// Achievement Data
+   184→// ============================================
+   185→
+   186→const ACHIEVEMENTS = [
+   187→  { id: 'ach-1', title: 'Контент-мастер', description: 'Опубликуй 100 постов', icon: ImageIcon, progress: 0.78, current: 78, max: 100, color: '#6C5CE7' },
+   188→  { id: 'ach-2', title: 'Сердец собиратель', description: 'Получи 1000 реакций', icon: Heart, progress: 0.92, current: 920, max: 1000, color: '#ef4444' },
+   189→  { id: 'ach-3', title: 'Звезда эфира', description: 'Проведи 50 стримов', icon: Radio, progress: 0.44, current: 22, max: 50, color: '#10b981' },
+   190→  { id: 'ach-4', title: 'Путешественник', description: 'Посети 20 локаций', icon: MapPin, progress: 0.65, current: 13, max: 20, color: '#f59e0b' },
+   191→  { id: 'ach-5', title: 'Наставник', description: 'Помоги 30 новичкам', icon: Star, progress: 0.37, current: 11, max: 30, color: '#8b5cf6' },
+   192→  { id: 'ach-6', title: 'Коллекционер', description: 'Собери 10 бейджей', icon: Gem, progress: 0.57, current: 4, max: 7, color: '#ec4899' },
+   193→];
+   194→
+   195→// ============================================
+   196→// Recent Activity Data
+   197→// ============================================
+   198→
+   199→const RECENT_ACTIVITIES = [
+   200→  { id: 'ra-1', type: 'post' as const, text: 'Опубликовал новый пост', time: '5 мин назад', icon: ImageIcon, color: '#6C5CE7' },
+   201→  { id: 'ra-2', type: 'like' as const, text: 'Оценил клип @masha_iva', time: '22 мин назад', icon: Heart, color: '#ef4444' },
+   202→  { id: 'ra-3', type: 'badge' as const, text: 'Получил бейдж «Креатор»', time: '1 час назад', icon: Award, color: '#f59e0b' },
+   203→  { id: 'ra-4', type: 'follow' as const, text: 'Подписался на @dima_k', time: '2 часа назад', icon: User, color: '#10b981' },
+   204→  { id: 'ra-5', type: 'audio' as const, text: 'Прослушал подкаст «Технологии»', time: '3 часа назад', icon: Headphones, color: '#8b5cf6' },
+   205→  { id: 'ra-6', type: 'comment' as const, text: 'Прокомментировал пост @lena_s', time: '5 часов назад', icon: MessageCircle, color: '#6C5CE7' },
+   206→  { id: 'ra-7', type: 'level' as const, text: 'Уровень Кодекса повышен!', time: 'Вчера', icon: TrendingUp, color: '#ec4899' },
+   207→];
+   208→
+   209→// ============================================
+   210→// Main Profile Screen Component
+   211→// ============================================
+   212→
+   213→export function ProfileScreen() {
+   214→  const { currentUser, setQRProfileOpen, setFriendsOpen, isMinor } = useAppStore();
+   215→  const [activeTab, setActiveTab] = useState<string>('Посты');
+   216→  const [isBookmarked, setIsBookmarked] = useState(false);
+   217→  const [showScrollTop, setShowScrollTop] = useState(false);
+   218→
+   219→  const kodexProgress = getKodexLevelProgress(currentUser.kodexPoints);
+   220→  const kodexLevelColor = getKodexLevelColor(currentUser.kodexLevel);
+   221→  const kodexLevelName = getKodexLevelName(currentUser.kodexLevel);
+   222→
+   223→  // Scroll container ref
+   224→  const containerRef = useRef<HTMLDivElement>(null);
+   225→  const { scrollY } = useScroll({ container: containerRef });
+   226→
+   227→  // Parallax transforms
+   228→  const bannerScale = useTransform(scrollY, [0, 150], [1, 1.3]);
+   229→  const bannerTranslate = useTransform(scrollY, [0, 150], [0, -30]);
+   230→  const headerOpacity = useTransform(scrollY, [0, 80, 150], [1, 0.5, 0]);
+   231→  const avatarScale = useTransform(scrollY, [0, 100], [1, 0.85]);
+   232→
+   233→  // Scroll-to-top visibility
+   234→  useEffect(() => {
+   235→    const container = containerRef.current;
+   236→    if (!container) return;
+   237→
+   238→    const handleScroll = () => {
+   239→      setShowScrollTop(container.scrollTop > 400);
+   240→    };
+   241→
+   242→    container.addEventListener('scroll', handleScroll, { passive: true });
+   243→    return () => container.removeEventListener('scroll', handleScroll);
+   244→  }, []);
+   245→
+   246→  const scrollToTop = useCallback(() => {
+   247→    containerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+   248→  }, []);
+   249→
+   250→  return (
+   251→    <div ref={containerRef} className="w-full h-full overflow-y-auto no-scrollbar bg-background relative">
+   252→      <div className="min-h-full flex flex-col">
+   253→
+   254→        {/* ============================================
+   255→            1. ANIMATED GRADIENT HEADER / COVER IMAGE
+   256→            ============================================ */}
+   257→        <div className="relative">
+   258→          <motion.div
+   259→            className="h-[180px] w-full relative overflow-hidden"
+   260→            style={{ scale: bannerScale, y: bannerTranslate }}
+   261→          >
+   262→            {/* Main gradient layers */}
+   263→            <div className="absolute inset-0 bg-gradient-to-br from-[#6C5CE7] via-[#a29bfe] to-[#fd79a8]" />
+   264→            <div className="absolute inset-0 bg-gradient-to-t from-[#6C5CE7]/60 via-transparent to-transparent" />
+   265→
+   266→            {/* Animated floating orbs */}
+   267→            <motion.div
+   268→              className="absolute w-32 h-32 rounded-full"
+   269→              style={{
+   270→                background: 'radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%)',
+   271→                top: '10%',
+   272→                left: '10%',
+   273→              }}
+   274→              animate={{
+   275→                x: [0, 15, 0],
+   276→                y: [0, -10, 0],
+   277→                scale: [1, 1.1, 1],
+   278→              }}
+   279→              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+   280→            />
+   281→            <motion.div
+   282→              className="absolute w-24 h-24 rounded-full"
+   283→              style={{
+   284→                background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%)',
+   285→                top: '50%',
+   286→                right: '5%',
+   287→              }}
+   288→              animate={{
+   289→                x: [0, -12, 0],
+   290→                y: [0, 8, 0],
+   291→                scale: [1, 1.15, 1],
+   292→              }}
+   293→              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+   294→            />
+   295→            <motion.div
+   296→              className="absolute w-20 h-20 rounded-full"
+   297→              style={{
+   298→                background: 'radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%)',
+   299→                bottom: '10%',
+   300→                left: '40%',
+   301→              }}
+   302→              animate={{
+   303→                x: [0, 10, 0],
+   304→                y: [0, -15, 0],
+   305→              }}
+   306→              transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+   307→            />
+   308→
+   309→            {/* Geometric pattern overlay */}
+   310→            <div className="absolute inset-0 opacity-[0.06]" style={{
+   311→              backgroundImage: `
+   312→                linear-gradient(30deg, rgba(255,255,255,0.3) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.3) 87.5%),
+   313→                linear-gradient(150deg, rgba(255,255,255,0.3) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.3) 87.5%),
+   314→                linear-gradient(30deg, rgba(255,255,255,0.3) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.3) 87.5%),
+   315→                linear-gradient(150deg, rgba(255,255,255,0.3) 12%, transparent 12.5%, transparent 87%, rgba(255,255,255,0.3) 87.5%)
+   316→              `,
+   317→              backgroundSize: '40px 70px',
+   318→            }} />
+   319→
+   320→            {/* Shimmer effect */}
+   321→            <motion.div
+   322→              className="absolute inset-0"
+   323→              style={{
+   324→                background: 'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 45%, rgba(255,255,255,0.15) 50%, transparent 55%)',
+   325→                backgroundSize: '200% 100%',
+   326→              }}
+   327→              animate={{ backgroundPosition: ['200% 0', '-200% 0'] }}
+   328→              transition={{ duration: 4, repeat: Infinity, ease: 'linear', repeatDelay: 3 }}
+   329→            />
+   330→
+   331→            {/* Top action buttons */}
+   332→            <motion.div
+   333→              className="absolute top-3 left-3 right-3 flex items-center justify-between z-10"
+   334→              style={{ opacity: headerOpacity }}
+   335→            >
+   336→              <motion.button
+   337→                whileHover={{ scale: 1.1 }}
+   338→                whileTap={{ scale: 0.9 }}
+   339→                className="w-8 h-8 rounded-full bg-black/20 backdrop-blur-md flex items-center justify-center"
+   340→              >
+   341→                <Share2 className="w-4 h-4 text-white" />
+   342→              </motion.button>
+   343→              <div className="flex gap-2">
+   344→                <motion.button
+   345→                  whileHover={{ scale: 1.1 }}
+   346→                  whileTap={{ scale: 0.9 }}
+   347→                  className="w-8 h-8 rounded-full bg-black/20 backdrop-blur-md flex items-center justify-center"
+   348→                >
+   349→                  <Settings className="w-4 h-4 text-white" />
+   350→                </motion.button>
+   351→              </div>
+   352→            </motion.div>
+   353→          </motion.div>
+   354→
+   355→          {/* Fade out gradient at bottom of banner */}
+   356→          <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-background to-transparent z-[1]" />
+   357→
+   358→          {/* Avatar - overlapping banner */}
+   359→          <motion.div
+   360→            className="absolute -bottom-14 left-4 z-10"
+   361→            style={{ scale: avatarScale }}
+   362→          >
+   363→            <div className="relative">
+   364→              {/* Animated ring glow */}
+   365→              <motion.div
+   366→                className="absolute -inset-1 rounded-full"
+   367→                style={{
+   368→                  background: `conic-gradient(from 0deg, ${kodexLevelColor}, #a29bfe, ${kodexLevelColor})`,
+   369→                }}
+   370→                animate={{ rotate: 360 }}
+   371→                transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+   372→              />
+   373→              <div className="rounded-full p-[3px] bg-background relative">
+   374→                <Avatar className="w-[84px] h-[84px] border-[3px] border-[#6C5CE7]">
+   375→                  <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+   376→                  <AvatarFallback className="text-xl font-bold bg-[#6C5CE7]/10 text-[#6C5CE7]">
+   377→                    {currentUser.name[0]}
+   378→                  </AvatarFallback>
+   379→                </Avatar>
+   380→              </div>
+   381→              {/* Online indicator */}
+   382→              <motion.div
+   383→                className="absolute bottom-1 right-1 w-5 h-5 rounded-full bg-green-500 border-[3px] border-background"
+   384→                animate={{ scale: [1, 1.1, 1] }}
+   385→                transition={{ duration: 2, repeat: Infinity }}
+   386→              />
+   387→            </div>
+   388→          </motion.div>
+   389→        </div>
+   390→
+   391→        {/* ============================================
+   392→            NAME, USERNAME & KODEX BADGE
+   393→            ============================================ */}
+   394→        <div className="px-4 pt-16 pb-2">
+   395→          <motion.div
+   396→            initial={{ opacity: 0, y: 8 }}
+   397→            animate={{ opacity: 1, y: 0 }}
+   398→            transition={{ duration: 0.4, delay: 0.2 }}
+   399→          >
+   400→            <div className="flex items-center gap-2">
+   401→              <h1 className="text-xl font-bold">{currentUser.name}</h1>
+   402→              {currentUser.isCreator && (
+   403→                <motion.div
+   404→                  initial={{ scale: 0 }}
+   405→                  animate={{ scale: 1 }}
+   406→                  transition={{ type: 'spring', delay: 0.5 }}
+   407→                  className="w-5 h-5 rounded-full bg-[#6C5CE7] flex items-center justify-center"
+   408→                >
+   409→                  <CheckCircle2 className="w-3 h-3 text-white" />
+   410→                </motion.div>
+   411→              )}
+   412→            </div>
+   413→            <p className="text-[15px] text-muted-foreground">@{currentUser.username}</p>
+   414→          </motion.div>
+   415→        </div>
+   416→
+   417→        {/* Kodex Level Badge */}
+   418→        <div className="px-4 pb-2">
+   419→          <motion.div
+   420→            initial={{ opacity: 0, x: -10 }}
+   421→            animate={{ opacity: 1, x: 0 }}
+   422→            transition={{ duration: 0.4, delay: 0.3 }}
+   423→            className="flex items-center gap-2"
+   424→          >
+   425→            <KodexBadge level={currentUser.kodexLevel} size="md" />
+   426→            <span className="text-[11px] text-muted-foreground">
+   427→              {kodexLevelName}
+   428→            </span>
+   429→          </motion.div>
+   430→        </div>
+   431→
+   432→        {/* ============================================
+   433→            3. KODEX LEVEL PROGRESS BAR (Enhanced with glow)
+   434→            ============================================ */}
+   435→        <div className="px-4 pb-3">
+   436→          <motion.div
+   437→            initial={{ opacity: 0, y: 5 }}
+   438→            animate={{ opacity: 1, y: 0 }}
+   439→            transition={{ duration: 0.4, delay: 0.35 }}
+   440→            className="w-full"
+   441→          >
+   442→            <div className="relative h-3 w-full rounded-full bg-muted/50 overflow-hidden border border-border/30">
+   443→              {/* Animated gradient fill */}
+   444→              <motion.div
+   445→                className="absolute inset-y-0 left-0 rounded-full"
+   446→                style={{
+   447→                  background: `linear-gradient(90deg, ${kodexLevelColor}, #a29bfe, ${kodexLevelColor})`,
+   448→                  backgroundSize: '200% 100%',
+   449→                }}
+   450→                initial={{ width: 0 }}
+   451→                animate={{ width: `${kodexProgress.percentage}%` }}
+   452→                transition={{ duration: 1.2, delay: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
+   453→              >
+   454→                {/* Animated shimmer on progress bar */}
+   455→                <motion.div
+   456→                  className="absolute inset-0"
+   457→                  style={{
+   458→                    background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent)',
+   459→                    backgroundSize: '200% 100%',
+   460→                  }}
+   461→                  animate={{ backgroundPosition: ['200% 0', '-200% 0'] }}
+   462→                  transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
+   463→                />
+   464→              </motion.div>
+   465→
+   466→              {/* Glow effect */}
+   467→              <motion.div
+   468→                className="absolute inset-y-0 left-0 rounded-full blur-sm opacity-50"
+   469→                style={{
+   470→                  background: `linear-gradient(90deg, ${kodexLevelColor}, #a29bfe)`,
+   471→                }}
+   472→                initial={{ width: 0 }}
+   473→                animate={{ width: `${kodexProgress.percentage}%` }}
+   474→                transition={{ duration: 1.2, delay: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
+   475→              />
+   476→            </div>
+   477→            <div className="flex items-center justify-between mt-1.5">
+   478→              <p className="text-[11px] text-muted-foreground">
+   479→                {currentUser.kodexPoints} / {kodexProgress.next} очков
+   480→              </p>
+   481→              <motion.span
+   482→                className="text-[11px] font-semibold"
+   483→                style={{ color: kodexLevelColor }}
+   484→                initial={{ opacity: 0, x: -5 }}
+   485→                animate={{ opacity: 1, x: 0 }}
+   486→                transition={{ delay: 0.8, duration: 0.3 }}
+   487→              >
+   488→                {kodexProgress.percentage}% до след. уровня
+   489→              </motion.span>
+   490→            </div>
+   491→          </motion.div>
+   492→        </div>
+   493→
+   494→        {/* ============================================
+   495→            Action Buttons
+   496→            ============================================ */}
+   497→        <div className="px-4 pb-3">
+   498→          <motion.div
+   499→            initial={{ opacity: 0, y: 5 }}
+   500→            animate={{ opacity: 1, y: 0 }}
+   501→            transition={{ duration: 0.4, delay: 0.4 }}
+   502→            className="flex gap-2"
+   503→          >
+   504→            <Button variant="outline" size="sm" className="flex-1 h-8 text-xs gap-1 hover:bg-[#6C5CE7]/5 hover:border-[#6C5CE7]/30 transition-all">
+   505→              <MessageCircle className="w-3.5 h-3.5" />
+   506→              Написать
+   507→            </Button>
+   508→            <Button variant="outline" size="sm" className="flex-1 h-8 text-xs gap-1 hover:bg-[#6C5CE7]/5 hover:border-[#6C5CE7]/30 transition-all">
+   509→              <Phone className="w-3.5 h-3.5" />
+   510→              Позвонить
+   511→            </Button>
+   512→            {isMinor ? (
+   513→              <Button variant="outline" size="sm" className="flex-1 h-8 text-xs gap-1 opacity-50 cursor-not-allowed" disabled>
+   514→                <Heart className="w-3.5 h-3.5" />
+   515→                Недоступно
+   516→              </Button>
+   517→            ) : (
+   518→              <Button variant="default" size="sm" className="flex-1 h-8 text-xs gap-1">
+   519→                <Heart className="w-3.5 h-3.5" />
+   520→                Донат
+   521→              </Button>
+   522→            )}
+   523→            {isMinor ? (
+   524→              <Button variant="outline" size="sm" className="flex-1 h-8 text-xs gap-1 opacity-50 cursor-not-allowed" disabled>
+   525→                <Lock className="w-3.5 h-3.5" />
+   526→                Недоступно
+   527→              </Button>
+   528→            ) : (
+   529→              <Button
+   530→                size="sm"
+   531→                className="flex-1 h-8 text-xs gap-1 bg-[#6C5CE7] hover:bg-[#6C5CE7]/90 shadow-[0_0_12px_rgba(108,92,231,0.3)]"
+   532→              >
+   533→                <Radio className="w-3.5 h-3.5" />
+   534→                Маяк
+   535→              </Button>
+   536→            )}
+   537→          </motion.div>
+   538→          {/* Minor restrictions notice */}
+   539→          {isMinor && (
+   540→            <motion.div
+   541→              initial={{ opacity: 0, y: 5 }}
+   542→              animate={{ opacity: 1, y: 0 }}
+   543→              className="mx-4 mt-2 p-2.5 rounded-xl bg-primary/5 border border-primary/10 flex items-center gap-2"
+   544→            >
+   545→              <Lock className="size-3.5 text-primary shrink-0" />
+   546→              <p className="text-[11px] text-muted-foreground">
+   547→                Некоторые функции ограничены до 18 лет. Подробнее в Настройках безопасности
+   548→              </p>
+   549→            </motion.div>
+   550→          )}
+   551→        </div>
+   552→
+   553→        {/* ============================================
+   554→            2. STATS GRID (Enhanced with icons and colors)
+   555→            ============================================ */}
+   556→        <div className="px-4 pb-4">
+   557→          <motion.div
+   558→            initial={{ opacity: 0, y: 10 }}
+   559→            animate={{ opacity: 1, y: 0 }}
+   560→            transition={{ duration: 0.5, delay: 0.45 }}
+   561→          >
+   562→            <div className="grid grid-cols-4 gap-2">
+   563→              <AnimatedCounter value={42} label="Посты" icon={Grid3X3} color="#6C5CE7" />
+   564→              <AnimatedCounter value={currentUser.followers} label="Подписчики" icon={Users2} color="#10b981" />
+   565→              <AnimatedCounter value={currentUser.following} label="Подписки" icon={User} color="#f59e0b" />
+   566→              <AnimatedCounter value={currentUser.kodexPoints} label="Кодекс" icon={Zap} color={kodexLevelColor} />
+   567→            </div>
+   568→          </motion.div>
+   569→        </div>
+   570→
+   571→        {/* ============================================
+   572→            4. BADGES SHOWCASE (with animated hover effects)
+   573→            ============================================ */}
+   574→        <div className="px-4 pb-4">
+   575→          <BadgesShowcase badges={currentUser.badges} />
+   576→        </div>
+   577→
+   578→        {/* ============================================
+   579→            5. ACTIVITY HEATMAP (12 weeks)
+   580→            ============================================ */}
+   581→        <div className="px-4 pb-4">
+   582→          <ActivityHeatmap />
+   583→        </div>
+   584→
+   585→        {/* ============================================
+   586→            6. МОИ ДОСТИЖЕНИЯ (My Achievements)
+   587→            ============================================ */}
+   588→        <div className="px-4 pb-4">
+   589→          <AchievementsSection />
+   590→        </div>
+   591→
+   592→        {/* ============================================
+   593→            7. ПОСЛЕДНЯЯ АКТИВНОСТЬ (Recent Activity)
+   594→            ============================================ */}
+   595→        <div className="px-4 pb-4">
+   596→          <RecentActivitySection />
+   597→        </div>
+   598→
+   599→        {/* ============================================
+   600→            Quick Stats Dashboard
+   601→            ============================================ */}
+   602→        <div className="px-4 pb-4">
+   603→          <QuickStatsDashboard />
+   604→        </div>
+   605→
+   606→        {/* ============================================
+   607→            8. CONTENT TABS (with animated underline indicator)
+   608→            ============================================ */}
+   609→        <div className="flex-1 px-4 pb-4">
+   610→          <Tabs value={activeTab} onValueChange={setActiveTab}>
+   611→            {/* Custom animated tab bar */}
+   612→            <div className="relative w-full overflow-x-auto no-scrollbar -mx-4 px-4">
+   613→              <div className="flex w-full">
+   614→                {PROFILE_TABS.map((tab) => {
+   615→                  const isActive = activeTab === tab;
+   616→                  return (
+   617→                    <motion.button
+   618→                      key={`profile-tab-${tab}`}
+   619→                      onClick={() => setActiveTab(tab)}
+   620→                      className={cn(
+   621→                        'flex-1 min-w-[70px] px-2 py-2.5 text-xs font-medium flex items-center justify-center gap-1 relative transition-colors',
+   622→                        isActive ? 'text-[#6C5CE7]' : 'text-muted-foreground hover:text-foreground'
+   623→                      )}
+   624→                    >
+   625→                      {tab === 'Посты' && <Grid3X3 className="w-3.5 h-3.5" />}
+   626→                      {tab === 'Клипы' && <Film className="w-3.5 h-3.5" />}
+   627→                      {tab === 'Аудио' && <Headphones className="w-3.5 h-3.5" />}
+   628→                      {tab === 'Избранное' && <Bookmark className="w-3.5 h-3.5" />}
+   629→                      {tab}
+   630→                      {isActive && (
+   631→                        <motion.div
+   632→                          layoutId="profile-tab-indicator"
+   633→                          className="absolute bottom-0 left-2 right-2 h-[2.5px] rounded-full bg-gradient-to-r from-[#6C5CE7] to-[#a29bfe]"
+   634→                          transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+   635→                        />
+   636→                      )}
+   637→                    </motion.button>
+   638→                  );
+   639→                })}
+   640→              </div>
+   641→              {/* Bottom border */}
+   642→              <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-border/50" />
+   643→            </div>
+   644→
+   645→            <AnimatePresence mode="wait">
+   646→              <motion.div
+   647→                key={`profile-content-${activeTab}`}
+   648→                initial={{ opacity: 0, y: 8 }}
+   649→                animate={{ opacity: 1, y: 0 }}
+   650→                exit={{ opacity: 0, y: -8 }}
+   651→                transition={{ duration: 0.25, ease: 'easeOut' }}
+   652→              >
+   653→                <TabsContent value="Посты" className="mt-4">
+   654→                  <PostsGrid />
+   655→                </TabsContent>
+   656→
+   657→                <TabsContent value="Клипы" className="mt-4">
+   658→                  <ClipsGrid />
+   659→                </TabsContent>
+   660→
+   661→                <TabsContent value="Аудио" className="mt-4">
+   662→                  <AudioList />
+   663→                </TabsContent>
+   664→
+   665→                <TabsContent value="Избранное" className="mt-4">
+   666→                  <FavoritesSection />
+   667→                </TabsContent>
+   668→              </motion.div>
+   669→            </AnimatePresence>
+   670→          </Tabs>
+   671→        </div>
+   672→
+   673→        {/* ============================================
+   674→            Footer
+   675→            ============================================ */}
+   676→        <div className="px-4 pb-6 pt-2 border-t mt-auto">
+   677→          <motion.div
+   678→            initial={{ opacity: 0, y: 10 }}
+   679→            animate={{ opacity: 1, y: 0 }}
+   680→            transition={{ delay: 0.8 }}
+   681→            className="flex gap-2"
+   682→          >
+   683→            <Button
+   684→              variant="outline"
+   685→              className="flex-1 h-9 text-sm hover:bg-[#6C5CE7]/5 hover:border-[#6C5CE7]/30 transition-all"
+   686→              onClick={() => { setQRProfileOpen(true) }}
+   687→            >
+   688→              <QrCode className="w-4 h-4" />
+   689→              QR-код
+   690→            </Button>
+   691→
+   692→            <Button
+   693→              variant={isBookmarked ? 'default' : 'outline'}
+   694→              className={cn(
+   695→                'h-9 text-sm transition-all',
+   696→                isBookmarked
+   697→                  ? 'bg-[#6C5CE7] hover:bg-[#6C5CE7]/90 shadow-[0_0_12px_rgba(108,92,231,0.3)]'
+   698→                  : 'hover:bg-[#6C5CE7]/5 hover:border-[#6C5CE7]/30'
+   699→              )}
+   700→              onClick={() => setIsBookmarked(!isBookmarked)}
+   701→            >
+   702→              <Bookmark
+   703→                className={cn('w-4 h-4', isBookmarked && 'fill-current')}
+   704→              />
+   705→              {isBookmarked ? 'В избранном' : 'В избранное'}
+   706→            </Button>
+   707→
+   708→            <Button
+   709→              variant="outline"
+   710→              className="h-9 text-sm hover:bg-[#6C5CE7]/5 hover:border-[#6C5CE7]/30 transition-all"
+   711→              onClick={() => { setFriendsOpen(true) }}
+   712→            >
+   713→              <Users2 className="w-4 h-4" />
+   714→              Друзья
+   715→            </Button>
+   716→          </motion.div>
+   717→        </div>
+   718→      </div>
+   719→
+   720→      {/* ============================================
+   721→          9. SCROLL-TO-TOP BUTTON
+   722→          ============================================ */}
+   723→      <AnimatePresence>
+   724→        {showScrollTop && (
+   725→          <motion.button
+   726→            initial={{ opacity: 0, scale: 0.5, y: 20 }}
+   727→            animate={{ opacity: 1, scale: 1, y: 0 }}
+   728→            exit={{ opacity: 0, scale: 0.5, y: 20 }}
+   729→            transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+   730→            onClick={scrollToTop}
+   731→            className="fixed bottom-20 right-4 z-50 w-10 h-10 rounded-full bg-[#6C5CE7] text-white shadow-lg shadow-[#6C5CE7]/30 flex items-center justify-center hover:bg-[#6C5CE7]/90 transition-colors"
+   732→          >
+   733→            <ArrowUp className="w-5 h-5" />
+   734→          </motion.button>
+   735→        )}
+   736→      </AnimatePresence>
+   737→    </div>
+   738→  );
+   739→}
+   740→
+   741→// ============================================
+   742→// 4. Badges Showcase Component
+   743→// ============================================
+   744→
+   745→function BadgesShowcase({ badges }: { badges: string[] }) {
+   746→  const [expanded, setExpanded] = useState(false);
+   747→  const displayBadges = expanded ? badges : badges.slice(0, 4);
+   748→
+   749→  return (
+   750→    <motion.div
+   751→      initial={{ opacity: 0, y: 10 }}
+   752→      animate={{ opacity: 1, y: 0 }}
+   753→      transition={{ duration: 0.4, delay: 0.5 }}
+   754→      className="tochka-card p-4"
+   755→    >
+   756→      <div className="flex items-center justify-between mb-3">
+   757→        <div className="flex items-center gap-2">
+   758→          <Award className="size-4 text-[#6C5CE7]" />
+   759→          <h3 className="text-sm font-bold">Бейджи</h3>
+   760→        </div>
+   761→        <span className="text-[11px] text-muted-foreground">{badges.length} получено</span>
+   762→      </div>
+   763→
+   764→      <div className="flex flex-wrap gap-2">
+   765→        {displayBadges.map((badgeId, idx) => {
+   766→          const badge = BADGE_DATA[badgeId];
+   767→          if (!badge) return null;
+   768→          const BadgeIcon = badge.icon;
+   769→
+   770→          return (
+   771→            <motion.div
+   772→              key={`badge-${badgeId}-${idx}`}
+   773→              initial={{ opacity: 0, scale: 0.5, rotate: -10 }}
+   774→              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+   775→              transition={{ delay: 0.5 + idx * 0.08, type: 'spring', stiffness: 300, damping: 20 }}
+   776→              whileHover={{
+   777→                scale: 1.15,
+   778→                y: -4,
+   779→                boxShadow: `0 8px 25px ${badge.color}30`,
+   780→              }}
+   781→              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border cursor-pointer transition-all relative overflow-hidden group"
+   782→              style={{
+   783→                background: `${badge.color}10`,
+   784→                borderColor: `${badge.color}30`,
+   785→              }}
+   786→            >
+   787→              {/* Hover glow */}
+   788→              <div
+   789→                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+   790→                style={{
+   791→                  background: `radial-gradient(circle at 50% 50%, ${badge.color}15, transparent 70%)`,
+   792→                }}
+   793→              />
+   794→              <BadgeIcon className="w-3.5 h-3.5 relative z-10" style={{ color: badge.color }} />
+   795→              <span className="text-[11px] font-medium relative z-10" style={{ color: badge.color }}>
+   796→                {badge.label}
+   797→              </span>
+   798→            </motion.div>
+   799→          );
+   800→        })}
+   801→      </div>
+   802→
+   803→      {badges.length > 4 && (
+   804→        <motion.button
+   805→          onClick={() => setExpanded(!expanded)}
+   806→          className="mt-2 flex items-center gap-1 text-[11px] text-[#6C5CE7] font-medium"
+   807→          whileHover={{ x: 2 }}
+   808→        >
+   809→          {expanded ? 'Свернуть' : `Ещё ${badges.length - 4} бейджей`}
+   810→          <ChevronRight className="w-3 h-3" />
+   811→        </motion.button>
+   812→      )}
+   813→    </motion.div>
+   814→  );
+   815→}
+   816→
+   817→// ============================================
+   818→// 5. Activity Heatmap (12 weeks)
+   819→// ============================================
+   820→
+   821→function ActivityHeatmap() {
+   822→  // Generate 12 weeks x 7 days of mock activity data
+   823→  const days = ['Пн', '', 'Ср', '', 'Пт', '', 'Вс'];
+   824→  const weeks = 12;
+   825→  const totalCells = weeks * 7;
+   826→
+   827→  const activityData = Array.from({ length: totalCells }, (_, i) => {
+   828→    const seed = ((i * 13 + 7) % 17);
+   829→    if (seed < 4) return 0;
+   830→    if (seed < 7) return 1;
+   831→    if (seed < 10) return 2;
+   832→    if (seed < 13) return 3;
+   833→    return 4;
+   834→  });
+   835→
+   836→  const getColor = (level: number) => {
+   837→    switch (level) {
+   838→      case 0: return 'bg-muted/30';
+   839→      case 1: return 'bg-[#6C5CE7]/20';
+   840→      case 2: return 'bg-[#6C5CE7]/40';
+   841→      case 3: return 'bg-[#6C5CE7]/65';
+   842→      case 4: return 'bg-[#6C5CE7]';
+   843→      default: return 'bg-muted/30';
+   844→    }
+   845→  };
+   846→
+   847→  const totalActive = activityData.filter(d => d > 0).length;
+   848→  const streak = 18;
+   849→  const totalPosts = 63;
+   850→
+   851→  return (
+   852→    <motion.div
+   853→      initial={{ opacity: 0, y: 10 }}
+   854→      animate={{ opacity: 1, y: 0 }}
+   855→      transition={{ duration: 0.4, delay: 0.55 }}
+   856→      className="tochka-card p-4"
+   857→    >
+   858→      <div className="flex items-center justify-between mb-3">
+   859→        <div className="flex items-center gap-2">
+   860→          <Calendar className="size-4 text-[#6C5CE7]" />
+   861→          <h3 className="text-sm font-bold">Активность</h3>
+   862→        </div>
+   863→        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+   864→          <Flame className="size-3.5 text-orange-500" />
+   865→          <span className="font-medium text-orange-500">{streak}</span>
+   866→          <span>дней подряд</span>
+   867→        </div>
+   868→      </div>
+   869→
+   870→      {/* Week labels */}
+   871→      <div className="flex gap-[2px] mb-0.5 pl-5">
+   872→        {Array.from({ length: weeks }, (_, i) => {
+   873→          const weekNum = weeks - i;
+   874→          return (
+   875→            <div key={`week-label-${i}`} className="flex-1 text-center text-[6px] text-muted-foreground/40">
+   876→              {weekNum % 3 === 0 ? `${weekNum}н` : ''}
+   877→            </div>
+   878→          );
+   879→        })}
+   880→      </div>
+   881→
+   882→      {/* Heatmap grid */}
+   883→      <div className="flex gap-[2px]">
+   884→        {/* Day labels */}
+   885→        <div className="flex flex-col gap-[2px] shrink-0">
+   886→          {days.map((day, i) => (
+   887→            <div key={`day-label-${i}`} className="w-4 h-[10px] flex items-center justify-end text-[7px] text-muted-foreground/40 pr-0.5">
+   888→              {day}
+   889→            </div>
+   890→          ))}
+   891→        </div>
+   892→
+   893→        {/* Activity squares - 12 columns (weeks) x 7 rows (days) */}
+   894→        {Array.from({ length: weeks }, (_, weekIdx) => (
+   895→          <div key={`week-${weekIdx}`} className="flex flex-col gap-[2px] flex-1">
+   896→            {Array.from({ length: 7 }, (_, dayIdx) => {
+   897→              const idx = weekIdx * 7 + dayIdx;
+   898→              const level = activityData[idx];
+   899→              return (
+   900→                <motion.div
+   901→                  key={`cell-${idx}`}
+   902→                  initial={{ scale: 0, opacity: 0 }}
+   903→                  animate={{ scale: 1, opacity: 1 }}
+   904→                  transition={{ delay: 0.6 + idx * 0.005, duration: 0.15 }}
+   905→                  whileHover={{ scale: 1.5, zIndex: 10 }}
+   906→                  className={cn(
+   907→                    'h-[10px] rounded-[2px] transition-colors cursor-pointer',
+   908→                    getColor(level)
+   909→                  )}
+   910→                  title={`Активность: ${level > 0 ? `уровень ${level}` : 'нет'}`}
+   911→                />
+   912→              );
+   913→            })}
+   914→          </div>
+   915→        ))}
+   916→      </div>
+   917→
+   918→      {/* Legend */}
+   919→      <div className="flex items-center justify-between mt-2.5">
+   920→        <div className="flex items-center gap-1">
+   921→          <span className="text-[8px] text-muted-foreground/50">Меньше</span>
+   922→          {[0, 1, 2, 3, 4].map(level => (
+   923→            <div key={`legend-${level}`} className={cn('size-[8px] rounded-[1px]', getColor(level))} />
+   924→          ))}
+   925→          <span className="text-[8px] text-muted-foreground/50">Больше</span>
+   926→        </div>
+   927→      </div>
+   928→
+   929→      {/* Stats summary */}
+   930→      <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-border/50">
+   931→        <motion.div
+   932→          whileHover={{ scale: 1.05 }}
+   933→          className="text-center p-1.5 rounded-lg bg-muted/20"
+   934→        >
+   935→          <p className="text-sm font-bold text-[#6C5CE7]">{totalActive}</p>
+   936→          <p className="text-[9px] text-muted-foreground">активных дней</p>
+   937→        </motion.div>
+   938→        <motion.div
+   939→          whileHover={{ scale: 1.05 }}
+   940→          className="text-center p-1.5 rounded-lg bg-muted/20"
+   941→        >
+   942→          <p className="text-sm font-bold text-orange-500">{streak}</p>
+   943→          <p className="text-[9px] text-muted-foreground">серия дней</p>
+   944→        </motion.div>
+   945→        <motion.div
+   946→          whileHover={{ scale: 1.05 }}
+   947→          className="text-center p-1.5 rounded-lg bg-muted/20"
+   948→        >
+   949→          <p className="text-sm font-bold">{totalPosts}</p>
+   950→          <p className="text-[9px] text-muted-foreground">постов за 12 недель</p>
+   951→        </motion.div>
+   952→      </div>
+   953→    </motion.div>
+   954→  );
+   955→}
+   956→
+   957→// ============================================
+   958→// 6. Achievements Section
+   959→// ============================================
+   960→
+   961→function AchievementsSection() {
+   962→  const [showAll, setShowAll] = useState(false);
+   963→  const displayAchievements = showAll ? ACHIEVEMENTS : ACHIEVEMENTS.slice(0, 4);
+   964→
+   965→  return (
+   966→    <motion.div
+   967→      initial={{ opacity: 0, y: 10 }}
+   968→      animate={{ opacity: 1, y: 0 }}
+   969→      transition={{ duration: 0.4, delay: 0.6 }}
+   970→      className="tochka-card p-4"
+   971→    >
+   972→      <div className="flex items-center justify-between mb-3">
+   973→        <div className="flex items-center gap-2">
+   974→          <Trophy className="size-4 text-[#f59e0b]" />
+   975→          <h3 className="text-sm font-bold">Мои достижения</h3>
+   976→        </div>
+   977→        <span className="text-[11px] text-muted-foreground">{ACHIEVEMENTS.length} в прогрессе</span>
+   978→      </div>
+   979→
+   980→      <div className="grid grid-cols-2 gap-2">
+   981→        {displayAchievements.map((ach, idx) => {
+   982→          const AchIcon = ach.icon;
+   983→          return (
+   984→            <motion.div
+   985→              key={ach.id}
+   986→              initial={{ opacity: 0, scale: 0.9 }}
+   987→              animate={{ opacity: 1, scale: 1 }}
+   988→              transition={{ delay: 0.6 + idx * 0.06, type: 'spring', stiffness: 300, damping: 25 }}
+   989→              whileHover={{ scale: 1.03, y: -2 }}
+   990→              className="relative p-3 rounded-xl bg-muted/20 border border-border/30 overflow-hidden group cursor-pointer"
+   991→            >
+   992→              {/* Background accent */}
+   993→              <div
+   994→                className="absolute top-0 right-0 w-16 h-16 rounded-full opacity-[0.06] group-hover:opacity-[0.12] transition-opacity"
+   995→                style={{
+   996→                  background: ach.color,
+   997→                  transform: 'translate(30%, -40%)',
+   998→                }}
+   999→              />
+  1000→
+  1001→              <div className="relative">
+  1002→                <div className="flex items-center gap-2 mb-2">
+  1003→                  <div
+  1004→                    className="w-7 h-7 rounded-lg flex items-center justify-center"
+  1005→                    style={{ background: `${ach.color}15` }}
+  1006→                  >
+  1007→                    <AchIcon className="w-3.5 h-3.5" style={{ color: ach.color }} />
+  1008→                  </div>
+  1009→                  <div className="flex-1 min-w-0">
+  1010→                    <p className="text-[11px] font-semibold truncate">{ach.title}</p>
+  1011→                  </div>
+  1012→                </div>
+  1013→
+  1014→                <p className="text-[9px] text-muted-foreground mb-2 leading-tight">{ach.description}</p>
+  1015→
+  1016→                {/* Progress bar */}
+  1017→                <div className="relative h-1.5 w-full rounded-full bg-muted/50 overflow-hidden">
+  1018→                  <motion.div
+  1019→                    className="absolute inset-y-0 left-0 rounded-full"
+  1020→                    style={{ background: `linear-gradient(90deg, ${ach.color}, ${ach.color}aa)` }}
+  1021→                    initial={{ width: 0 }}
+  1022→                    animate={{ width: `${ach.progress * 100}%` }}
+  1023→                    transition={{ duration: 1, delay: 0.8 + idx * 0.1, ease: [0.34, 1.56, 0.64, 1] }}
+  1024→                  />
+  1025→                </div>
+  1026→
+  1027→                <div className="flex items-center justify-between mt-1">
+  1028→                  <span className="text-[9px] text-muted-foreground">{ach.current}/{ach.max}</span>
+  1029→                  <span className="text-[9px] font-medium" style={{ color: ach.color }}>
+  1030→                    {Math.round(ach.progress * 100)}%
+  1031→                  </span>
+  1032→                </div>
+  1033→              </div>
+  1034→            </motion.div>
+  1035→          );
+  1036→        })}
+  1037→      </div>
+  1038→
+  1039→      {ACHIEVEMENTS.length > 4 && (
+  1040→        <motion.button
+  1041→          onClick={() => setShowAll(!showAll)}
+  1042→          className="mt-3 flex items-center justify-center gap-1 text-[11px] text-[#6C5CE7] font-medium w-full py-1.5 rounded-lg hover:bg-[#6C5CE7]/5 transition-colors"
+  1043→          whileHover={{ scale: 1.02 }}
+  1044→          whileTap={{ scale: 0.98 }}
+  1045→        >
+  1046→          {showAll ? 'Свернуть' : 'Показать все'}
+  1047→          <motion.div
+  1048→            animate={{ rotate: showAll ? 180 : 0 }}
+  1049→            transition={{ duration: 0.2 }}
+  1050→          >
+  1051→            <ChevronRight className="w-3 h-3" />
+  1052→          </motion.div>
+  1053→        </motion.button>
+  1054→      )}
+  1055→    </motion.div>
+  1056→  );
+  1057→}
+  1058→
+  1059→// ============================================
+  1060→// 7. Recent Activity Section
+  1061→// ============================================
+  1062→
+  1063→function RecentActivitySection() {
+  1064→  return (
+  1065→    <motion.div
+  1066→      initial={{ opacity: 0, y: 10 }}
+  1067→      animate={{ opacity: 1, y: 0 }}
+  1068→      transition={{ duration: 0.4, delay: 0.65 }}
+  1069→      className="tochka-card p-4"
+  1070→    >
+  1071→      <div className="flex items-center justify-between mb-3">
+  1072→        <div className="flex items-center gap-2">
+  1073→          <Clock className="size-4 text-[#6C5CE7]" />
+  1074→          <h3 className="text-sm font-bold">Последняя активность</h3>
+  1075→        </div>
+  1076→        <motion.button
+  1077→          whileHover={{ x: 2 }}
+  1078→          className="text-[11px] text-[#6C5CE7] font-medium flex items-center gap-0.5"
+  1079→        >
+  1080→          Все
+  1081→          <ChevronRight className="w-3 h-3" />
+  1082→        </motion.button>
+  1083→      </div>
+  1084→
+  1085→      <div className="relative">
+  1086→        {/* Timeline line */}
+  1087→        <div className="absolute left-[13px] top-2 bottom-2 w-[1.5px] bg-gradient-to-b from-[#6C5CE7]/30 via-[#6C5CE7]/15 to-transparent" />
+  1088→
+  1089→        <div className="space-y-1">
+  1090→          {RECENT_ACTIVITIES.map((activity, idx) => {
+  1091→            const ActivityIcon = activity.icon;
+  1092→            return (
+  1093→              <motion.div
+  1094→                key={activity.id}
+  1095→                initial={{ opacity: 0, x: -10 }}
+  1096→                animate={{ opacity: 1, x: 0 }}
+  1097→                transition={{ delay: 0.7 + idx * 0.06, duration: 0.3 }}
+  1098→                className="flex items-start gap-3 relative py-1.5 group"
+  1099→              >
+  1100→                {/* Timeline dot */}
+  1101→                <div className="relative shrink-0 mt-0.5">
+  1102→                  <div
+  1103→                    className="w-[27px] h-[27px] rounded-full flex items-center justify-center border z-10 relative"
+  1104→                    style={{
+  1105→                      background: `${activity.color}10`,
+  1106→                      borderColor: `${activity.color}30`,
+  1107→                    }}
+  1108→                  >
+  1109→                    <ActivityIcon className="w-3 h-3" style={{ color: activity.color }} />
+  1110→                  </div>
+  1111→                </div>
+  1112→
+  1113→                {/* Content */}
+  1114→                <div className="flex-1 min-w-0">
+  1115→                  <p className="text-[12px] leading-tight group-hover:text-foreground transition-colors">
+  1116→                    {activity.text}
+  1117→                  </p>
+  1118→                  <p className="text-[10px] text-muted-foreground mt-0.5">{activity.time}</p>
+  1119→                </div>
+  1120→              </motion.div>
+  1121→            );
+  1122→          })}
+  1123→        </div>
+  1124→      </div>
+  1125→    </motion.div>
+  1126→  );
+  1127→}
+  1128→
+  1129→// ============================================
+  1130→// Quick Stats Dashboard
+  1131→// ============================================
+  1132→
+  1133→function QuickStatsDashboard() {
+  1134→  const stats = [
+  1135→    { icon: Eye, label: 'Просмотры', value: '24.5K', trend: '+12%', color: '#6C5CE7' },
+  1136→    { icon: Heart, label: 'Реакции', value: '3.2K', trend: '+8%', color: '#ef4444' },
+  1137→    { icon: TrendingUp, label: 'Охват', value: '18.7K', trend: '+23%', color: '#10b981' },
+  1138→    { icon: BarChart3, label: 'Вовлечённость', value: '4.8%', trend: '+2%', color: '#f59e0b' },
+  1139→  ];
+  1140→
+  1141→  return (
+  1142→    <motion.div
+  1143→      initial={{ opacity: 0, y: 10 }}
+  1144→      animate={{ opacity: 1, y: 0 }}
+  1145→      transition={{ duration: 0.4, delay: 0.7 }}
+  1146→      className="tochka-card p-4"
+  1147→    >
+  1148→      <div className="flex items-center gap-2 mb-3">
+  1149→        <Zap className="size-4 text-[#6C5CE7]" />
+  1150→        <h3 className="text-sm font-bold">Статистика за месяц</h3>
+  1151→      </div>
+  1152→
+  1153→      <div className="grid grid-cols-2 gap-2">
+  1154→        {stats.map((stat, idx) => (
+  1155→          <motion.div
+  1156→            key={`stat-${idx}`}
+  1157→            initial={{ opacity: 0, scale: 0.9 }}
+  1158→            animate={{ opacity: 1, scale: 1 }}
+  1159→            transition={{ delay: 0.7 + idx * 0.05 }}
+  1160→            whileHover={{ scale: 1.03, y: -2 }}
+  1161→            className="relative p-3 rounded-xl bg-muted/20 border border-border/30 overflow-hidden group cursor-pointer"
+  1162→          >
+  1163→            {/* Subtle background decoration */}
+  1164→            <div
+  1165→              className="absolute top-0 right-0 w-14 h-14 rounded-full opacity-[0.06] group-hover:opacity-[0.12] transition-opacity"
+  1166→              style={{ background: stat.color, transform: 'translate(30%, -30%)' }}
+  1167→            />
+  1168→            <div className="relative">
+  1169→              <div className="flex items-center justify-between mb-1.5">
+  1170→                <stat.icon className="size-4" style={{ color: stat.color }} />
+  1171→                <span className="text-[10px] font-medium text-green-500 bg-green-500/10 px-1.5 py-0.5 rounded-full">
+  1172→                  {stat.trend}
+  1173→                </span>
+  1174→              </div>
+  1175→              <p className="text-lg font-bold">{stat.value}</p>
+  1176→              <p className="text-[10px] text-muted-foreground">{stat.label}</p>
+  1177→            </div>
+  1178→          </motion.div>
+  1179→        ))}
+  1180→      </div>
+  1181→
+  1182→      {/* Mini bar chart */}
+  1183→      <div className="mt-3 pt-3 border-t border-border/50">
+  1184→        <div className="flex items-center gap-2 mb-2">
+  1185→          <Award className="size-3 text-[#6C5CE7]" />
+  1186→          <span className="text-[11px] font-medium text-muted-foreground">Активность по дням</span>
+  1187→        </div>
+  1188→        <div className="flex items-end gap-[2px] h-10">
+  1189→          {[35, 52, 78, 45, 90, 65, 40, 85, 72, 55, 68, 92, 48, 60, 75, 88, 42, 70, 55, 82, 95, 63, 50, 78, 86, 58, 72, 45, 68, 80].map((val, i) => (
+  1190→            <motion.div
+  1191→              key={`bar-${i}`}
+  1192→              initial={{ height: 0 }}
+  1193→              animate={{ height: `${(val / 100) * 100}%` }}
+  1194→              transition={{ delay: 0.8 + i * 0.015, duration: 0.3 }}
+  1195→              className="flex-1 rounded-t-sm min-w-[2px]"
+  1196→              style={{
+  1197→                background: val > 80 ? '#6C5CE7' : val > 50 ? 'rgba(108, 92, 231, 0.5)' : 'rgba(108, 92, 231, 0.2)',
+  1198→              }}
+  1199→            />
+  1200→          ))}
+  1201→        </div>
+  1202→      </div>
+  1203→    </motion.div>
+  1204→  );
+  1205→}
+  1206→
+  1207→// ============================================
+  1208→// Favorites Section (new tab content)
+  1209→// ============================================
+  1210→
+  1211→function FavoritesSection() {
+  1212→  const favItems = [
+  1213→    { type: 'post', title: 'Закат в Москве', color: 'from-amber-500/30 to-orange-600/30', icon: ImageIcon },
+  1214→    { type: 'clip', title: 'Влог: день из жизни', color: 'from-rose-500/30 to-pink-600/30', icon: Film },
+  1215→    { type: 'post', title: 'Фотосессия', color: 'from-violet-500/30 to-purple-600/30', icon: ImageIcon },
+  1216→    { type: 'audio', title: 'Любимый трек', color: 'from-emerald-500/30 to-teal-600/30', icon: Music },
+  1217→    { type: 'clip', title: 'Обзор приложения', color: 'from-sky-500/30 to-blue-600/30', icon: Film },
+  1218→    { type: 'post', title: 'Путешествие', color: 'from-fuchsia-500/30 to-pink-600/30', icon: ImageIcon },
+  1219→  ];
+  1220→
+  1221→  return (
+  1222→    <div className="grid grid-cols-3 gap-1.5">
+  1223→      {favItems.map((item, i) => {
+  1224→        const ItemIcon = item.icon;
+  1225→        return (
+  1226→          <motion.div
+  1227→            key={`fav-${i}`}
+  1228→            whileHover={{ scale: 1.03 }}
+  1229→            whileTap={{ scale: 0.97 }}
+  1230→            className={`aspect-square rounded-lg bg-gradient-to-br ${item.color} flex items-center justify-center cursor-pointer relative overflow-hidden`}
+  1231→          >
+  1232→            <ItemIcon className="w-5 h-5 text-white/40" />
+  1233→            <div className="absolute top-1 right-1">
+  1234→              <Bookmark className="w-3 h-3 text-white/60 fill-white/60" />
+  1235→            </div>
+  1236→            <div className="absolute bottom-1 left-1 right-1">
+  1237→              <p className="text-[8px] text-white/80 truncate">{item.title}</p>
+  1238→            </div>
+  1239→          </motion.div>
+  1240→        );
+  1241→      })}
+  1242→    </div>
+  1243→  );
+  1244→}
+  1245→
+  1246→// ============================================
+  1247→// Tab Content Components
+  1248→// ============================================
+  1249→
+  1250→function PostsGrid() {
+  1251→  const postColors = [
+  1252→    'from-violet-500/30 to-purple-600/30',
+  1253→    'from-rose-500/30 to-pink-600/30',
+  1254→    'from-amber-500/30 to-orange-600/30',
+  1255→    'from-emerald-500/30 to-teal-600/30',
+  1256→    'from-sky-500/30 to-blue-600/30',
+  1257→    'from-fuchsia-500/30 to-pink-600/30',
+  1258→    'from-lime-500/30 to-green-600/30',
+  1259→    'from-cyan-500/30 to-teal-600/30',
+  1260→    'from-red-500/30 to-rose-600/30',
+  1261→  ];
+  1262→
+  1263→  return (
+  1264→    <div className="grid grid-cols-3 gap-1.5">
+  1265→      {postColors.map((color, i) => (
+  1266→        <motion.div
+  1267→          key={`post-grid-${i}`}
+  1268→          whileHover={{ scale: 1.05 }}
+  1269→          whileTap={{ scale: 0.95 }}
+  1270→          className={`aspect-square rounded-lg bg-gradient-to-br ${color} flex items-center justify-center cursor-pointer relative overflow-hidden`}
+  1271→        >
+  1272→          <Grid3X3 className="w-5 h-5 text-white/40" />
+  1273→          {i === 0 && (
+  1274→            <div className="absolute bottom-1 left-1 flex items-center gap-0.5 text-[9px] text-white/70 bg-black/30 px-1 rounded">
+  1275→              <Grid3X3 className="w-2.5 h-2.5" />2
+  1276→            </div>
+  1277→          )}
+  1278→          {i === 3 && (
+  1279→            <div className="absolute bottom-1 left-1 flex items-center gap-0.5 text-[9px] text-white/70 bg-black/30 px-1 rounded">
+  1280→              <Heart className="w-2.5 h-2.5" />48
+  1281→            </div>
+  1282→          )}
+  1283→        </motion.div>
+  1284→      ))}
+  1285→    </div>
+  1286→  );
+  1287→}
+  1288→
+  1289→function ClipsGrid() {
+  1290→  const clipColors = [
+  1291→    'from-rose-500/40 to-red-600/40',
+  1292→    'from-violet-500/40 to-purple-600/40',
+  1293→    'from-amber-500/40 to-yellow-600/40',
+  1294→    'from-emerald-500/40 to-green-600/40',
+  1295→    'from-sky-500/40 to-cyan-600/40',
+  1296→    'from-fuchsia-500/40 to-pink-600/40',
+  1297→  ];
+  1298→
+  1299→  return (
+  1300→    <div className="grid grid-cols-3 gap-1.5">
+  1301→      {clipColors.map((color, i) => (
+  1302→        <motion.div
+  1303→          key={`clip-grid-${i}`}
+  1304→          whileHover={{ scale: 1.05 }}
+  1305→          whileTap={{ scale: 0.95 }}
+  1306→          className={`aspect-[3/4] rounded-lg bg-gradient-to-br ${color} flex items-center justify-center cursor-pointer relative overflow-hidden`}
+  1307→        >
+  1308→          <motion.div
+  1309→            whileHover={{ scale: 1.1 }}
+  1310→            className="w-8 h-8 rounded-full bg-black/30 flex items-center justify-center backdrop-blur-sm"
+  1311→          >
+  1312→            <Play className="w-4 h-4 text-white fill-white" />
+  1313→          </motion.div>
+  1314→          <div className="absolute bottom-1 left-1 text-[9px] text-white/70 bg-black/30 px-1 rounded">
+  1315→            0:{15 + i * 8}
+  1316→          </div>
+  1317→          <div className="absolute top-1 right-1 text-[9px] text-white/70 bg-black/30 px-1 rounded flex items-center gap-0.5">
+  1318→            <Eye className="w-2.5 h-2.5" />{1.2 + i * 0.5}K
+  1319→          </div>
+  1320→        </motion.div>
+  1321→      ))}
+  1322→    </div>
+  1323→  );
+  1324→}
+  1325→
+  1326→function AudioList() {
+  1327→  const [playingId, setPlayingId] = useState<string | null>(null);
+  1328→
+  1329→  return (
+  1330→    <div className="space-y-1.5">
+  1331→      {audioTracks.slice(0, 5).map((track) => (
+  1332→        <motion.div
+  1333→          key={track.id}
+  1334→          whileHover={{ x: 4, backgroundColor: 'rgba(108, 92, 231, 0.05)' }}
+  1335→          className="flex items-center gap-3 p-2.5 rounded-xl cursor-pointer transition-all border border-transparent hover:border-[#6C5CE7]/20"
+  1336→          onClick={() => setPlayingId(playingId === track.id ? null : track.id)}
+  1337→        >
+  1338→          <motion.div
+  1339→            whileHover={{ scale: 1.1 }}
+  1340→            whileTap={{ scale: 0.9 }}
+  1341→            className="w-10 h-10 rounded-lg bg-[#6C5CE7]/10 flex items-center justify-center shrink-0"
+  1342→          >
+  1343→            {playingId === track.id ? (
+  1344→              <Pause className="w-4 h-4 text-[#6C5CE7]" />
+  1345→            ) : (
+  1346→              <Play className="w-4 h-4 text-[#6C5CE7] fill-[#6C5CE7]" />
+  1347→            )}
+  1348→          </motion.div>
+  1349→          <div className="flex-1 min-w-0">
+  1350→            <p className="text-sm font-medium truncate">{track.title}</p>
+  1351→            <p className="text-xs text-muted-foreground truncate">{track.author}</p>
+  1352→          </div>
+  1353→          <span className="text-[11px] text-muted-foreground shrink-0">
+  1354→            {formatDuration(track.duration)}
+  1355→          </span>
+  1356→        </motion.div>
+  1357→      ))}
+  1358→    </div>
+  1359→  );
+  1360→}
+  1361→
+  1362→// ============================================
+  1363→// About Section (kept from original for dialog)
+  1364→// ============================================
+  1365→
+  1366→function AboutSection() {
+  1367→  const { currentUser, setQRProfileOpen, setFriendsOpen, isMinor } = useAppStore();
+  1368→  const userData = users.find((u) => u.id === currentUser.id);
+  1369→  const [editOpen, setEditOpen] = useState(false);
+  1370→  const [editName, setEditName] = useState(currentUser.name);
+  1371→  const [editBio, setEditBio] = useState(userData?.bio || '');
+  1372→
+  1373→  return (
+  1374→    <div className="space-y-4">
+  1375→      {/* Bio */}
+  1376→      <div>
+  1377→        <h3 className="text-sm font-semibold mb-1">О себе</h3>
+  1378→        <p className="text-sm text-muted-foreground">{userData?.bio || currentUser.name}</p>
+  1379→      </div>
+  1380→
+  1381→      {/* Interests */}
+  1382→      <div>
+  1383→        <h3 className="text-sm font-semibold mb-2">Интересы</h3>
+  1384→        <div className="flex flex-wrap gap-1.5">
+  1385→          {(userData?.interests || ['контент', 'фото']).map((interest, intIdx) => (
+  1386→            <span
+  1387→              key={`interest-${intIdx}-${interest}`}
+  1388→              className="px-2.5 py-1 rounded-full text-xs bg-[#6C5CE7]/10 text-[#6C5CE7] font-medium"
+  1389→            >
+  1390→              {interest}
+  1391→            </span>
+  1392→          ))}
+  1393→        </div>
+  1394→      </div>
+  1395→
+  1396→      {/* Links */}
+  1397→      <div>
+  1398→        <h3 className="text-sm font-semibold mb-2">Ссылки</h3>
+  1399→        <div className="space-y-1.5">
+  1400→          {['t.me/alexey_p', 'instagram.com/alexey_p', 'youtube.com/@alexey'].map((link, linkIdx) => (
+  1401→            <div
+  1402→              key={`link-${linkIdx}-${link}`}
+  1403→              className="flex items-center gap-2 text-sm text-[#6C5CE7] cursor-pointer hover:underline"
+  1404→            >
+  1405→              <ExternalLink className="w-3.5 h-3.5" />
+  1406→              {link}
+  1407→            </div>
+  1408→          ))}
+  1409→        </div>
+  1410→      </div>
+  1411→
+  1412→      {/* Edit Profile Button with Dialog */}
+  1413→      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+  1414→        <DialogTrigger asChild>
+  1415→          <Button variant="outline" className="w-full mt-2 hover:bg-[#6C5CE7]/5 hover:border-[#6C5CE7]/30 transition-all">
+  1416→            <Edit3 className="w-4 h-4" />
+  1417→            Редактировать профиль
+  1418→          </Button>
+  1419→        </DialogTrigger>
+  1420→        <DialogContent className="sm:max-w-[400px]">
+  1421→          <DialogHeader>
+  1422→            <DialogTitle>Редактировать профиль</DialogTitle>
+  1423→          </DialogHeader>
+  1424→          <div className="space-y-4 py-2">
+  1425→            {/* Avatar edit */}
+  1426→            <div className="flex items-center gap-3">
+  1427→              <Avatar className="w-16 h-16">
+  1428→                <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+  1429→                <AvatarFallback>{currentUser.name[0]}</AvatarFallback>
+  1430→              </Avatar>
+  1431→              <Button variant="outline" size="sm" className="text-xs">
+  1432→                Изменить фото
+  1433→              </Button>
+  1434→            </div>
+  1435→
+  1436→            {/* Name */}
+  1437→            <div className="space-y-1.5">
+  1438→              <Label htmlFor="edit-name" className="text-xs font-medium">Имя</Label>
+  1439→              <Input
+  1440→                id="edit-name"
+  1441→                value={editName}
+  1442→                onChange={(e) => setEditName(e.target.value)}
+  1443→                className="h-9 text-sm"
+  1444→              />
+  1445→            </div>
+  1446→
+  1447→            {/* Bio */}
+  1448→            <div className="space-y-1.5">
+  1449→              <Label htmlFor="edit-bio" className="text-xs font-medium">О себе</Label>
+  1450→              <Input
+  1451→                id="edit-bio"
+  1452→                value={editBio}
+  1453→                onChange={(e) => setEditBio(e.target.value)}
+  1454→                className="h-9 text-sm"
+  1455→              />
+  1456→            </div>
+  1457→
+  1458→            {/* Save button */}
+  1459→            <Button
+  1460→              className="w-full bg-[#6C5CE7] hover:bg-[#6C5CE7]/90"
+  1461→              onClick={() => setEditOpen(false)}
+  1462→            >
+  1463→              Сохранить
+  1464→            </Button>
+  1465→          </div>
+  1466→        </DialogContent>
+  1467→      </Dialog>
+  1468→    </div>
+  1469→  );
+  1470→}
+  1471→

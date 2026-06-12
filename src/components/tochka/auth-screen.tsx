@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAppStore, type AuthState } from '@/stores/app-store'
+import { authApi } from '@/lib/api'
 import { ArrowLeft, Camera, Check, Shield, Calendar, AlertCircle, Loader2, Lock } from 'lucide-react'
 
 /* ────────────────────────── helpers ────────────────────────── */
@@ -309,15 +310,19 @@ function ParentalConsentScreen({ onBack, onApproved }: { onBack: () => void; onA
   const [parentPhone, setParentPhone] = useState('')
   const [consentStatus, setConsentStatus] = useState<'idle' | 'pending' | 'approved'>('idle')
 
-  const handleSendRequest = () => {
+  const handleSendRequest = async () => {
     if (parentPhone.replace(/\D/g, '').length < 10) return
     setConsentStatus('pending')
     // Mock: automatically approve after 2 seconds
-    setTimeout(() => {
+    setTimeout(async () => {
       setConsentStatus('approved')
-      setTimeout(() => {
+      setTimeout(async () => {
         onApproved()
-        setAuthState('authenticated')
+        try {
+          await useAppStore.getState().loginUser('user-1')
+        } catch {
+          setAuthState('authenticated')
+        }
       }, 800)
     }, 2000)
   }
@@ -502,10 +507,27 @@ function ProfileCreationScreen({ onBack, onNavigate }: { onBack: () => void; onN
       return
     }
 
-    // Adult: proceed normally
+    // Adult: register via API then proceed
     setIsMinor(false)
+    handleRegister()
+  }
+
+  const handleRegister = async () => {
+    try {
+      const result = await authApi.register({
+        phone: useAppStore.getState().phoneNumber,
+        username: nickname,
+        name: name || nickname,
+        dateOfBirth,
+      })
+      if (result.user?.id) {
+        await useAppStore.getState().loginUser(result.user.id)
+      }
+    } catch {
+      // Fallback: register as user-1 for demo
+      await useAppStore.getState().loginUser('user-1')
+    }
     onNavigate()
-    setAuthState('authenticated')
   }
 
   // Age blocked screen
@@ -732,7 +754,7 @@ export function AuthScreen() {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[200] flex flex-col items-center bg-background"
+      className="fixed inset-0 z-[300] flex flex-col items-center bg-background"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -767,8 +789,23 @@ export function AuthScreen() {
 
       {/* Skip button for demo/testing */}
       <button
-        onClick={() => setAuthState('authenticated')}
-        className="absolute bottom-8 right-4 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+        onClick={async () => {
+          try {
+            // Try to login as the first user from the API
+            const res = await fetch('/api/users?limit=1')
+            if (res.ok) {
+              const data = await res.json()
+              const users = data.users || data
+              if (Array.isArray(users) && users.length > 0) {
+                await useAppStore.getState().loginUser(users[0].id)
+                return
+              }
+            }
+          } catch { /* ignore */ }
+          // Fallback: just set auth state
+          setAuthState('authenticated')
+        }}
+        className="absolute bottom-8 right-4 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors z-[310] bg-background/80 backdrop-blur-sm px-3 py-2 rounded-lg"
       >
         Пропустить →
       </button>

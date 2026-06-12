@@ -6,6 +6,8 @@ import { useAppStore } from '@/stores/app-store'
 import { useKeyboardShortcuts } from '@/hooks/use-keyboard-shortcuts'
 import { SideMenu } from '@/components/tochka/side-menu'
 import { DesktopSidebar } from '@/components/tochka/desktop-sidebar'
+import { DesktopHeader } from '@/components/tochka/desktop-header'
+import { DesktopRightPanel } from '@/components/tochka/desktop-right-panel'
 import { AppHeader } from '@/components/tochka/app-header'
 import { BottomTabBar } from '@/components/tochka/bottom-tab-bar'
 import { AudioMiniPlayer } from '@/components/tochka/audio-mini-player'
@@ -135,7 +137,7 @@ function SplashScreen() {
 }
 
 export default function Home() {
-  const { activeTab, audioPlayerOpen, storyViewerOpen, authState } = useAppStore()
+  const { activeTab, audioPlayerOpen, storyViewerOpen, authState, currentUserId, loginUser, activeChatId, rightPanelOpen } = useAppStore()
   const [showSplash, setShowSplash] = useState(true)
 
   // Initialize keyboard shortcuts for desktop
@@ -148,14 +150,20 @@ export default function Home() {
     return () => clearTimeout(timer)
   }, [])
 
-  // After splash, transition to auth if not authenticated
+  // After splash, restore session or transition to auth
   useEffect(() => {
-    if (!showSplash && authState === 'unauthenticated') {
-      useAppStore.getState().setAuthState('phone')
+    if (!showSplash) {
+      if (currentUserId && authState !== 'authenticated') {
+        // Try to restore session from localStorage
+        loginUser(currentUserId)
+      } else if (authState === 'unauthenticated') {
+        useAppStore.getState().setAuthState('phone')
+      }
     }
-  }, [showSplash, authState])
+  }, [showSplash, authState, currentUserId, loginUser])
 
-  const bottomPadding = audioPlayerOpen ? 120 : 64
+  // Bottom padding for mobile: 80px when tab bar is visible, more when audio player is open
+  const mobileBottomPadding = audioPlayerOpen ? 140 : 80
 
   return (
     <div className="min-h-screen flex bg-background ambient-gradient">
@@ -169,13 +177,15 @@ export default function Home() {
         {!showSplash && authState !== 'authenticated' && <AuthScreen />}
       </AnimatePresence>
 
+      {/* ===== OVERLAYS (rendered globally, work on both mobile & desktop) ===== */}
+
       {/* Side Menu */}
       <SideMenu />
 
-      {/* Create Content Modal (overlay, always mounted) */}
+      {/* Create Content Modal */}
       <CreateContentScreen />
 
-      {/* Creative Studio Modal (overlay, always mounted) */}
+      {/* Creative Studio Modal */}
       <CreativeStudio />
 
       {/* Search Overlay */}
@@ -208,111 +218,122 @@ export default function Home() {
       {/* Post Detail Overlay */}
       <PostDetail />
 
-      {/* Story Viewer (full-screen overlay) */}
+      {/* Story Viewer */}
       <StoryViewer key={storyViewerOpen ? 'open' : 'closed'} />
 
-      {/* User Profile View (full-screen overlay) */}
+      {/* User Profile View */}
       <UserProfileView />
 
-      {/* Settings Screen (full-screen overlay) */}
+      {/* Settings Screen */}
       <SettingsScreen />
 
-      {/* Events Screen (full-screen overlay) */}
+      {/* Events Screen */}
       <EventsScreen />
 
-      {/* Achievements Screen (full-screen overlay) */}
+      {/* Achievements Screen */}
       <AchievementsScreen />
 
-      {/* Trending Screen (full-screen overlay) */}
+      {/* Trending Screen */}
       <TrendingScreen />
 
-      {/* Daily Check-in Screen (full-screen overlay) */}
+      {/* Daily Check-in Screen */}
       <DailyCheckInScreen />
 
-      {/* Bookmarks Screen (full-screen overlay) */}
+      {/* Bookmarks Screen */}
       <BookmarksScreen />
 
-      {/* Friends Screen (full-screen overlay) */}
+      {/* Friends Screen */}
       <FriendsScreen />
 
-      {/* QR Profile Screen (modal overlay) */}
+      {/* QR Profile Screen */}
       <QRProfileScreen />
 
-      {/* Game Center (full-screen overlay) */}
+      {/* Game Center */}
       <GameCenter />
 
-      {/* Mood Status (full-screen overlay) */}
+      {/* Mood Status */}
       <MoodStatus />
 
-      {/* Discover Screen (full-screen overlay) */}
+      {/* Discover Screen */}
       <DiscoverScreen />
 
-      {/* AI Assistant (full-screen overlay) */}
+      {/* AI Assistant */}
       <AIAssistant />
 
-      {/* Beacon Screen (full-screen overlay) */}
+      {/* Beacon Screen */}
       <BeaconScreen />
 
-      {/* Communities Screen (full-screen overlay) */}
+      {/* Communities Screen */}
       <CommunitiesScreen />
 
-      {/* Subscriptions Screen (full-screen overlay) */}
+      {/* Subscriptions Screen */}
       <SubscriptionsScreen />
 
-      {/* Mentorship Screen (full-screen overlay) */}
+      {/* Mentorship Screen */}
       <MentorshipScreen />
 
-      {/* District Feed Screen (full-screen overlay) */}
+      {/* District Feed Screen */}
       <DistrictFeedScreen />
 
-      {/* Video Player (full-screen overlay) */}
+      {/* Video Player */}
       <VideoPlayer />
 
-      {/* Playlist View (full-screen overlay) */}
+      {/* Playlist View */}
       <PlaylistView />
 
-      {/* Video Upload (full-screen overlay) */}
+      {/* Video Upload */}
       <VideoUpload />
 
-      {/* User Subscriptions (full-screen overlay) */}
+      {/* User Subscriptions */}
       <UserSubscriptions />
 
-      {/* Onboarding Screen (full-screen overlay, shown on first visit) */}
+      {/* Onboarding Screen */}
       <OnboardingScreen />
 
-      {/* Parental Control Screen (full-screen overlay) */}
+      {/* Parental Control Screen */}
       <ParentalControlScreen />
+
+      {/* ===== LAYOUT: Desktop Sidebar | Main Content | Right Panel ===== */}
 
       {/* Desktop Sidebar — visible on md+ (>= 768px) */}
       <DesktopSidebar />
 
-      {/* Mobile + Desktop Main Area */}
+      {/* Main Content Area (mobile + desktop) */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Network Status Banner (below header, above content) */}
+        {/* Network Status Banner */}
         <NetworkStatus />
 
-        {/* App Header - shown on Home tab (mobile only, desktop has sidebar) */}
+        {/* Desktop Header — shown on desktop (md+), at top of main content */}
+        <div className="hidden md:block">
+          <DesktopHeader />
+        </div>
+
+        {/* Mobile App Header — shown on mobile only, for Home tab */}
         <div className="md:hidden">
           {activeTab === 'home' && <AppHeader />}
         </div>
 
-        {/* Main Content Area */}
+        {/* Main Content */}
         <main
           className="flex-1 md:pb-0"
-          style={{ paddingBottom: bottomPadding }}
+          style={{ paddingBottom: mobileBottomPadding }}
         >
           {activeTab === 'home' && <HomeFeed />}
           {activeTab === 'map' && (
-            <div className="h-[calc(100vh-64px)] md:h-screen">
+            <div className="h-[calc(100vh-80px)] md:h-[calc(100vh-56px)]">
               <MapScreen />
             </div>
           )}
           {activeTab === 'messages' && (
-            <div className="h-[calc(100vh-64px)] md:h-screen">
+            <div className="h-[calc(100vh-80px)] md:h-[calc(100vh-56px)]">
               <MessagesScreen />
             </div>
           )}
-          {activeTab === 'profile' && <ProfileScreen />}
+          {activeTab === 'profile' && (
+            <div className="md:h-[calc(100vh-56px)] md:overflow-y-auto">
+              <ProfileScreen />
+            </div>
+          )}
         </main>
 
         {/* Mini Audio Player */}
@@ -321,10 +342,15 @@ export default function Home() {
         {/* Full-Screen Audio Player */}
         <AudioFullPlayer />
 
-        {/* Bottom Tab Bar — hidden on desktop (md+), shown on mobile */}
+        {/* Bottom Tab Bar — mobile only */}
         <div className="md:hidden">
           <BottomTabBar />
         </div>
+      </div>
+
+      {/* Desktop Right Panel — visible on md+ when a chat or profile is open */}
+      <div className="hidden md:block">
+        <DesktopRightPanel />
       </div>
     </div>
   )

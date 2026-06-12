@@ -186,8 +186,8 @@ export function SettingsScreen() {
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false)
   const [showTerms, setShowTerms] = useState(false)
 
-  const kodexColor = getKodexLevelColor(currentUser.kodexLevel)
-  const kodexName = getKodexLevelName(currentUser.kodexLevel)
+  const kodexColor = getKodexLevelColor(currentUser?.kodexLevel ?? 1)
+  const kodexName = getKodexLevelName(currentUser?.kodexLevel ?? 1)
 
   return (
     <AnimatePresence>
@@ -293,9 +293,9 @@ export function SettingsScreen() {
               >
                 <div className="relative shrink-0">
                   <Avatar className="size-14 border-2" style={{ borderColor: kodexColor }}>
-                    <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+                    <AvatarImage src={currentUser?.avatar ?? ''} alt={currentUser?.name ?? ''} />
                     <AvatarFallback>
-                      {currentUser.name.slice(0, 2).toUpperCase()}
+                      {(currentUser?.name ?? '?').slice(0, 2).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   <div className="absolute -bottom-0.5 -right-0.5 size-5 bg-primary rounded-full flex items-center justify-center border-2 border-background">
@@ -304,10 +304,10 @@ export function SettingsScreen() {
                 </div>
                 <div className="flex-1 min-w-0 text-left">
                   <p className="font-semibold text-sm truncate">
-                    {currentUser.name}
+                    {currentUser?.name ?? 'Пользователь'}
                   </p>
                   <p className="text-xs text-muted-foreground truncate">
-                    @{currentUser.username}
+                    @{currentUser?.username ?? 'user'}
                   </p>
                   <div className="flex items-center gap-1.5 mt-1">
                     <Badge
@@ -315,7 +315,7 @@ export function SettingsScreen() {
                       className="text-[10px] px-1.5 py-0"
                       style={{ borderColor: kodexColor, color: kodexColor }}
                     >
-                      Ур. {currentUser.kodexLevel} • {kodexName}
+                      Ур. {currentUser?.kodexLevel ?? 1} • {kodexName}
                     </Badge>
                   </div>
                 </div>
@@ -755,11 +755,11 @@ export function SettingsScreen() {
                       style={{ borderColor: kodexColor }}
                     >
                       <AvatarImage
-                        src={currentUser.avatar}
-                        alt={currentUser.name}
+                        src={currentUser?.avatar ?? ''}
+                        alt={currentUser?.name ?? ''}
                       />
                       <AvatarFallback>
-                        {currentUser.name.slice(0, 2).toUpperCase()}
+                        {(currentUser?.name ?? 'U').slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <button className="absolute bottom-0 right-0 size-7 bg-primary rounded-full flex items-center justify-center border-2 border-background shadow-md">
@@ -778,7 +778,7 @@ export function SettingsScreen() {
                       Имя
                     </label>
                     <div className="h-10 px-3 rounded-md border border-input bg-muted/30 flex items-center text-sm">
-                      {currentUser.name}
+                      {currentUser?.name ?? 'Пользователь'}
                     </div>
                   </div>
 
@@ -787,7 +787,7 @@ export function SettingsScreen() {
                       Имя пользователя
                     </label>
                     <div className="h-10 px-3 rounded-md border border-input bg-muted/30 flex items-center text-sm">
-                      @{currentUser.username}
+                      @{currentUser?.username ?? 'user'}
                     </div>
                   </div>
 
@@ -810,10 +810,10 @@ export function SettingsScreen() {
                         className="text-xs px-2 py-0.5"
                         style={{ borderColor: kodexColor, color: kodexColor }}
                       >
-                        Уровень {currentUser.kodexLevel} • {kodexName}
+                        Уровень {currentUser?.kodexLevel ?? 1} • {kodexName}
                       </Badge>
                       <span className="text-[11px] text-muted-foreground">
-                        ({currentUser.kodexPoints} XP)
+                        ({currentUser?.kodexPoints ?? 0} XP)
                       </span>
                     </div>
                     <p className="text-[11px] text-muted-foreground/60 mt-1">

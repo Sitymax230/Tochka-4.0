@@ -4,7 +4,8 @@ import { useState, useMemo, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Search, X, Clock, TrendingUp, Hash, Users, ShoppingBag, Briefcase, FileText, WifiOff } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
-import { users, posts, shopProducts, vacancies, type User } from '@/lib/mock-data'
+import { users as mockUsers, posts, shopProducts, vacancies, type User } from '@/lib/mock-data'
+import { useUserSearch } from '@/hooks/use-api'
 import { formatPrice, formatNumber, cn } from '@/lib/utils-tochka'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
@@ -74,6 +75,9 @@ export function SearchScreen() {
   const [searchHistory, setSearchHistory] = useState(INITIAL_HISTORY)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  // API search hook
+  const userSearchQuery = useUserSearch(searchQuery)
+
   // Auto-focus input when search opens
   useEffect(() => {
     if (searchOpen) {
@@ -83,13 +87,33 @@ export function SearchScreen() {
     }
   }, [searchOpen, setSearchQuery])
 
-  // Search results
+  // Search results — use API data when available, fallback to local search
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return null
 
     const q = searchQuery.toLowerCase()
 
-    const people = users
+    // Use API search results for people if available
+    const apiUsers = userSearchQuery.data?.users?.length
+      ? userSearchQuery.data.users.map((u): User => ({
+          id: u.id,
+          name: u.name,
+          username: u.username,
+          avatar: u.avatar || '',
+          kodexLevel: u.kodexLevel || 1,
+          kodexLevelName: (u.kodexLevelName as User['kodexLevelName']) || 'Новичок',
+          kodexPoints: u.kodexPoints || 0,
+          badges: u.badges || [],
+          followers: u.followers || 0,
+          following: u.following || 0,
+          bio: u.bio || '',
+          isBeaconActive: u.isBeaconActive || false,
+          interests: u.interests || [],
+        }))
+      : null
+
+    const peopleSource = apiUsers || mockUsers
+    const people = peopleSource
       .filter(
         (u) =>
           u.name.toLowerCase().includes(q) ||
@@ -152,7 +176,7 @@ export function SearchScreen() {
       )
 
     return { people, tags, posts: foundPosts, products, vacancies: jobs }
-  }, [searchQuery])
+  }, [searchQuery, userSearchQuery.data])
 
   const hasResults =
     searchResults &&
@@ -420,7 +444,7 @@ export function SearchScreen() {
                     </div>
                     <div className="space-y-2">
                       {searchResults.posts.map((result, idx) => {
-                        const author = users.find(
+                        const author = mockUsers.find(
                           (u) => u.id === result.userId
                         )
                         return (

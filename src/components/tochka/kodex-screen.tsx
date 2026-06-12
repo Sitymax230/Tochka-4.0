@@ -242,6 +242,8 @@ export function KodexScreen() {
   const { kodexOpen, setKodexOpen, currentUser, setAchievementsOpen } = useAppStore()
   const [activeTab, setActiveTab] = useState<KodexTab>('leaderboard')
 
+  if (!currentUser) return null
+
   const kodexProgress = getKodexLevelProgress(currentUser.kodexPoints)
   const currentRank = leaderboardUsers.findIndex((u) => u.id === 'lb-12') + 1 || 12
 

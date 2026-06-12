@@ -1,0 +1,1049 @@
+     1→'use client';
+     2→
+     3→import { useState, useEffect, useCallback, useRef } from 'react';
+     4→import { motion, AnimatePresence } from 'framer-motion';
+     5→import {
+     6→  X,
+     7→  Camera,
+     8→  Film,
+     9→  Video,
+    10→  Mic,
+    11→  Radio,
+    12→  MapPin,
+    13→  CheckSquare,
+    14→  FileText,
+    15→  ArrowLeft,
+    16→  Image,
+    17→  VideoIcon,
+    18→  MapPinned,
+    19→  SmilePlus,
+    20→  Users,
+    21→  BarChart3,
+    22→  Zap,
+    23→  RotateCcw,
+    24→  Timer,
+    25→  Music,
+    26→  Pause,
+    27→  Circle,
+    28→  Square,
+    29→  Flashlight,
+    30→  SwitchCamera,
+    31→  Sparkles,
+    32→  FileEdit,
+    33→} from 'lucide-react';
+    34→import { useAppStore } from '@/stores/app-store';
+    35→import { cn } from '@/lib/utils-tochka';
+    36→import { Button } from '@/components/ui/button';
+    37→
+    38→// --------------------------------------------
+    39→// Types
+    40→// --------------------------------------------
+    41→type EditorView = 'options' | 'photo' | 'clip' | 'audio';
+    42→type VisibilityOption = 'all' | 'subscriptions' | 'district';
+    43→type CameraFilter = 'normal' | 'vintage' | 'bw' | 'warm' | 'cool' | 'dramatic';
+    44→
+    45→// --------------------------------------------
+    46→// Content creation options (enhanced)
+    47→// --------------------------------------------
+    48→const contentOptions = [
+    49→  {
+    50→    id: 'photo' as const,
+    51→    icon: Camera,
+    52→    label: 'Фото/Пост',
+    53→    emoji: '📷',
+    54→    gradient: 'from-violet-500/20 to-pink-500/20',
+    55→    color: '#6C5CE7',
+    56→    description: 'Поделитесь моментом',
+    57→  },
+    58→  {
+    59→    id: 'clip' as const,
+    60→    icon: Film,
+    61→    label: 'Клип',
+    62→    emoji: '🎬',
+    63→    gradient: 'from-rose-500/20 to-orange-500/20',
+    64→    color: '#E84393',
+    65→    description: 'Короткое видео',
+    66→  },
+    67→  {
+    68→    id: 'video' as const,
+    69→    icon: Video,
+    70→    label: 'Видео',
+    71→    emoji: '🎥',
+    72→    gradient: 'from-blue-500/20 to-cyan-500/20',
+    73→    color: '#0984E3',
+    74→    description: 'Длинное видео',
+    75→  },
+    76→  {
+    77→    id: 'audio' as const,
+    78→    icon: Mic,
+    79→    label: 'Аудио',
+    80→    emoji: '🎤',
+    81→    gradient: 'from-green-500/20 to-emerald-500/20',
+    82→    color: '#00B894',
+    83→    description: 'Голосовая запись',
+    84→  },
+    85→  {
+    86→    id: 'stream' as const,
+    87→    icon: Radio,
+    88→    label: 'Трансляция',
+    89→    emoji: '📡',
+    90→    gradient: 'from-red-500/20 to-rose-500/20',
+    91→    color: '#D63031',
+    92→    description: 'В эфире',
+    93→  },
+    94→  {
+    95→    id: 'meetup' as const,
+    96→    icon: MapPin,
+    97→    label: 'Точка сбора',
+    98→    emoji: '📍',
+    99→    gradient: 'from-amber-500/20 to-yellow-500/20',
+   100→    color: '#FDCB6E',
+   101→    description: 'Соберите людей',
+   102→  },
+   103→  {
+   104→    id: 'task' as const,
+   105→    icon: CheckSquare,
+   106→    label: 'Задание',
+   107→    emoji: '✅',
+   108→    gradient: 'from-teal-500/20 to-green-500/20',
+   109→    color: '#00CEC9',
+   110→    description: 'Поставьте задачу',
+   111→  },
+   112→  {
+   113→    id: 'article' as const,
+   114→    icon: FileText,
+   115→    label: 'Статья',
+   116→    emoji: '📝',
+   117→    gradient: 'from-indigo-500/20 to-violet-500/20',
+   118→    color: '#6C5CE7',
+   119→    description: 'Длинный текст',
+   120→  },
+   121→];
+   122→
+   123→// --------------------------------------------
+   124→// Mock drafts
+   125→// --------------------------------------------
+   126→const mockDrafts = [
+   127→  {
+   128→    id: 'draft-1',
+   129→    title: 'Поездка на дачу 🌿',
+   130→    type: 'Фото/Пост',
+   131→    date: '2 часа назад',
+   132→    emoji: '📷',
+   133→  },
+   134→  {
+   135→    id: 'draft-2',
+   136→    title: 'Рецепт борща',
+   137→    type: 'Статья',
+   138→    date: 'вчера',
+   139→    emoji: '📝',
+   140→  },
+   141→  {
+   142→    id: 'draft-3',
+   143→    title: 'Утренняя пробежка 🏃',
+   144→    type: 'Клип',
+   145→    date: '3 дня назад',
+   146→    emoji: '🎬',
+   147→  },
+   148→];
+   149→
+   150→// --------------------------------------------
+   151→// Mood options
+   152→// --------------------------------------------
+   153→const moods = [
+   154→  { emoji: '😊', label: 'Радость' },
+   155→  { emoji: '😢', label: 'Грусть' },
+   156→  { emoji: '😡', label: 'Злость' },
+   157→  { emoji: '😍', label: 'Любовь' },
+   158→  { emoji: '🤔', label: 'Думает' },
+   159→  { emoji: '😎', label: 'Круто' },
+   160→];
+   161→
+   162→// --------------------------------------------
+   163→// Filters for clip camera
+   164→// --------------------------------------------
+   165→const cameraFilters: { id: CameraFilter; label: string }[] = [
+   166→  { id: 'normal', label: 'Обычный' },
+   167→  { id: 'vintage', label: 'Винтаж' },
+   168→  { id: 'bw', label: 'Ч/Б' },
+   169→  { id: 'warm', label: 'Тёплый' },
+   170→  { id: 'cool', label: 'Холодный' },
+   171→  { id: 'dramatic', label: 'Драма' },
+   172→];
+   173→
+   174→// --------------------------------------------
+   175→// Waveform bars generator
+   176→// --------------------------------------------
+   177→function generateWaveformBars(count: number): number[] {
+   178→  const bars: number[] = [];
+   179→  for (let i = 0; i < count; i++) {
+   180→    bars.push(Math.random() * 0.7 + 0.3);
+   181→  }
+   182→  return bars;
+   183→}
+   184→
+   185→// ============================================
+   186→// Post Editor (Фото/Пост)
+   187→// ============================================
+   188→function PostEditor({ onBack }: { onBack: () => void }) {
+   189→  const [text, setText] = useState('');
+   190→  const [selectedMood, setSelectedMood] = useState<string | null>(null);
+   191→  const [visibility, setVisibility] = useState<VisibilityOption>('all');
+   192→  const maxChars = 2000;
+   193→
+   194→  const attachButtons = [
+   195→    { icon: Image, label: 'Фото', emoji: '📷' },
+   196→    { icon: VideoIcon, label: 'Видео', emoji: '🎬' },
+   197→    { icon: MapPinned, label: 'Гео', emoji: '📍' },
+   198→    { icon: SmilePlus, label: 'Эмодзи', emoji: '😊' },
+   199→    { icon: Users, label: 'Отметить', emoji: '👥' },
+   200→    { icon: BarChart3, label: 'Опрос', emoji: '📊' },
+   201→  ];
+   202→
+   203→  const visibilityOptions: { id: VisibilityOption; label: string }[] = [
+   204→    { id: 'all', label: 'Все' },
+   205→    { id: 'subscriptions', label: 'Подписки' },
+   206→    { id: 'district', label: 'Район' },
+   207→  ];
+   208→
+   209→  return (
+   210→    <motion.div
+   211→      initial={{ opacity: 0, x: 40 }}
+   212→      animate={{ opacity: 1, x: 0 }}
+   213→      exit={{ opacity: 0, x: -40 }}
+   214→      transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+   215→      className="flex flex-col h-full"
+   216→    >
+   217→      {/* Header */}
+   218→      <div className="flex items-center gap-3 px-5 pb-3">
+   219→        <motion.button
+   220→          onClick={onBack}
+   221→          className="flex items-center justify-center w-9 h-9 rounded-full bg-muted/80 hover:bg-muted transition-colors"
+   222→          whileTap={{ scale: 0.9 }}
+   223→        >
+   224→          <ArrowLeft className="size-5" />
+   225→        </motion.button>
+   226→        <h2 className="text-lg font-bold flex-1">Новый пост</h2>
+   227→        <motion.button
+   228→          className="px-5 py-2 rounded-xl text-white font-semibold text-sm"
+   229→          style={{ background: 'linear-gradient(135deg, #6C5CE7, #A855F7)' }}
+   230→          whileHover={{ scale: 1.03 }}
+   231→          whileTap={{ scale: 0.95 }}
+   232→          onClick={() => {
+   233→            if (text.trim()) {
+   234→              // Post publish logic would go here
+   235→            }
+   236→          }}
+   237→        >
+   238→          Опубликовать
+   239→        </motion.button>
+   240→      </div>
+   241→
+   242→      {/* Text area */}
+   243→      <div className="flex-1 px-5 pb-2 min-h-0">
+   244→        <div className="relative h-full">
+   245→          <textarea
+   246→            value={text}
+   247→            onChange={(e) => {
+   248→              if (e.target.value.length <= maxChars) setText(e.target.value);
+   249→            }}
+   250→            placeholder="Что нового?"
+   251→            className="w-full h-full min-h-[160px] resize-none bg-transparent text-base placeholder:text-muted-foreground/50 focus:outline-none leading-relaxed"
+   252→          />
+   253→          <div className="flex items-center justify-end mt-1">
+   254→            <span
+   255→              className={cn(
+   256→                'text-xs font-medium transition-colors',
+   257→                text.length > maxChars * 0.9
+   258→                  ? 'text-red-500'
+   259→                  : 'text-muted-foreground/50'
+   260→              )}
+   261→            >
+   262→              {text.length}/{maxChars}
+   263→            </span>
+   264→          </div>
+   265→        </div>
+   266→      </div>
+   267→
+   268→      {/* Attach buttons row */}
+   269→      <div className="px-5 pb-3">
+   270→        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+   271→          {attachButtons.map((btn, i) => (
+   272→            <motion.button
+   273→              key={btn.label}
+   274→              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-muted/60 hover:bg-muted transition-colors whitespace-nowrap"
+   275→              initial={{ opacity: 0, y: 10 }}
+   276→              animate={{ opacity: 1, y: 0 }}
+   277→              transition={{ delay: i * 0.04 }}
+   278→              whileTap={{ scale: 0.93 }}
+   279→            >
+   280→              <span className="text-sm">{btn.emoji}</span>
+   281→              <span className="text-xs font-medium text-foreground/70">{btn.label}</span>
+   282→            </motion.button>
+   283→          ))}
+   284→        </div>
+   285→      </div>
+   286→
+   287→      {/* Mood selector */}
+   288→      <div className="px-5 pb-3">
+   289→        <p className="text-xs font-medium text-muted-foreground mb-2">Настроение</p>
+   290→        <div className="flex gap-2">
+   291→          {moods.map((mood) => (
+   292→            <motion.button
+   293→              key={mood.emoji}
+   294→              onClick={() => setSelectedMood(selectedMood === mood.emoji ? null : mood.emoji)}
+   295→              className={cn(
+   296→                'flex items-center justify-center w-11 h-11 rounded-xl transition-all',
+   297→                selectedMood === mood.emoji
+   298→                  ? 'bg-tochka/15 ring-2 ring-tochka/40 scale-110'
+   299→                  : 'bg-muted/50 hover:bg-muted'
+   300→              )}
+   301→              whileTap={{ scale: 0.85 }}
+   302→            >
+   303→              <span className="text-xl">{mood.emoji}</span>
+   304→            </motion.button>
+   305→          ))}
+   306→        </div>
+   307→      </div>
+   308→
+   309→      {/* Visibility selector */}
+   310→      <div className="px-5 pb-4">
+   311→        <p className="text-xs font-medium text-muted-foreground mb-2">Кто увидит</p>
+   312→        <div className="flex gap-2">
+   313→          {visibilityOptions.map((opt) => (
+   314→            <motion.button
+   315→              key={opt.id}
+   316→              onClick={() => setVisibility(opt.id)}
+   317→              className={cn(
+   318→                'px-4 py-2 rounded-xl text-xs font-semibold transition-all',
+   319→                visibility === opt.id
+   320→                  ? 'text-white shadow-md'
+   321→                  : 'bg-muted/50 text-foreground/70 hover:bg-muted'
+   322→              )}
+   323→              style={
+   324→                visibility === opt.id
+   325→                  ? { background: 'linear-gradient(135deg, #6C5CE7, #A855F7)' }
+   326→                  : undefined
+   327→              }
+   328→              whileTap={{ scale: 0.93 }}
+   329→            >
+   330→              {opt.label}
+   331→            </motion.button>
+   332→          ))}
+   333→        </div>
+   334→      </div>
+   335→    </motion.div>
+   336→  );
+   337→}
+   338→
+   339→// ============================================
+   340→// Story / Clip Creator (Клип)
+   341→// ============================================
+   342→function ClipEditor({ onBack }: { onBack: () => void }) {
+   343→  const [flashOn, setFlashOn] = useState(false);
+   344→  const [timerOn, setTimerOn] = useState(false);
+   345→  const [selectedFilter, setSelectedFilter] = useState<CameraFilter>('normal');
+   346→  const [caption, setCaption] = useState('');
+   347→  const [isRecording, setIsRecording] = useState(false);
+   348→  const [recordingTime, setRecordingTime] = useState(0);
+   349→  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+   350→
+   351→  useEffect(() => {
+   352→    if (isRecording) {
+   353→      timerRef.current = setInterval(() => {
+   354→        setRecordingTime((t) => t + 1);
+   355→      }, 1000);
+   356→    } else {
+   357→      if (timerRef.current) clearInterval(timerRef.current);
+   358→    }
+   359→    return () => {
+   360→      if (timerRef.current) clearInterval(timerRef.current);
+   361→    };
+   362→  }, [isRecording]);
+   363→
+   364→  const formatTimer = (s: number) => {
+   365→    const m = Math.floor(s / 60);
+   366→    const sec = s % 60;
+   367→    return `${m}:${sec.toString().padStart(2, '0')}`;
+   368→  };
+   369→
+   370→  const filterGradients: Record<CameraFilter, string> = {
+   371→    normal: 'from-gray-800 via-gray-700 to-gray-900',
+   372→    vintage: 'from-amber-900/80 via-yellow-800/60 to-orange-900/80',
+   373→    bw: 'from-gray-900 via-gray-600 to-gray-800',
+   374→    warm: 'from-orange-800/70 via-red-700/50 to-yellow-900/60',
+   375→    cool: 'from-blue-900/70 via-cyan-800/50 to-indigo-900/60',
+   376→    dramatic: 'from-gray-950 via-red-950/50 to-gray-900',
+   377→  };
+   378→
+   379→  return (
+   380→    <motion.div
+   381→      initial={{ opacity: 0, x: 40 }}
+   382→      animate={{ opacity: 1, x: 0 }}
+   383→      exit={{ opacity: 0, x: -40 }}
+   384→      transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+   385→      className="flex flex-col h-full"
+   386→    >
+   387→      {/* Top bar */}
+   388→      <div className="flex items-center justify-between px-4 pb-2">
+   389→        <motion.button
+   390→          onClick={onBack}
+   391→          className="flex items-center justify-center w-9 h-9 rounded-full bg-black/40 backdrop-blur-md"
+   392→          whileTap={{ scale: 0.9 }}
+   393→        >
+   394→          <ArrowLeft className="size-5 text-white" />
+   395→        </motion.button>
+   396→        <h2 className="text-white font-bold text-sm">Клип</h2>
+   397→        <div className="w-9" />
+   398→      </div>
+   399→
+   400→      {/* Viewfinder */}
+   401→      <div className="flex-1 px-4 pb-2 min-h-0">
+   402→        <motion.div
+   403→          className={cn(
+   404→            'relative w-full h-full rounded-2xl bg-gradient-to-br overflow-hidden',
+   405→            filterGradients[selectedFilter]
+   406→          )}
+   407→          layout
+   408→          transition={{ type: 'spring', damping: 25 }}
+   409→        >
+   410→          {/* Camera crosshair */}
+   411→          <div className="absolute inset-0 flex items-center justify-center">
+   412→            <div className="w-16 h-16 border-2 border-white/20 rounded-lg" />
+   413→          </div>
+   414→
+   415→          {/* Grid lines */}
+   416→          <div className="absolute inset-0">
+   417→            <div className="absolute left-1/3 top-0 bottom-0 w-px bg-white/10" />
+   418→            <div className="absolute right-1/3 top-0 bottom-0 w-px bg-white/10" />
+   419→            <div className="absolute top-1/3 left-0 right-0 h-px bg-white/10" />
+   420→            <div className="absolute bottom-1/3 left-0 right-0 h-px bg-white/10" />
+   421→          </div>
+   422→
+   423→          {/* Recording indicator */}
+   424→          <AnimatePresence>
+   425→            {isRecording && (
+   426→              <motion.div
+   427→                initial={{ opacity: 0 }}
+   428→                animate={{ opacity: 1 }}
+   429→                exit={{ opacity: 0 }}
+   430→                className="absolute top-3 left-3 flex items-center gap-1.5 bg-black/50 backdrop-blur-sm rounded-full px-3 py-1"
+   431→              >
+   432→                <motion.div
+   433→                  className="w-2 h-2 rounded-full bg-red-500"
+   434→                  animate={{ opacity: [1, 0.3, 1] }}
+   435→                  transition={{ duration: 1, repeat: Infinity }}
+   436→                />
+   437→                <span className="text-white text-xs font-mono">{formatTimer(recordingTime)}</span>
+   438→              </motion.div>
+   439→            )}
+   440→          </AnimatePresence>
+   441→
+   442→          {/* Flash indicator */}
+   443→          {flashOn && (
+   444→            <div className="absolute top-3 right-3 flex items-center gap-1 bg-yellow-500/30 backdrop-blur-sm rounded-full px-2 py-1">
+   445→              <Zap className="size-3 text-yellow-300" />
+   446→            </div>
+   447→          )}
+   448→
+   449→          {/* Center icon */}
+   450→          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 opacity-40">
+   451→            <Camera className="size-12 text-white/60" />
+   452→            <span className="text-white/40 text-xs">Наведите камеру</span>
+   453→          </div>
+   454→        </motion.div>
+   455→      </div>
+   456→
+   457→      {/* Camera controls */}
+   458→      <div className="px-4 pb-2">
+   459→        <div className="flex items-center justify-around py-2">
+   460→          <motion.button
+   461→            onClick={() => setFlashOn(!flashOn)}
+   462→            className={cn(
+   463→              'flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-all',
+   464→              flashOn ? 'bg-yellow-500/20' : 'bg-white/10'
+   465→            )}
+   466→            whileTap={{ scale: 0.85 }}
+   467→          >
+   468→            <Flashlight className={cn('size-5', flashOn ? 'text-yellow-400' : 'text-white/70')} />
+   469→            <span className="text-[10px] text-white/60">Вспышка</span>
+   470→          </motion.button>
+   471→
+   472→          {/* Shutter button */}
+   473→          <motion.button
+   474→            onClick={() => {
+   475→              if (!isRecording) {
+   476→                setIsRecording(true);
+   477→                setRecordingTime(0);
+   478→              } else {
+   479→                setIsRecording(false);
+   480→              }
+   481→            }}
+   482→            className="relative flex items-center justify-center"
+   483→            whileTap={{ scale: 0.9 }}
+   484→          >
+   485→            <div
+   486→              className={cn(
+   487→                'w-[72px] h-[72px] rounded-full border-[4px] border-white/80 flex items-center justify-center transition-all',
+   488→                isRecording ? 'bg-red-500/30' : ''
+   489→              )}
+   490→            >
+   491→              <motion.div
+   492→                className={cn(
+   493→                  'transition-all',
+   494→                  isRecording ? 'w-7 h-7 rounded-md bg-red-500' : 'w-14 h-14 rounded-full bg-white/90'
+   495→                )}
+   496→                layout
+   497→                transition={{ type: 'spring', damping: 20 }}
+   498→              />
+   499→            </div>
+   500→          </motion.button>
+   501→
+   502→          <motion.button
+   503→            className="flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl bg-white/10 transition-all"
+   504→            whileTap={{ scale: 0.85 }}
+   505→          >
+   506→            <SwitchCamera className="size-5 text-white/70" />
+   507→            <span className="text-[10px] text-white/60">Камера</span>
+   508→          </motion.button>
+   509→        </div>
+   510→
+   511→        {/* Timer toggle */}
+   512→        <div className="flex items-center justify-center gap-2 pb-1">
+   513→          <motion.button
+   514→            onClick={() => setTimerOn(!timerOn)}
+   515→            className={cn(
+   516→              'flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium transition-all',
+   517→              timerOn ? 'bg-tochka/30 text-white' : 'bg-white/10 text-white/50'
+   518→            )}
+   519→            whileTap={{ scale: 0.9 }}
+   520→          >
+   521→            <Timer className="size-3.5" />
+   522→            <span>Таймер {timerOn ? '3с' : ''}</span>
+   523→          </motion.button>
+   524→        </div>
+   525→      </div>
+   526→
+   527→      {/* Filter carousel */}
+   528→      <div className="px-4 pb-2">
+   529→        <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
+   530→          {cameraFilters.map((f) => (
+   531→            <motion.button
+   532→              key={f.id}
+   533→              onClick={() => setSelectedFilter(f.id)}
+   534→              className="flex flex-col items-center gap-1 min-w-[52px]"
+   535→              whileTap={{ scale: 0.9 }}
+   536→            >
+   537→              <div
+   538→                className={cn(
+   539→                  'w-12 h-12 rounded-xl bg-gradient-to-br transition-all',
+   540→                  filterGradients[f.id],
+   541→                  selectedFilter === f.id
+   542→                    ? 'ring-2 ring-tochka ring-offset-2 ring-offset-background scale-105'
+   543→                    : 'opacity-60'
+   544→                )}
+   545→              />
+   546→              <span
+   547→                className={cn(
+   548→                  'text-[10px] font-medium',
+   549→                  selectedFilter === f.id ? 'text-foreground' : 'text-muted-foreground/60'
+   550→                )}
+   551→              >
+   552→                {f.label}
+   553→              </span>
+   554→            </motion.button>
+   555→          ))}
+   556→        </div>
+   557→      </div>
+   558→
+   559→      {/* Caption input */}
+   560→      <div className="px-4 pb-4">
+   561→        <div className="flex items-center gap-2 bg-muted/50 rounded-xl px-3 py-2">
+   562→          <span className="text-sm">✏️</span>
+   563→          <input
+   564→            value={caption}
+   565→            onChange={(e) => setCaption(e.target.value)}
+   566→            placeholder="Добавить подпись..."
+   567→            className="flex-1 bg-transparent text-sm placeholder:text-muted-foreground/50 focus:outline-none"
+   568→          />
+   569→        </div>
+   570→      </div>
+   571→    </motion.div>
+   572→  );
+   573→}
+   574→
+   575→// ============================================
+   576→// Audio Recorder (Аудио)
+   577→// ============================================
+   578→function AudioEditor({ onBack }: { onBack: () => void }) {
+   579→  const [isRecording, setIsRecording] = useState(false);
+   580→  const [time, setTime] = useState(0);
+   581→  const [waveformData, setWaveformData] = useState<number[]>([]);
+   582→  const [staticBars] = useState(() => generateWaveformBars(40));
+   583→  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+   584→  const waveformRef = useRef<ReturnType<typeof setInterval> | null>(null);
+   585→
+   586→  useEffect(() => {
+   587→    if (isRecording) {
+   588→      timerRef.current = setInterval(() => {
+   589→        setTime((t) => t + 1);
+   590→      }, 1000);
+   591→      waveformRef.current = setInterval(() => {
+   592→        setWaveformData(generateWaveformBars(40));
+   593→      }, 150);
+   594→    } else {
+   595→      if (timerRef.current) clearInterval(timerRef.current);
+   596→      if (waveformRef.current) clearInterval(waveformRef.current);
+   597→    }
+   598→    return () => {
+   599→      if (timerRef.current) clearInterval(timerRef.current);
+   600→      if (waveformRef.current) clearInterval(waveformRef.current);
+   601→    };
+   602→  }, [isRecording]);
+   603→
+   604→  // Clear waveform when recording stops
+   605→  const displayedWaveform = isRecording ? waveformData : [];
+   606→
+   607→  const formatTime = (s: number) => {
+   608→    const m = Math.floor(s / 60);
+   609→    const sec = s % 60;
+   610→    return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+   611→  };
+   612→
+   613→  return (
+   614→    <motion.div
+   615→      initial={{ opacity: 0, x: 40 }}
+   616→      animate={{ opacity: 1, x: 0 }}
+   617→      exit={{ opacity: 0, x: -40 }}
+   618→      transition={{ type: 'spring', damping: 28, stiffness: 280 }}
+   619→      className="flex flex-col h-full"
+   620→    >
+   621→      {/* Header */}
+   622→      <div className="flex items-center gap-3 px-5 pb-3">
+   623→        <motion.button
+   624→          onClick={onBack}
+   625→          className="flex items-center justify-center w-9 h-9 rounded-full bg-muted/80 hover:bg-muted transition-colors"
+   626→          whileTap={{ scale: 0.9 }}
+   627→        >
+   628→          <ArrowLeft className="size-5" />
+   629→        </motion.button>
+   630→        <h2 className="text-lg font-bold flex-1">Аудиозапись</h2>
+   631→      </div>
+   632→
+   633→      {/* Waveform visualization */}
+   634→      <div className="flex-1 flex flex-col items-center justify-center px-5 min-h-0">
+   635→        <motion.div
+   636→          className="w-full h-40 rounded-2xl bg-muted/40 border border-border/30 flex items-center justify-center gap-[3px] px-4 overflow-hidden"
+   637→          initial={{ scale: 0.95, opacity: 0 }}
+   638→          animate={{ scale: 1, opacity: 1 }}
+   639→          transition={{ delay: 0.1 }}
+   640→        >
+   641→          {displayedWaveform.length > 0 ? (
+   642→            displayedWaveform.map((height, i) => (
+   643→              <motion.div
+   644→                key={i}
+   645→                className="w-[5px] rounded-full"
+   646→                style={{
+   647→                  height: `${Math.max(height * 100, 8)}%`,
+   648→                  background:
+   649→                    i < 5
+   650→                      ? 'linear-gradient(to top, #6C5CE7, #A855F7)'
+   651→                      : i % 3 === 0
+   652→                        ? 'linear-gradient(to top, #6C5CE7, #A855F7)'
+   653→                        : 'linear-gradient(to top, #6C5CE780, #A855F780)',
+   654→                }}
+   655→                initial={{ height: '8%' }}
+   656→                animate={{ height: `${Math.max(height * 100, 8)}%` }}
+   657→                transition={{ duration: 0.15, ease: 'easeOut' }}
+   658→              />
+   659→            ))
+   660→          ) : (
+   661→            <div className="flex items-center gap-[3px]">
+   662→              {staticBars.map((h, i) => (
+   663→                <div
+   664→                  key={i}
+   665→                  className="w-[5px] rounded-full bg-muted-foreground/15"
+   666→                  style={{ height: `${Math.max(h * 40, 4)}%` }}
+   667→                />
+   668→              ))}
+   669→            </div>
+   670→          )}
+   671→        </motion.div>
+   672→
+   673→        {/* Timer */}
+   674→        <motion.div
+   675→          className="mt-6 flex flex-col items-center gap-1"
+   676→          initial={{ y: 10, opacity: 0 }}
+   677→          animate={{ y: 0, opacity: 1 }}
+   678→          transition={{ delay: 0.2 }}
+   679→        >
+   680→          <span className="text-4xl font-mono font-bold tracking-wider tabular-nums">
+   681→            {formatTime(time)}
+   682→          </span>
+   683→          <span className="text-xs text-muted-foreground">
+   684→            {isRecording ? 'Идёт запись...' : 'Нажмите для записи'}
+   685→          </span>
+   686→        </motion.div>
+   687→      </div>
+   688→
+   689→      {/* Controls */}
+   690→      <div className="px-5 pb-4">
+   691→        <div className="flex items-center justify-center gap-8 mb-6">
+   692→          {/* Add music button */}
+   693→          <motion.button
+   694→            className="flex flex-col items-center gap-1"
+   695→            whileTap={{ scale: 0.85 }}
+   696→          >
+   697→            <div className="w-12 h-12 rounded-full bg-muted/60 flex items-center justify-center">
+   698→              <Music className="size-5 text-foreground/60" />
+   699→            </div>
+   700→            <span className="text-[10px] text-muted-foreground">Музыка</span>
+   701→          </motion.button>
+   702→
+   703→          {/* Record / Stop button */}
+   704→          <motion.button
+   705→            onClick={() => {
+   706→              if (!isRecording) {
+   707→                setIsRecording(true);
+   708→              } else {
+   709→                setIsRecording(false);
+   710→              }
+   711→            }}
+   712→            className="relative"
+   713→            whileTap={{ scale: 0.9 }}
+   714→          >
+   715→            <div
+   716→              className={cn(
+   717→                'w-[72px] h-[72px] rounded-full flex items-center justify-center transition-all',
+   718→                isRecording
+   719→                  ? 'bg-red-500/20 border-2 border-red-500'
+   720→                  : 'border-4 border-tochka'
+   721→              )}
+   722→            >
+   723→              <motion.div
+   724→                layout
+   725→                transition={{ type: 'spring', damping: 20 }}
+   726→                className={cn(
+   727→                  'transition-all',
+   728→                  isRecording ? 'w-7 h-7 rounded-md bg-red-500' : 'w-10 h-10 rounded-full bg-tochka'
+   729→                )}
+   730→              />
+   731→            </div>
+   732→            {isRecording && (
+   733→              <motion.div
+   734→                className="absolute inset-0 rounded-full border-2 border-red-500/40"
+   735→                animate={{ scale: [1, 1.4, 1], opacity: [0.6, 0, 0.6] }}
+   736→                transition={{ duration: 1.5, repeat: Infinity }}
+   737→              />
+   738→            )}
+   739→          </motion.button>
+   740→
+   741→          {/* Pause / Reset button */}
+   742→          <motion.button
+   743→            className="flex flex-col items-center gap-1"
+   744→            whileTap={{ scale: 0.85 }}
+   745→            onClick={() => {
+   746→              setIsRecording(false);
+   747→              setTime(0);
+   748→            }}
+   749→          >
+   750→            <div className="w-12 h-12 rounded-full bg-muted/60 flex items-center justify-center">
+   751→              <RotateCcw className="size-5 text-foreground/60" />
+   752→            </div>
+   753→            <span className="text-[10px] text-muted-foreground">Сброс</span>
+   754→          </motion.button>
+   755→        </div>
+   756→
+   757→        {/* Add music secondary button */}
+   758→        {!isRecording && (
+   759→          <motion.button
+   760→            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-muted/50 border border-border/30 text-sm font-medium text-foreground/70 hover:bg-muted transition-colors"
+   761→            whileTap={{ scale: 0.97 }}
+   762→            initial={{ opacity: 0, y: 10 }}
+   763→            animate={{ opacity: 1, y: 0 }}
+   764→            transition={{ delay: 0.3 }}
+   765→          >
+   766→            <Sparkles className="size-4 text-tochka" />
+   767→            Добавить фоновую музыку
+   768→          </motion.button>
+   769→        )}
+   770→      </div>
+   771→    </motion.div>
+   772→  );
+   773→}
+   774→
+   775→// ============================================
+   776→// Main Create Content Screen
+   777→// ============================================
+   778→export function CreateContentScreen() {
+   779→  const { setCreateModalOpen, setCreativeStudioOpen, createModalOpen } = useAppStore();
+   780→  const [activeView, setActiveView] = useState<EditorView>('options');
+   781→
+   782→  // Reset view when modal opens
+   783→  useEffect(() => {
+   784→    if (createModalOpen) {
+   785→      setActiveView('options');
+   786→    }
+   787→  }, [createModalOpen]);
+   788→
+   789→  const handleClose = () => {
+   790→    setCreateModalOpen(false);
+   791→  };
+   792→
+   793→  const handleOpenStudio = () => {
+   794→    setCreateModalOpen(false);
+   795→    setCreativeStudioOpen(true);
+   796→  };
+   797→
+   798→  const handleOptionClick = (id: string) => {
+   799→    if (id === 'photo') {
+   800→      setActiveView('photo');
+   801→    } else if (id === 'clip') {
+   802→      setActiveView('clip');
+   803→    } else if (id === 'audio') {
+   804→      setActiveView('audio');
+   805→    } else {
+   806→      // Other options: show toast
+   807→      const opt = contentOptions.find((o) => o.id === id);
+   808→      if (opt) {
+   809→        // Import toast dynamically to avoid issues
+   810→        import('sonner').then(({ toast }) => {
+   811→          toast.info(`Функция «${opt.label}» будет доступна скоро`);
+   812→        });
+   813→      }
+   814→    }
+   815→  };
+   816→
+   817→  const handleBackToOptions = () => {
+   818→    setActiveView('options');
+   819→  };
+   820→
+   821→  return (
+   822→    <AnimatePresence>
+   823→      {createModalOpen && (
+   824→        <motion.div
+   825→          className="fixed inset-0 z-50 flex items-end justify-center"
+   826→          initial={{ opacity: 0 }}
+   827→          animate={{ opacity: 1 }}
+   828→          exit={{ opacity: 0 }}
+   829→          transition={{ duration: 0.2 }}
+   830→        >
+   831→          {/* Dark overlay with animated gradient */}
+   832→          <motion.div
+   833→            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+   834→            onClick={handleClose}
+   835→            initial={{ opacity: 0 }}
+   836→            animate={{ opacity: 1 }}
+   837→            exit={{ opacity: 0 }}
+   838→          />
+   839→
+   840→          {/* Content panel */}
+   841→          <motion.div
+   842→            className={cn(
+   843→              'relative w-full max-w-lg rounded-t-3xl safe-bottom overflow-hidden',
+   844→              activeView === 'clip' ? 'bg-black' : 'bg-background'
+   845→            )}
+   846→            initial={{ y: '100%' }}
+   847→            animate={{ y: 0 }}
+   848→            exit={{ y: '100%' }}
+   849→            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+   850→            style={{
+   851→              maxHeight: '92vh',
+   852→            }}
+   853→          >
+   854→            {/* Animated gradient background accent */}
+   855→            {activeView === 'options' && (
+   856→              <motion.div
+   857→                className="absolute top-0 left-0 right-0 h-48 pointer-events-none"
+   858→                style={{
+   859→                  background:
+   860→                    'linear-gradient(180deg, rgba(108,92,231,0.08) 0%, rgba(168,85,247,0.04) 50%, transparent 100%)',
+   861→                }}
+   862→                initial={{ opacity: 0 }}
+   863→                animate={{ opacity: 1 }}
+   864→                transition={{ delay: 0.1 }}
+   865→              />
+   866→            )}
+   867→
+   868→            <AnimatePresence mode="wait">
+   869→              {activeView === 'options' && (
+   870→                <motion.div
+   871→                  key="options"
+   872→                  initial={{ opacity: 0 }}
+   873→                  animate={{ opacity: 1 }}
+   874→                  exit={{ opacity: 0, x: -30 }}
+   875→                  transition={{ duration: 0.2 }}
+   876→                  className="flex flex-col max-h-[92vh] overflow-y-auto"
+   877→                >
+   878→                  {/* Handle */}
+   879→                  <div className="flex justify-center pt-3 pb-1">
+   880→                    <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
+   881→                  </div>
+   882→
+   883→                  {/* Header */}
+   884→                  <div className="flex items-center justify-between px-5 pb-2">
+   885→                    <h2 className="text-lg font-bold">Создать</h2>
+   886→                    <Button
+   887→                      variant="ghost"
+   888→                      size="icon"
+   889→                      className="rounded-full"
+   890→                      onClick={handleClose}
+   891→                    >
+   892→                      <X className="size-5" />
+   893→                    </Button>
+   894→                  </div>
+   895→
+   896→                  {/* Options grid - Enhanced with glassmorphism */}
+   897→                  <div className="grid grid-cols-4 gap-3 px-5 pb-3">
+   898→                    {contentOptions.map((option, index) => (
+   899→                      <motion.button
+   900→                        key={option.id}
+   901→                        className="relative flex flex-col items-center gap-1.5 p-3 rounded-2xl transition-all group"
+   902→                        style={{
+   903→                          background: `linear-gradient(135deg, rgba(108,92,231,0.06), rgba(168,85,247,0.03))`,
+   904→                          backdropFilter: 'blur(10px)',
+   905→                          border: '1px solid rgba(108,92,231,0.08)',
+   906→                        }}
+   907→                        onClick={() => handleOptionClick(option.id)}
+   908→                        initial={{ opacity: 0, y: 20, scale: 0.9 }}
+   909→                        animate={{ opacity: 1, y: 0, scale: 1 }}
+   910→                        transition={{
+   911→                          delay: index * 0.04,
+   912→                          type: 'spring',
+   913→                          damping: 20,
+   914→                          stiffness: 300,
+   915→                        }}
+   916→                        whileHover={{
+   917→                          scale: 1.06,
+   918→                          boxShadow: '0 8px 24px -4px rgba(108,92,231,0.15)',
+   919→                        }}
+   920→                        whileTap={{ scale: 0.93 }}
+   921→                      >
+   922→                        <span className="text-2xl">{option.emoji}</span>
+   923→                        <span className="text-[11px] font-medium text-foreground/80 leading-tight text-center">
+   924→                          {option.label}
+   925→                        </span>
+   926→                        {/* Hover glow effect */}
+   927→                        <div
+   928→                          className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"
+   929→                          style={{
+   930→                            background: `radial-gradient(circle at center, ${option.color}15, transparent 70%)`,
+   931→                          }}
+   932→                        />
+   933→                      </motion.button>
+   934→                    ))}
+   935→                  </div>
+   936→
+   937→                  {/* Recent drafts */}
+   938→                  <div className="px-5 pb-3">
+   939→                    <div className="flex items-center justify-between mb-2">
+   940→                      <p className="text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">
+   941→                        Недавние черновики
+   942→                      </p>
+   943→                      <button className="text-xs font-medium text-tochka hover:underline">
+   944→                        Все
+   945→                      </button>
+   946→                    </div>
+   947→                    <div className="flex flex-col gap-2">
+   948→                      {mockDrafts.map((draft, i) => (
+   949→                        <motion.button
+   950→                          key={draft.id}
+   951→                          className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 hover:bg-muted/50 border border-border/20 transition-all text-left"
+   952→                          initial={{ opacity: 0, x: -10 }}
+   953→                          animate={{ opacity: 1, x: 0 }}
+   954→                          transition={{ delay: 0.3 + i * 0.06 }}
+   955→                          whileHover={{ scale: 1.01 }}
+   956→                          whileTap={{ scale: 0.98 }}
+   957→                        >
+   958→                          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-tochka/10 to-purple-500/10 flex items-center justify-center flex-shrink-0">
+   959→                            <span className="text-lg">{draft.emoji}</span>
+   960→                          </div>
+   961→                          <div className="flex-1 min-w-0">
+   962→                            <p className="text-sm font-medium truncate">{draft.title}</p>
+   963→                            <p className="text-[11px] text-muted-foreground/60">
+   964→                              {draft.type} · {draft.date}
+   965→                            </p>
+   966→                          </div>
+   967→                          <FileEdit className="size-4 text-muted-foreground/30 flex-shrink-0" />
+   968→                        </motion.button>
+   969→                      ))}
+   970→                    </div>
+   971→                  </div>
+   972→
+   973→                  {/* Creative Studio button */}
+   974→                  <div className="px-5 pb-5">
+   975→                    <motion.button
+   976→                      className="w-full relative p-[2px] rounded-2xl overflow-hidden"
+   977→                      onClick={handleOpenStudio}
+   978→                      whileHover={{ scale: 1.01 }}
+   979→                      whileTap={{ scale: 0.98 }}
+   980→                    >
+   981→                      {/* Animated gradient border */}
+   982→                      <motion.div
+   983→                        className="absolute inset-0"
+   984→                        style={{
+   985→                          background:
+   986→                            'linear-gradient(90deg, #6C5CE7, #A855F7, #EC4899, #6C5CE7)',
+   987→                          backgroundSize: '200% 100%',
+   988→                        }}
+   989→                        animate={{ backgroundPosition: ['0% 0%', '200% 0%'] }}
+   990→                        transition={{
+   991→                          duration: 3,
+   992→                          repeat: Infinity,
+   993→                          ease: 'linear',
+   994→                        }}
+   995→                      />
+   996→
+   997→                      <div className="relative flex items-center justify-center gap-2 bg-background rounded-[14px] py-3 px-4">
+   998→                        <span className="text-lg">🎨</span>
+   999→                        <span className="font-semibold text-sm tochka-gradient-text">
+  1000→                          Творческая студия
+  1001→                        </span>
+  1002→                      </div>
+  1003→                    </motion.button>
+  1004→                  </div>
+  1005→                </motion.div>
+  1006→              )}
+  1007→
+  1008→              {activeView === 'photo' && (
+  1009→                <motion.div
+  1010→                  key="photo-editor"
+  1011→                  className="flex flex-col max-h-[92vh] overflow-y-auto"
+  1012→                >
+  1013→                  {/* Handle */}
+  1014→                  <div className="flex justify-center pt-3 pb-1">
+  1015→                    <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
+  1016→                  </div>
+  1017→                  <PostEditor onBack={handleBackToOptions} />
+  1018→                </motion.div>
+  1019→              )}
+  1020→
+  1021→              {activeView === 'clip' && (
+  1022→                <motion.div
+  1023→                  key="clip-editor"
+  1024→                  className="flex flex-col max-h-[92vh]"
+  1025→                >
+  1026→                  <ClipEditor onBack={handleBackToOptions} />
+  1027→                </motion.div>
+  1028→              )}
+  1029→
+  1030→              {activeView === 'audio' && (
+  1031→                <motion.div
+  1032→                  key="audio-editor"
+  1033→                  className="flex flex-col max-h-[92vh] overflow-y-auto"
+  1034→                >
+  1035→                  {/* Handle */}
+  1036→                  <div className="flex justify-center pt-3 pb-1">
+  1037→                    <div className="w-10 h-1 rounded-full bg-muted-foreground/30" />
+  1038→                  </div>
+  1039→                  <AudioEditor onBack={handleBackToOptions} />
+  1040→                </motion.div>
+  1041→              )}
+  1042→            </AnimatePresence>
+  1043→          </motion.div>
+  1044→        </motion.div>
+  1045→      )}
+  1046→    </AnimatePresence>
+  1047→  );
+  1048→}
+  1049→

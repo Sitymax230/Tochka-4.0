@@ -36,7 +36,8 @@ import {
   CloudUpload,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/app-store';
-import { chats, messages as allMessages, getUserById, getMessagesByChatId, type Chat, type Message } from '@/lib/mock-data';
+import { chats as mockChats, messages as allMessages, getUserById, getMessagesByChatId, type Chat, type Message } from '@/lib/mock-data';
+import { useChats, useMessages, useSendMessage } from '@/hooks/use-api';
 import { formatChatTime, truncateText, cn } from '@/lib/utils-tochka';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
@@ -1421,6 +1422,8 @@ function NewMessagesDivider() {
 // --------------------------------------------
 export function MessagesScreen() {
   const { activeChatId, setActiveChatId, currentUser, isMinor } = useAppStore();
+  // Safe fallback for nullable currentUser
+  const safeUser = currentUser || { id: 'user-1', name: 'Пользователь', username: 'user', avatar: '' };
   const [searchQuery, setSearchQuery] = useState('');
   const [messageText, setMessageText] = useState('');
   const [attachmentPreview, setAttachmentPreview] = useState<string | null>(null);
@@ -1461,6 +1464,37 @@ export function MessagesScreen() {
 
   const activeChat = chats.find((c) => c.id === activeChatId);
   const chatMessages = activeChatId ? getMessagesByChatId(activeChatId) : [];
+
+  // API data hooks — use API data when available, fallback to mock
+  const currentUserId = useAppStore((s) => s.currentUserId) || 'user-1';
+  const chatsQuery = useChats(currentUserId);
+  const messagesQuery = useMessages(activeChatId || '');
+  const sendMessageMutation = useSendMessage();
+
+  // Use API data when available, fallback to mock
+  const chats = (chatsQuery.data?.chats?.length ? chatsQuery.data.chats.map((c): Chat => ({
+    id: c.id,
+    name: c.name || '',
+    avatar: c.participants?.[0]?.avatar || '',
+    members: c.participants?.map((p) => p.id) || [],
+    lastMessage: c.lastMessage?.text || '',
+    lastMessageAt: c.lastMessageAt || c.lastMessage?.timestamp || '',
+    unreadCount: 0,
+    isGroup: c.isGroup || false,
+    isMuted: false,
+    isPinned: false,
+  })) : mockChats) as Chat[];
+
+  const apiChatMessages = messagesQuery.data?.messages?.length ? messagesQuery.data.messages.map((m): Message => ({
+    id: m.id,
+    chatId: m.chatId,
+    senderId: m.senderId,
+    text: m.text,
+    type: (m.type as Message['type']) || 'text',
+    timestamp: m.timestamp || '',
+    status: (m.status as Message['status']) || 'sent',
+    reactions: [],
+  })) : chatMessages;
 
   const filteredChats = chats.filter((chat) =>
     chat.name.toLowerCase().includes(searchQuery.toLowerCase()) &&
@@ -1521,10 +1555,15 @@ export function MessagesScreen() {
     if (activeChatId && messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [activeChatId, chatMessages.length, sentVoiceDurations.length, sentVideoDurations.length]);
+  }, [activeChatId, apiChatMessages.length, sentVoiceDurations.length, sentVideoDurations.length]);
 
   const handleSend = () => {
-    if (messageText.trim()) {
+    if (messageText.trim() && activeChatId) {
+      sendMessageMutation.mutate({
+        chatId: activeChatId,
+        senderId: currentUserId,
+        text: messageText.trim(),
+      });
       setMessageText('');
       setAttachmentPreview(null);
       setReplyingTo(null);
@@ -1571,7 +1610,7 @@ export function MessagesScreen() {
 
   // Get mock message status based on position in conversation
   const getMessageStatus = (msg: Message, idx: number, total: number): MessageStatus => {
-    if (msg.senderId !== currentUser.id) return 'read';
+    if (msg.senderId !== safeUser.id) return 'read';
     const isOld = idx < total - 3;
     const isRecent = idx >= total - 1;
     if (isOld) return 'read';
@@ -1743,8 +1782,8 @@ export function MessagesScreen() {
       {/* Messages area */}
       <ScrollArea className="flex-1 px-3 py-2">
         <AnimatePresence>
-          {chatMessages.map((msg, idx) => {
-            const isOutgoing = msg.senderId === currentUser.id;
+          {apiChatMessages.map((msg, idx) => {
+            const isOutgoing = msg.senderId === safeUser.id;
             const sender = getUserById(msg.senderId);
             const senderName = sender?.name;
 
@@ -1752,9 +1791,9 @@ export function MessagesScreen() {
             const showDateSeparator =
               idx === 0 ||
               new Date(msg.timestamp).toDateString() !==
-                new Date(chatMessages[idx - 1].timestamp).toDateString();
+                new Date(apiChatMessages[idx - 1].timestamp).toDateString();
 
-            const showNewMessagesDivider = idx === 3 && msg.senderId !== currentUser.id;
+            const showNewMessagesDivider = idx === 3 && msg.senderId !== safeUser.id;
 
             return (
               <div key={msg.id}>
@@ -1766,7 +1805,7 @@ export function MessagesScreen() {
                   senderName={
                     activeChat?.type === 'group' && !isOutgoing ? senderName : undefined
                   }
-                  messageStatus={getMessageStatus(msg, idx, chatMessages.length)}
+                  messageStatus={getMessageStatus(msg, idx, apiChatMessages.length)}
                   reactions={messageReactions[msg.id] || {}}
                   onAddReaction={handleAddReaction}
                   onRemoveReaction={handleRemoveReaction}
@@ -1782,7 +1821,7 @@ export function MessagesScreen() {
             const voiceMsg: Message = {
               id: `voice-sent-${idx}`,
               chatId: activeChatId || '',
-              senderId: currentUser.id,
+              senderId: safeUser.id,
               text: '🎙️ Голосовое сообщение',
               timestamp: new Date().toISOString(),
               type: 'voice',
@@ -1807,7 +1846,7 @@ export function MessagesScreen() {
             const videoMsg: Message = {
               id: `video-sent-${idx}`,
               chatId: activeChatId || '',
-              senderId: currentUser.id,
+              senderId: safeUser.id,
               text: '🎬 Кружок',
               timestamp: new Date().toISOString(),
               type: 'video_message',

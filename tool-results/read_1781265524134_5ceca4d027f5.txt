@@ -1,0 +1,778 @@
+     1→'use client'
+     2→
+     3→import { useState, useEffect, useRef, useCallback } from 'react'
+     4→import { motion, AnimatePresence } from 'framer-motion'
+     5→import { useAppStore, type AuthState } from '@/stores/app-store'
+     6→import { ArrowLeft, Camera, Check, Shield, Calendar, AlertCircle, Loader2, Lock } from 'lucide-react'
+     7→
+     8→/* ────────────────────────── helpers ────────────────────────── */
+     9→
+    10→/** Format raw digits to (999) 999-99-99 mask */
+    11→function formatPhone(raw: string): string {
+    12→  const d = raw.replace(/\D/g, '').slice(0, 10)
+    13→  let out = ''
+    14→  if (d.length > 0) out += '(' + d.slice(0, 3)
+    15→  if (d.length >= 3) out += ') '
+    16→  if (d.length > 3) out += d.slice(3, 6)
+    17→  if (d.length > 6) out += '-' + d.slice(6, 8)
+    18→  if (d.length > 8) out += '-' + d.slice(8, 10)
+    19→  return out
+    20→}
+    21→
+    22→/** Extract raw 10 digits from a masked string */
+    23→function rawDigits(masked: string): string {
+    24→  return masked.replace(/\D/g, '').slice(0, 10)
+    25→}
+    26→
+    27→/** Format phone for display: +7 999 123-45-67 */
+    28→function displayPhone(raw10: string): string {
+    29→  if (raw10.length < 10) return `+7 ${raw10}`
+    30→  return `+7 ${raw10.slice(0, 3)} ${raw10.slice(3, 6)}-${raw10.slice(6, 8)}-${raw10.slice(8, 10)}`
+    31→}
+    32→
+    33→/** Calculate age from date of birth */
+    34→function calculateAge(dob: Date): number {
+    35→  const today = new Date()
+    36→  let age = today.getFullYear() - dob.getFullYear()
+    37→  const monthDiff = today.getMonth() - dob.getMonth()
+    38→  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+    39→    age--
+    40→  }
+    41→  return age
+    42→}
+    43→
+    44→/* ────────────────────────── slide transition ────────────────────────── */
+    45→
+    46→const slideVariants = {
+    47→  enter: (dir: number) => ({ x: dir > 0 ? 300 : -300, opacity: 0 }),
+    48→  center: { x: 0, opacity: 1 },
+    49→  exit: (dir: number) => ({ x: dir > 0 ? -300 : 300, opacity: 0 }),
+    50→}
+    51→
+    52→const slideTransition = { duration: 0.35, ease: [0.4, 0, 0.2, 1] as const }
+    53→
+    54→/* ═══════════════════════════════════════════════════════════════
+    55→   PHONE LOGIN SCREEN
+    56→   ═══════════════════════════════════════════════════════════════ */
+    57→
+    58→function PhoneLoginScreen({ onNavigate }: { onNavigate: () => void }) {
+    59→  const { setAuthState, setPhoneNumber, phoneNumber } = useAppStore()
+    60→  const [inputVal, setInputVal] = useState(
+    61→    phoneNumber ? formatPhone(phoneNumber.replace(/^7/, '')) : ''
+    62→  )
+    63→  const inputRef = useRef<HTMLInputElement>(null)
+    64→
+    65→  const digits = rawDigits(inputVal)
+    66→  const isValid = digits.length === 10
+    67→
+    68→  const handleInput = useCallback(
+    69→    (e: React.ChangeEvent<HTMLInputElement>) => {
+    70→      const raw = rawDigits(e.target.value)
+    71→      const masked = formatPhone(raw)
+    72→      setInputVal(masked)
+    73→      setPhoneNumber(raw.length > 0 ? '7' + raw : '')
+    74→    },
+    75→    [setPhoneNumber]
+    76→  )
+    77→
+    78→  const handleSubmit = () => {
+    79→    if (!isValid) return
+    80→    setPhoneNumber('7' + digits)
+    81→    onNavigate()
+    82→    setAuthState('code')
+    83→  }
+    84→
+    85→  const handleGosuslugi = () => {
+    86→    // Mock: simulate instant auth via Gosuslugi
+    87→    setPhoneNumber('79991234567')
+    88→    onNavigate()
+    89→    setAuthState('profile')
+    90→  }
+    91→
+    92→  useEffect(() => {
+    93→    inputRef.current?.focus()
+    94→  }, [])
+    95→
+    96→  return (
+    97→    <motion.div
+    98→      className="flex flex-col items-center px-8 pt-16 w-full"
+    99→      initial={{ opacity: 0, y: 20 }}
+   100→      animate={{ opacity: 1, y: 0 }}
+   101→      transition={{ duration: 0.4 }}
+   102→    >
+   103→      {/* Logo */}
+   104→      <motion.div
+   105→        className="w-20 h-20 rounded-full tochka-gradient flex items-center justify-center shadow-xl mb-8"
+   106→        initial={{ scale: 0.8, opacity: 0 }}
+   107→        animate={{ scale: 1, opacity: 1 }}
+   108→        transition={{ duration: 0.5, delay: 0.1 }}
+   109→      >
+   110→        <span className="text-white text-3xl font-black">Т</span>
+   111→      </motion.div>
+   112→
+   113→      {/* Title */}
+   114→      <h1 className="text-[20px] font-bold text-foreground mb-2 text-center">
+   115→        Вход / Регистрация
+   116→      </h1>
+   117→
+   118→      {/* Subtitle */}
+   119→      <p className="text-[15px] text-muted-foreground mb-8 text-center">
+   120→        Введите номер телефона
+   121→      </p>
+   122→
+   123→      {/* Phone input */}
+   124→      <div className="w-full max-w-[326px] relative">
+   125→        <div
+   126→          className="flex items-center h-14 rounded-xl bg-card border transition-colors duration-200 px-4 gap-2"
+   127→          style={{
+   128→            borderColor: isValid
+   129→              ? 'var(--primary)'
+   130→              : 'var(--border)',
+   131→          }}
+   132→        >
+   133→          <span className="text-[16px] font-semibold text-foreground whitespace-nowrap select-none">
+   134→            +7
+   135→          </span>
+   136→          <div className="w-px h-6 bg-border" />
+   137→          <input
+   138→            ref={inputRef}
+   139→            type="tel"
+   140→            inputMode="numeric"
+   141→            value={inputVal}
+   142→            onChange={handleInput}
+   143→            placeholder="(999) 123-45-67"
+   144→            className="flex-1 bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground/50"
+   145→          />
+   146→        </div>
+   147→      </div>
+   148→
+   149→      {/* Submit button */}
+   150→      <motion.button
+   151→        className="w-full max-w-[326px] h-[50px] rounded-full mt-8 text-white font-semibold text-[16px] transition-all duration-200 disabled:cursor-not-allowed"
+   152→        style={{
+   153→          background: isValid
+   154→            ? 'var(--primary)'
+   155→            : 'rgba(108, 92, 231, 0.4)',
+   156→          color: isValid ? 'white' : 'rgba(255,255,255,0.7)',
+   157→        }}
+   158→        disabled={!isValid}
+   159→        onClick={handleSubmit}
+   160→        whileTap={isValid ? { scale: 0.97 } : undefined}
+   161→      >
+   162→        Получить код
+   163→      </motion.button>
+   164→
+   165→      {/* Gosuslugi link */}
+   166→      <button
+   167→        className="mt-6 text-[14px] text-primary font-medium hover:underline underline-offset-4"
+   168→        onClick={handleGosuslugi}
+   169→      >
+   170→        Войти через Госуслуги
+   171→      </button>
+   172→    </motion.div>
+   173→  )
+   174→}
+   175→
+   176→/* ═══════════════════════════════════════════════════════════════
+   177→   SMS CODE VERIFICATION SCREEN
+   178→   ═══════════════════════════════════════════════════════════════ */
+   179→
+   180→function SMSCodeScreen({ onBack, onNavigate }: { onBack: () => void; onNavigate: () => void }) {
+   181→  const { setAuthState, phoneNumber } = useAppStore()
+   182→  const [code, setCode] = useState(['', '', '', ''])
+   183→  const [timer, setTimer] = useState(59)
+   184→  const refs = useRef<(HTMLInputElement | null)[]>([])
+   185→
+   186→  // Derive canResend from timer value
+   187→  const canResend = timer <= 0
+   188→
+   189→  // Countdown timer
+   190→  useEffect(() => {
+   191→    if (timer <= 0) return
+   192→    const t = setTimeout(() => setTimer((s) => s - 1), 1000)
+   193→    return () => clearTimeout(t)
+   194→  }, [timer])
+   195→
+   196→  // Auto-advance when all 4 digits entered
+   197→  useEffect(() => {
+   198→    if (code.every((d) => d !== '')) {
+   199→      // Simulate verification success after a brief delay
+   200→      const t = setTimeout(() => {
+   201→        onNavigate()
+   202→        setAuthState('profile')
+   203→      }, 600)
+   204→      return () => clearTimeout(t)
+   205→    }
+   206→  }, [code, setAuthState, onNavigate])
+   207→
+   208→  const handleChange = (index: number, value: string) => {
+   209→    const digit = value.replace(/\D/g, '').slice(-1)
+   210→    if (!digit && value !== '') return // non-digit input
+   211→
+   212→    const newCode = [...code]
+   213→    newCode[index] = digit
+   214→    setCode(newCode)
+   215→
+   216→    // Auto-advance to next box
+   217→    if (digit && index < 3) {
+   218→      refs.current[index + 1]?.focus()
+   219→    }
+   220→  }
+   221→
+   222→  const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
+   223→    if (e.key === 'Backspace' && code[index] === '' && index > 0) {
+   224→      refs.current[index - 1]?.focus()
+   225→    }
+   226→  }
+   227→
+   228→  const handleResend = () => {
+   229→    setTimer(59)
+   230→    setCode(['', '', '', ''])
+   231→    refs.current[0]?.focus()
+   232→  }
+   233→
+   234→  const displayPhoneNum = displayPhone(phoneNumber.replace(/^7/, '') || '9991234567')
+   235→
+   236→  return (
+   237→    <motion.div
+   238→      className="flex flex-col items-center px-8 pt-8 w-full"
+   239→      initial={{ opacity: 0, y: 20 }}
+   240→      animate={{ opacity: 1, y: 0 }}
+   241→      transition={{ duration: 0.4 }}
+   242→    >
+   243→      {/* Back button */}
+   244→      <div className="w-full max-w-[326px] mb-8">
+   245→        <button
+   246→          className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+   247→          onClick={() => { onBack(); setAuthState('phone') }}
+   248→        >
+   249→          <ArrowLeft className="w-5 h-5" />
+   250→          <span className="text-[14px]">Назад</span>
+   251→        </button>
+   252→      </div>
+   253→
+   254→      {/* Title */}
+   255→      <h1 className="text-[20px] font-bold text-foreground mb-2 text-center">
+   256→        Введите код из SMS
+   257→      </h1>
+   258→
+   259→      {/* Subtitle */}
+   260→      <p className="text-[14px] text-muted-foreground mb-10 text-center">
+   261→        Код отправлен на {displayPhoneNum}
+   262→      </p>
+   263→
+   264→      {/* Code input boxes */}
+   265→      <div className="flex gap-3 mb-8">
+   266→        {code.map((digit, i) => (
+   267→          <input
+   268→            key={`code-box-${i}`}
+   269→            ref={(el) => { refs.current[i] = el }}
+   270→            type="tel"
+   271→            inputMode="numeric"
+   272→            maxLength={1}
+   273→            value={digit}
+   274→            onChange={(e) => handleChange(i, e.target.value)}
+   275→            onKeyDown={(e) => handleKeyDown(i, e)}
+   276→            className="w-12 h-12 rounded-[10px] bg-card border text-center text-[24px] font-bold text-foreground outline-none transition-colors duration-200 focus:ring-2 focus:ring-primary/30"
+   277→            style={{
+   278→              borderColor: digit ? 'var(--primary)' : 'var(--border)',
+   279→            }}
+   280→          />
+   281→        ))}
+   282→      </div>
+   283→
+   284→      {/* Timer / Resend */}
+   285→      <div className="h-6">
+   286→        {!canResend ? (
+   287→          <p className="text-[14px] text-muted-foreground">
+   288→            Отправить повторно через 0:{timer.toString().padStart(2, '0')}
+   289→          </p>
+   290→        ) : (
+   291→          <button
+   292→            className="text-[14px] text-primary font-medium hover:underline underline-offset-4"
+   293→            onClick={handleResend}
+   294→          >
+   295→            Отправить снова
+   296→          </button>
+   297→        )}
+   298→      </div>
+   299→    </motion.div>
+   300→  )
+   301→}
+   302→
+   303→/* ═══════════════════════════════════════════════════════════════
+   304→   PARENTAL CONSENT SCREEN (for minors 14-17)
+   305→   ═══════════════════════════════════════════════════════════════ */
+   306→
+   307→function ParentalConsentScreen({ onBack, onApproved }: { onBack: () => void; onApproved: () => void }) {
+   308→  const { setAuthState } = useAppStore()
+   309→  const [parentPhone, setParentPhone] = useState('')
+   310→  const [consentStatus, setConsentStatus] = useState<'idle' | 'pending' | 'approved'>('idle')
+   311→
+   312→  const handleSendRequest = () => {
+   313→    if (parentPhone.replace(/\D/g, '').length < 10) return
+   314→    setConsentStatus('pending')
+   315→    // Mock: automatically approve after 2 seconds
+   316→    setTimeout(() => {
+   317→      setConsentStatus('approved')
+   318→      setTimeout(() => {
+   319→        onApproved()
+   320→        setAuthState('authenticated')
+   321→      }, 800)
+   322→    }, 2000)
+   323→  }
+   324→
+   325→  return (
+   326→    <motion.div
+   327→      className="flex flex-col items-center px-8 pt-8 w-full"
+   328→      initial={{ opacity: 0, y: 20 }}
+   329→      animate={{ opacity: 1, y: 0 }}
+   330→      transition={{ duration: 0.4 }}
+   331→    >
+   332→      {/* Back button */}
+   333→      <div className="w-full max-w-[326px] mb-6">
+   334→        <button
+   335→          className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+   336→          onClick={onBack}
+   337→          disabled={consentStatus === 'pending'}
+   338→        >
+   339→          <ArrowLeft className="w-5 h-5" />
+   340→          <span className="text-[14px]">Назад</span>
+   341→        </button>
+   342→      </div>
+   343→
+   344→      {/* Shield icon */}
+   345→      <motion.div
+   346→        className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-6"
+   347→        initial={{ scale: 0.8, opacity: 0 }}
+   348→        animate={{ scale: 1, opacity: 1 }}
+   349→        transition={{ duration: 0.4, delay: 0.1 }}
+   350→      >
+   351→        <Shield className="w-8 h-8 text-primary" />
+   352→      </motion.div>
+   353→
+   354→      {/* Title */}
+   355→      <h1 className="text-[20px] font-bold text-foreground mb-2 text-center">
+   356→        Согласие законного представителя
+   357→      </h1>
+   358→
+   359→      {/* Subtitle */}
+   360→      <p className="text-[14px] text-muted-foreground mb-8 text-center max-w-[326px]">
+   361→        Для регистрации лицам младше 18 лет требуется согласие родителя или законного представителя
+   362→      </p>
+   363→
+   364→      {consentStatus === 'idle' && (
+   365→        <motion.div
+   366→          className="w-full max-w-[326px] space-y-4"
+   367→          initial={{ opacity: 0, y: 10 }}
+   368→          animate={{ opacity: 1, y: 0 }}
+   369→          transition={{ delay: 0.2 }}
+   370→        >
+   371→          {/* Parent phone */}
+   372→          <div>
+   373→            <label className="text-[13px] text-muted-foreground mb-1.5 block">
+   374→              Телефон родителя / опекуна <span className="text-destructive">*</span>
+   375→            </label>
+   376→            <div className="flex items-center h-14 rounded-xl bg-card border border-border px-4 gap-2">
+   377→              <span className="text-[16px] font-semibold text-foreground whitespace-nowrap select-none">+7</span>
+   378→              <div className="w-px h-6 bg-border" />
+   379→              <input
+   380→                type="tel"
+   381→                inputMode="numeric"
+   382→                value={parentPhone}
+   383→                onChange={(e) => setParentPhone(e.target.value)}
+   384→                placeholder="(999) 123-45-67"
+   385→                className="flex-1 bg-transparent text-[16px] text-foreground outline-none placeholder:text-muted-foreground/50"
+   386→              />
+   387→            </div>
+   388→          </div>
+   389→
+   390→          {/* Submit button */}
+   391→          <motion.button
+   392→            className="w-full h-[50px] rounded-full text-white font-semibold text-[16px] transition-all duration-200 disabled:cursor-not-allowed"
+   393→            style={{
+   394→              background: parentPhone.replace(/\D/g, '').length >= 10
+   395→                ? 'var(--primary)'
+   396→                : 'rgba(108, 92, 231, 0.4)',
+   397→              color: parentPhone.replace(/\D/g, '').length >= 10
+   398→                ? 'white'
+   399→                : 'rgba(255,255,255,0.7)',
+   400→            }}
+   401→            disabled={parentPhone.replace(/\D/g, '').length < 10}
+   402→            onClick={handleSendRequest}
+   403→            whileTap={parentPhone.replace(/\D/g, '').length >= 10 ? { scale: 0.97 } : undefined}
+   404→          >
+   405→            Отправить запрос
+   406→          </motion.button>
+   407→        </motion.div>
+   408→      )}
+   409→
+   410→      {consentStatus === 'pending' && (
+   411→        <motion.div
+   412→          className="flex flex-col items-center py-8"
+   413→          initial={{ opacity: 0, scale: 0.9 }}
+   414→          animate={{ opacity: 1, scale: 1 }}
+   415→          transition={{ duration: 0.3 }}
+   416→        >
+   417→          <motion.div
+   418→            animate={{ rotate: 360 }}
+   419→            transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
+   420→          >
+   421→            <Loader2 className="w-10 h-10 text-primary" />
+   422→          </motion.div>
+   423→          <p className="mt-4 text-[15px] font-medium text-foreground">
+   424→            Ожидание подтверждения
+   425→          </p>
+   426→          <p className="mt-1 text-[13px] text-muted-foreground">
+   427→            Запрос отправлен на номер +7 {parentPhone}
+   428→          </p>
+   429→        </motion.div>
+   430→      )}
+   431→
+   432→      {consentStatus === 'approved' && (
+   433→        <motion.div
+   434→          className="flex flex-col items-center py-8"
+   435→          initial={{ opacity: 0, scale: 0.9 }}
+   436→          animate={{ opacity: 1, scale: 1 }}
+   437→          transition={{ duration: 0.3 }}
+   438→        >
+   439→          <motion.div
+   440→            className="w-16 h-16 rounded-full bg-green-500/20 flex items-center justify-center"
+   441→            initial={{ scale: 0 }}
+   442→            animate={{ scale: 1 }}
+   443→            transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+   444→          >
+   445→            <Check className="w-8 h-8 text-green-600" />
+   446→          </motion.div>
+   447→          <p className="mt-4 text-[15px] font-medium text-foreground">
+   448→            Согласие получено!
+   449→          </p>
+   450→          <p className="mt-1 text-[13px] text-muted-foreground">
+   451→            Перенаправление...
+   452→          </p>
+   453→        </motion.div>
+   454→      )}
+   455→    </motion.div>
+   456→  )
+   457→}
+   458→
+   459→/* ═══════════════════════════════════════════════════════════════
+   460→   PROFILE CREATION SCREEN
+   461→   ═══════════════════════════════════════════════════════════════ */
+   462→
+   463→type ProfileStep = 'form' | 'age_blocked' | 'parental_consent'
+   464→
+   465→function ProfileCreationScreen({ onBack, onNavigate }: { onBack: () => void; onNavigate: () => void }) {
+   466→  const { setAuthState, setIsMinor } = useAppStore()
+   467→  const [nickname, setNickname] = useState('')
+   468→  const [name, setName] = useState('')
+   469→  const [dateOfBirth, setDateOfBirth] = useState('')
+   470→  const [nicknameDirty, setNicknameDirty] = useState(false)
+   471→  const [nicknameValid, setNicknameValid] = useState(false)
+   472→  const [step, setStep] = useState<ProfileStep>('form')
+   473→  const [userAge, setUserAge] = useState<number | null>(null)
+   474→
+   475→  // Mock nickname availability check (debounced) — only sets state in timeout callback
+   476→  useEffect(() => {
+   477→    if (!nicknameDirty || nickname.length < 3) return
+   478→    const t = setTimeout(() => {
+   479→      // Mock: all nicknames with 3+ chars are "available"
+   480→      setNicknameValid(true)
+   481→    }, 500)
+   482→    return () => clearTimeout(t)
+   483→  }, [nickname, nicknameDirty])
+   484→
+   485→  const isReady = nickname.length >= 3 && nicknameValid && dateOfBirth !== ''
+   486→
+   487→  const handleDone = () => {
+   488→    if (!dateOfBirth) return
+   489→
+   490→    const dob = new Date(dateOfBirth)
+   491→    const age = calculateAge(dob)
+   492→    setUserAge(age)
+   493→
+   494→    if (age < 14) {
+   495→      setStep('age_blocked')
+   496→      return
+   497→    }
+   498→
+   499→    if (age < 18) {
+   500→      setIsMinor(true)
+   501→      setStep('parental_consent')
+   502→      return
+   503→    }
+   504→
+   505→    // Adult: proceed normally
+   506→    setIsMinor(false)
+   507→    onNavigate()
+   508→    setAuthState('authenticated')
+   509→  }
+   510→
+   511→  // Age blocked screen
+   512→  if (step === 'age_blocked') {
+   513→    return (
+   514→      <motion.div
+   515→        className="flex flex-col items-center px-8 pt-16 w-full"
+   516→        initial={{ opacity: 0, y: 20 }}
+   517→        animate={{ opacity: 1, y: 0 }}
+   518→        transition={{ duration: 0.4 }}
+   519→      >
+   520→        <motion.div
+   521→          className="w-20 h-20 rounded-full bg-destructive/10 flex items-center justify-center mb-6"
+   522→          initial={{ scale: 0.8, opacity: 0 }}
+   523→          animate={{ scale: 1, opacity: 1 }}
+   524→          transition={{ duration: 0.4, delay: 0.1 }}
+   525→        >
+   526→          <AlertCircle className="w-10 h-10 text-destructive" />
+   527→        </motion.div>
+   528→        <h1 className="text-[20px] font-bold text-foreground mb-2 text-center">
+   529→          Регистрация недоступна
+   530→        </h1>
+   531→        <p className="text-[15px] text-muted-foreground mb-8 text-center max-w-[326px]">
+   532→          Регистрация доступна с 14 лет
+   533→        </p>
+   534→        <button
+   535→          className="w-full max-w-[326px] h-[50px] rounded-full bg-primary text-white font-semibold text-[16px]"
+   536→          onClick={() => setStep('form')}
+   537→        >
+   538→          Понятно
+   539→        </button>
+   540→      </motion.div>
+   541→    )
+   542→  }
+   543→
+   544→  // Parental consent step
+   545→  if (step === 'parental_consent') {
+   546→    return (
+   547→      <ParentalConsentScreen
+   548→        onBack={() => setStep('form')}
+   549→        onApproved={onNavigate}
+   550→      />
+   551→    )
+   552→  }
+   553→
+   554→  return (
+   555→    <motion.div
+   556→      className="flex flex-col items-center px-8 pt-8 w-full"
+   557→      initial={{ opacity: 0, y: 20 }}
+   558→      animate={{ opacity: 1, y: 0 }}
+   559→      transition={{ duration: 0.4 }}
+   560→    >
+   561→      {/* Back button */}
+   562→      <div className="w-full max-w-[326px] mb-6">
+   563→        <button
+   564→          className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors"
+   565→          onClick={() => { onBack(); setAuthState('code') }}
+   566→        >
+   567→          <ArrowLeft className="w-5 h-5" />
+   568→          <span className="text-[14px]">Назад</span>
+   569→        </button>
+   570→      </div>
+   571→
+   572→      {/* Avatar placeholder */}
+   573→      <motion.div
+   574→        className="relative mb-8"
+   575→        initial={{ scale: 0.8, opacity: 0 }}
+   576→        animate={{ scale: 1, opacity: 1 }}
+   577→        transition={{ duration: 0.4, delay: 0.1 }}
+   578→      >
+   579→        <div className="w-[100px] h-[100px] rounded-full bg-card border-2 border-dashed border-muted-foreground/30 flex items-center justify-center">
+   580→          <Camera className="w-8 h-8 text-muted-foreground/50" />
+   581→        </div>
+   582→        {/* Small edit badge */}
+   583→        <div className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-md">
+   584→          <Camera className="w-4 h-4 text-white" />
+   585→        </div>
+   586→      </motion.div>
+   587→
+   588→      {/* Nickname field */}
+   589→      <div className="w-full max-w-[326px] mb-4">
+   590→        <label className="text-[13px] text-muted-foreground mb-1.5 block">
+   591→          Никнейм <span className="text-destructive">*</span>
+   592→        </label>
+   593→        <div className="relative">
+   594→          <input
+   595→            type="text"
+   596→            value={nickname}
+   597→            onChange={(e) => {
+   598→              const val = e.target.value.replace(/[^a-zA-Z0-9_а-яА-Я]/g, '')
+   599→              setNickname(val)
+   600→              setNicknameDirty(val.length >= 3)
+   601→              setNicknameValid(false)
+   602→            }}
+   603→            placeholder="ваш_никнейм"
+   604→            className="w-full h-14 rounded-xl bg-card border px-4 pr-10 text-[16px] text-foreground outline-none transition-colors duration-200 focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground/50"
+   605→            style={{
+   606→              borderColor: nicknameValid ? 'var(--tochka-success)' : 'var(--border)',
+   607→            }}
+   608→          />
+   609→          {nicknameValid && (
+   610→            <motion.div
+   611→              className="absolute right-3 top-1/2 -translate-y-1/2"
+   612→              initial={{ scale: 0 }}
+   613→              animate={{ scale: 1 }}
+   614→              transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+   615→            >
+   616→              <Check className="w-5 h-5 text-tochka-success" />
+   617→            </motion.div>
+   618→          )}
+   619→        </div>
+   620→      </div>
+   621→
+   622→      {/* Name field */}
+   623→      <div className="w-full max-w-[326px] mb-4">
+   624→        <label className="text-[13px] text-muted-foreground mb-1.5 block">
+   625→          Имя <span className="text-muted-foreground/50">(необязательно)</span>
+   626→        </label>
+   627→        <input
+   628→          type="text"
+   629→          value={name}
+   630→          onChange={(e) => setName(e.target.value)}
+   631→          placeholder="Как вас зовут?"
+   632→          className="w-full h-14 rounded-xl bg-card border border-border px-4 text-[16px] text-foreground outline-none transition-colors duration-200 focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground/50"
+   633→        />
+   634→      </div>
+   635→
+   636→      {/* Date of Birth field */}
+   637→      <div className="w-full max-w-[326px] mb-8">
+   638→        <label className="text-[13px] text-muted-foreground mb-1.5 block">
+   639→          Дата рождения <span className="text-destructive">*</span>
+   640→        </label>
+   641→        <div className="relative">
+   642→          <input
+   643→            type="date"
+   644→            value={dateOfBirth}
+   645→            onChange={(e) => setDateOfBirth(e.target.value)}
+   646→            max={new Date().toISOString().split('T')[0]}
+   647→            className="w-full h-14 rounded-xl bg-card border border-border px-4 text-[16px] text-foreground outline-none transition-colors duration-200 focus:ring-2 focus:ring-primary/30 placeholder:text-muted-foreground/50"
+   648→            style={{
+   649→              borderColor: dateOfBirth ? 'var(--primary)' : 'var(--border)',
+   650→              colorScheme: 'dark',
+   651→            }}
+   652→          />
+   653→          {!dateOfBirth && (
+   654→            <div className="absolute inset-0 flex items-center px-4 pointer-events-none">
+   655→              <Calendar className="w-5 h-5 text-muted-foreground/50 mr-2" />
+   656→              <span className="text-muted-foreground/50 text-[16px]">Выберите дату</span>
+   657→            </div>
+   658→          )}
+   659→        </div>
+   660→        {/* Age indicator */}
+   661→        {dateOfBirth && userAge !== null && (
+   662→          <motion.div
+   663→            className="flex items-center gap-1.5 mt-2"
+   664→            initial={{ opacity: 0, y: -5 }}
+   665→            animate={{ opacity: 1, y: 0 }}
+   666→          >
+   667→            {userAge < 18 && <Lock className="size-3.5 text-primary" />}
+   668→            <span className={`text-[12px] ${userAge < 14 ? 'text-destructive' : userAge < 18 ? 'text-primary' : 'text-muted-foreground'}`}>
+   669→              {userAge < 14 ? 'Регистрация с 14 лет' : userAge < 18 ? `${userAge} лет — требуется согласие родителя` : `${userAge} лет`}
+   670→            </span>
+   671→          </motion.div>
+   672→        )}
+   673→      </div>
+   674→
+   675→      {/* Done button */}
+   676→      <motion.button
+   677→        className="w-full max-w-[326px] h-[50px] rounded-full text-white font-semibold text-[16px] transition-all duration-200 disabled:cursor-not-allowed"
+   678→        style={{
+   679→          background: isReady ? 'var(--primary)' : 'rgba(108, 92, 231, 0.4)',
+   680→          color: isReady ? 'white' : 'rgba(255,255,255,0.7)',
+   681→        }}
+   682→        disabled={!isReady}
+   683→        onClick={handleDone}
+   684→        whileTap={isReady ? { scale: 0.97 } : undefined}
+   685→      >
+   686→        Готово
+   687→      </motion.button>
+   688→
+   689→      {/* ESIA binding note */}
+   690→      <div className="mt-8 w-full max-w-[326px]">
+   691→        <div className="flex items-center gap-3 p-4 rounded-xl bg-card border border-border">
+   692→          <Shield className="w-8 h-8 text-primary shrink-0" />
+   693→          <div>
+   694→            <p className="text-[13px] font-medium text-foreground">
+   695→              Привязать Госуслуги
+   696→            </p>
+   697→            <p className="text-[12px] text-muted-foreground">
+   698→              Подтвердите личность через ЕСИА для доступа к сервисам
+   699→            </p>
+   700→          </div>
+   701→        </div>
+   702→      </div>
+   703→    </motion.div>
+   704→  )
+   705→}
+   706→
+   707→/* ═══════════════════════════════════════════════════════════════
+   708→   MAIN AUTH SCREEN COMPONENT
+   709→   ═══════════════════════════════════════════════════════════════ */
+   710→
+   711→export function AuthScreen() {
+   712→  const { authState, setAuthState } = useAppStore()
+   713→  const [direction, setDirection] = useState(1)
+   714→
+   715→  // Map auth state to screen — pass direction setter so back buttons can animate reverse
+   716→  const getScreen = () => {
+   717→    switch (authState) {
+   718→      case 'phone':
+   719→        return <PhoneLoginScreen onNavigate={() => setDirection(1)} />
+   720→      case 'code':
+   721→        return <SMSCodeScreen onBack={() => setDirection(-1)} onNavigate={() => setDirection(1)} />
+   722→      case 'profile':
+   723→        return <ProfileCreationScreen onBack={() => setDirection(-1)} onNavigate={() => setDirection(1)} />
+   724→      case 'unauthenticated':
+   725→      default:
+   726→        return <PhoneLoginScreen onNavigate={() => setDirection(1)} />
+   727→    }
+   728→  }
+   729→
+   730→  // Don't render if authenticated
+   731→  if (authState === 'authenticated') return null
+   732→
+   733→  return (
+   734→    <motion.div
+   735→      className="fixed inset-0 z-[200] flex flex-col items-center bg-background"
+   736→      initial={{ opacity: 0 }}
+   737→      animate={{ opacity: 1 }}
+   738→      exit={{ opacity: 0 }}
+   739→      transition={{ duration: 0.3 }}
+   740→    >
+   741→      {/* Subtle gradient background accent */}
+   742→      <div
+   743→        className="absolute inset-0 pointer-events-none"
+   744→        style={{
+   745→          background:
+   746→            'radial-gradient(ellipse at 50% 0%, rgba(108,92,231,0.08) 0%, transparent 60%)',
+   747→        }}
+   748→      />
+   749→
+   750→      {/* Content */}
+   751→      <div className="relative flex-1 w-full flex items-start justify-center overflow-y-auto pb-8">
+   752→        <AnimatePresence mode="wait" custom={direction}>
+   753→          <motion.div
+   754→            key={authState}
+   755→            custom={direction}
+   756→            variants={slideVariants}
+   757→            initial="enter"
+   758→            animate="center"
+   759→            exit="exit"
+   760→            transition={slideTransition}
+   761→            className="flex flex-col items-center w-full"
+   762→          >
+   763→            {getScreen()}
+   764→          </motion.div>
+   765→        </AnimatePresence>
+   766→      </div>
+   767→
+   768→      {/* Skip button for demo/testing */}
+   769→      <button
+   770→        onClick={() => setAuthState('authenticated')}
+   771→        className="absolute bottom-8 right-4 text-xs text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+   772→      >
+   773→        Пропустить →
+   774→      </button>
+   775→    </motion.div>
+   776→  )
+   777→}
+   778→

@@ -8,10 +8,22 @@ import {
   Headphones,
   MessageCircle,
   MapIcon,
+  Gamepad2,
+  Briefcase,
   ShoppingCart,
+  Crown,
+  Wallet,
+  Heart,
+  MapPin,
+  Users,
+  GraduationCap,
+  Calendar,
+  Bot,
   Settings,
   ChevronLeft,
   ChevronRight,
+  Radio,
+  Trophy,
 } from 'lucide-react'
 import { useAppStore, type ActiveTab } from '@/stores/app-store'
 import { cn } from '@/lib/utils'
@@ -28,22 +40,58 @@ import {
 // Navigation item type
 // --------------------------------------------
 
+type NavAction =
+  | { type: 'tab'; tab: ActiveTab; feedFilter?: string }
+  | { type: 'overlay'; setter: string }
+
 interface NavItem {
-  id: ActiveTab | 'video' | 'audio' | 'shop' | 'settings'
+  id: string
   label: string
+  emoji: string
   icon: React.ElementType
-  group: 'main' | 'media' | 'extra'
+  group: 'main' | 'social' | 'business' | 'profile' | 'system'
+  action: NavAction
 }
 
 const navItems: NavItem[] = [
-  { id: 'home', label: 'Главная', icon: Home, group: 'main' },
-  { id: 'video', label: 'Видео', icon: Video, group: 'media' },
-  { id: 'audio', label: 'Аудио', icon: Headphones, group: 'media' },
-  { id: 'messages', label: 'Мессенджер', icon: MessageCircle, group: 'main' },
-  { id: 'map', label: 'Карта', icon: MapIcon, group: 'main' },
-  { id: 'shop', label: 'Магазин', icon: ShoppingCart, group: 'extra' },
-  { id: 'settings', label: 'Настройки', icon: Settings, group: 'extra' },
+  // Main
+  { id: 'home', label: 'Главная', emoji: '🏠', icon: Home, group: 'main', action: { type: 'tab', tab: 'home', feedFilter: 'all' } },
+  { id: 'video', label: 'Видео', emoji: '📹', icon: Video, group: 'main', action: { type: 'tab', tab: 'home', feedFilter: 'video' } },
+  { id: 'audio', label: 'Аудио', emoji: '🎧', icon: Headphones, group: 'main', action: { type: 'tab', tab: 'home', feedFilter: 'audio' } },
+  { id: 'messages', label: 'Мессенджер', emoji: '💬', icon: MessageCircle, group: 'main', action: { type: 'tab', tab: 'messages' } },
+  { id: 'map', label: 'Карта', emoji: '🗺️', icon: MapIcon, group: 'main', action: { type: 'tab', tab: 'map' } },
+
+  // Social
+  { id: 'rooms', label: 'Комнаты', emoji: '🎮', icon: Radio, group: 'social', action: { type: 'overlay', setter: 'roomsOpen' } },
+  { id: 'communities', label: 'Сообщества', emoji: '👥', icon: Users, group: 'social', action: { type: 'overlay', setter: 'communitiesOpen' } },
+  { id: 'events', label: 'События', emoji: '📅', icon: Calendar, group: 'social', action: { type: 'overlay', setter: 'eventsOpen' } },
+  { id: 'beacon', label: 'Маяк', emoji: '🗺️', icon: MapPin, group: 'social', action: { type: 'overlay', setter: 'beaconOpen' } },
+
+  // Business
+  { id: 'business', label: 'Бизнес', emoji: '🏢', icon: Briefcase, group: 'business', action: { type: 'overlay', setter: 'businessOpen' } },
+  { id: 'shop', label: 'Магазин', emoji: '🛒', icon: ShoppingCart, group: 'business', action: { type: 'overlay', setter: 'shopOpen' } },
+  { id: 'wallet', label: 'Кошелёк', emoji: '💰', icon: Wallet, group: 'business', action: { type: 'overlay', setter: 'walletOpen' } },
+  { id: 'volunteer', label: 'Волонтёрство', emoji: '🤝', icon: Heart, group: 'business', action: { type: 'overlay', setter: 'volunteerOpen' } },
+  { id: 'mentorship', label: 'Наставничество', emoji: '🎓', icon: GraduationCap, group: 'business', action: { type: 'overlay', setter: 'mentorshipOpen' } },
+
+  // Profile
+  { id: 'kodex', label: 'Кодекс', emoji: '👑', icon: Trophy, group: 'profile', action: { type: 'overlay', setter: 'kodexOpen' } },
+  { id: 'game-center', label: 'Игровой центр', emoji: '🎮', icon: Gamepad2, group: 'profile', action: { type: 'overlay', setter: 'gameCenterOpen' } },
+  { id: 'ai-assistant', label: 'ИИ-помощник', emoji: '🤖', icon: Bot, group: 'profile', action: { type: 'overlay', setter: 'aiAssistantOpen' } },
+
+  // System
+  { id: 'settings', label: 'Настройки', emoji: '⚙️', icon: Settings, group: 'system', action: { type: 'overlay', setter: 'settingsOpen' } },
 ]
+
+const groupLabels: Record<string, string> = {
+  main: 'Основное',
+  social: 'Социальное',
+  business: 'Бизнес',
+  profile: 'Профиль',
+  system: '',
+}
+
+const groupOrder = ['main', 'social', 'business', 'profile', 'system']
 
 // --------------------------------------------
 // Sidebar nav item button
@@ -72,11 +120,11 @@ function SidebarNavItem({
       whileTap={{ scale: 0.95 }}
       onClick={onClick}
     >
-      <item.icon className="size-6 shrink-0" />
+      <item.icon className="size-5 shrink-0" />
       <AnimatePresence>
         {!collapsed && (
           <motion.span
-            className="text-[15px] font-medium whitespace-nowrap overflow-hidden"
+            className="text-[14px] font-medium whitespace-nowrap overflow-hidden"
             initial={{ opacity: 0, width: 0 }}
             animate={{ opacity: 1, width: 'auto' }}
             exit={{ opacity: 0, width: 0 }}
@@ -94,7 +142,7 @@ function SidebarNavItem({
       <Tooltip delayDuration={200}>
         <TooltipTrigger asChild>{iconEl}</TooltipTrigger>
         <TooltipContent side="right" sideOffset={8} className="text-sm font-medium">
-          {item.label}
+          {item.emoji} {item.label}
         </TooltipContent>
       </Tooltip>
     )
@@ -108,17 +156,7 @@ function SidebarNavItem({
 // --------------------------------------------
 
 export function DesktopSidebar() {
-  const {
-    activeTab,
-    setActiveTab,
-    desktopSidebarCollapsed,
-    setDesktopSidebarCollapsed,
-    currentUser,
-    unreadMessages,
-    setShopOpen,
-    setSettingsOpen,
-    setFeedFilter,
-  } = useAppStore()
+  const store = useAppStore()
 
   // Responsive: auto-collapse on md (768-1024px), allow toggle on lg+ (>=1024px)
   const [isMedium, setIsMedium] = useState(false)
@@ -126,7 +164,6 @@ export function DesktopSidebar() {
   useEffect(() => {
     function checkSize() {
       const w = window.innerWidth
-      // 768–1023px → medium (auto-collapsed)
       setIsMedium(w >= 768 && w < 1024)
     }
     checkSize()
@@ -135,44 +172,49 @@ export function DesktopSidebar() {
   }, [])
 
   // On medium screens, always show collapsed; on lg+ use store value
-  const collapsed = isMedium || desktopSidebarCollapsed
+  const collapsed = isMedium || store.desktopSidebarCollapsed
 
   // Figure out which nav item is "active"
-  const { feedFilter } = useAppStore()
+  const { feedFilter, activeTab } = store
+
   const getIsActive = (item: NavItem): boolean => {
-    if (item.id === 'home' && activeTab === 'home' && feedFilter === 'all') return true
-    if (item.id === 'video' && activeTab === 'home' && feedFilter === 'video') return true
-    if (item.id === 'audio' && activeTab === 'home' && feedFilter === 'audio') return true
-    if (item.id === 'messages' && activeTab === 'messages') return true
-    if (item.id === 'map' && activeTab === 'map') return true
+    if (item.action.type === 'tab') {
+      if (item.action.tab === 'home' && activeTab === 'home') {
+        return item.action.feedFilter === feedFilter || (!item.action.feedFilter && feedFilter === 'all')
+      }
+      if (item.action.tab === 'messages' && activeTab === 'messages') return true
+      if (item.action.tab === 'map' && activeTab === 'map') return true
+      if (item.action.tab === 'profile' && activeTab === 'profile') return true
+    }
+    // Overlay items — check if the corresponding overlay is open
+    if (item.action.type === 'overlay') {
+      const key = item.action.setter as keyof typeof store
+      return store[key] === true
+    }
     return false
   }
 
   const handleNavClick = (item: NavItem) => {
-    switch (item.id) {
-      case 'home':
-        setActiveTab('home')
-        setFeedFilter('all')
-        break
-      case 'map':
-      case 'messages':
-      case 'profile':
-        setActiveTab(item.id as ActiveTab)
-        break
-      case 'video':
-        setActiveTab('home')
-        setFeedFilter('video')
-        break
-      case 'audio':
-        setActiveTab('home')
-        setFeedFilter('audio')
-        break
-      case 'shop':
-        setShopOpen(true)
-        break
-      case 'settings':
-        setSettingsOpen(true)
-        break
+    if (item.action.type === 'tab') {
+      store.setActiveTab(item.action.tab)
+      if (item.action.feedFilter) {
+        store.setFeedFilter(item.action.feedFilter as 'all' | 'posts' | 'clips' | 'video' | 'audio' | 'subscriptions' | 'district')
+      } else if (item.action.tab === 'home') {
+        store.setFeedFilter('all')
+      }
+      if (item.action.tab !== 'messages') {
+        store.setActiveChatId(null)
+      }
+    } else if (item.action.type === 'overlay') {
+      const setterName = item.action.setter as keyof typeof store
+      const currentVal = store[setterName]
+      // Toggle: if already open, close; otherwise open
+      if (typeof currentVal === 'boolean') {
+        const setter = store[`set${setterName.charAt(0).toUpperCase()}${setterName.slice(1)}`] as ((v: boolean) => void) | undefined
+        if (setter) {
+          setter(!currentVal)
+        }
+      }
     }
   }
 
@@ -185,8 +227,6 @@ export function DesktopSidebar() {
     }
     return groupMap
   }, [])
-
-  const groupOrder = ['main', 'media', 'extra']
 
   return (
     <TooltipProvider>
@@ -232,7 +272,7 @@ export function DesktopSidebar() {
             {!collapsed && !isMedium && (
               <motion.button
                 className="ml-auto p-1.5 rounded-md hover:bg-accent/60 text-muted-foreground hover:text-foreground transition-colors shrink-0"
-                onClick={() => setDesktopSidebarCollapsed(true)}
+                onClick={() => store.setDesktopSidebarCollapsed(true)}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.8 }}
@@ -253,6 +293,12 @@ export function DesktopSidebar() {
             return (
               <div key={groupKey}>
                 {gi > 0 && <Separator className="my-2 mx-2" />}
+                {/* Group label (only shown when not collapsed) */}
+                {!collapsed && groupLabels[groupKey] && (
+                  <p className="px-4 pt-1 pb-0.5 text-[11px] font-medium text-muted-foreground/60 uppercase tracking-wider">
+                    {groupLabels[groupKey]}
+                  </p>
+                )}
                 {items.map((item) => (
                   <SidebarNavItem
                     key={item.id}
@@ -272,7 +318,7 @@ export function DesktopSidebar() {
           {collapsed && !isMedium && (
             <motion.button
               className="flex items-center justify-center h-10 w-10 mx-auto mb-2 rounded-lg hover:bg-accent/60 text-muted-foreground hover:text-foreground transition-colors"
-              onClick={() => setDesktopSidebarCollapsed(false)}
+              onClick={() => store.setDesktopSidebarCollapsed(false)}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
@@ -291,6 +337,7 @@ export function DesktopSidebar() {
             collapsed ? 'px-2' : 'px-4'
           )}
         >
+          {store.currentUser ? (
           <div
             className={cn(
               'flex items-center gap-3',
@@ -300,9 +347,9 @@ export function DesktopSidebar() {
             {/* Avatar */}
             <div className="shrink-0">
               <Avatar className="size-9 border border-border">
-                <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+                <AvatarImage src={store.currentUser.avatar} alt={store.currentUser.name} />
                 <AvatarFallback className="text-xs font-semibold">
-                  {currentUser.name.slice(0, 2).toUpperCase()}
+                  {store.currentUser.name.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
             </div>
@@ -318,10 +365,10 @@ export function DesktopSidebar() {
                   transition={{ duration: 0.2, ease: 'easeInOut' }}
                 >
                   <p className="text-sm font-semibold truncate text-foreground">
-                    {currentUser.name}
+                    {store.currentUser.name}
                   </p>
                   <p className="text-[11px] text-primary font-medium truncate">
-                    {currentUser.kodexLevelName} • {currentUser.kodexPoints} XP
+                    {store.currentUser.kodexLevelName} • {store.currentUser.kodexPoints} XP
                   </p>
                 </motion.div>
               )}
@@ -332,7 +379,7 @@ export function DesktopSidebar() {
               {!collapsed && (
                 <motion.button
                   className="shrink-0 p-1.5 rounded-md hover:bg-accent/60 text-muted-foreground hover:text-foreground transition-colors"
-                  onClick={() => setSettingsOpen(true)}
+                  onClick={() => store.setSettingsOpen(true)}
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.8 }}
@@ -344,12 +391,19 @@ export function DesktopSidebar() {
               )}
             </AnimatePresence>
           </div>
+          ) : (
+            <div className={cn('flex items-center', collapsed ? 'justify-center' : 'px-2')}>
+              <div className="size-9 rounded-full bg-muted flex items-center justify-center">
+                <span className="text-xs text-muted-foreground">?</span>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Unread messages badge (collapsed mode, shown near messages icon) */}
-        {collapsed && unreadMessages > 0 && (
-          <div className="absolute top-[calc(14px+40px*3+8px)] right-1 size-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shadow-md pointer-events-none">
-            {unreadMessages > 99 ? '99+' : unreadMessages}
+        {/* Unread messages badge (collapsed mode) */}
+        {collapsed && store.unreadMessages > 0 && (
+          <div className="absolute top-[calc(14px+40px*4+8px)] right-1 size-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center shadow-md pointer-events-none">
+            {store.unreadMessages > 99 ? '99+' : store.unreadMessages}
           </div>
         )}
       </motion.aside>

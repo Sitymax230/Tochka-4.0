@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useMotionValue, useTransform, PanInfo } from '
 import { X, Heart, MessageCircle, UserPlus, Swords, Share2, AtSign, MapPin, RefreshCw, Gift, Target, Zap, CheckCheck } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { notifications as mockNotifications, type Notification } from '@/lib/mock-data'
+import { useNotifications, useMarkAllNotificationsRead } from '@/hooks/use-api'
 import { formatRelativeTime, cn } from '@/lib/utils-tochka'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -249,17 +250,33 @@ function NotificationItem({
 }
 
 export function NotificationsScreen() {
-  const { notificationsOpen, setNotificationsOpen, unreadNotifications } = useAppStore()
+  const { notificationsOpen, setNotificationsOpen, unreadNotifications, currentUserId } = useAppStore()
   const [activeFilter, setActiveFilter] = useState<NotifFilter>('all')
   const [dismissedIds, setDismissedIds] = useState<Set<string>>(new Set())
   const [readIds, setReadIds] = useState<Set<string>>(new Set())
 
+  // Fetch notifications from API, fallback to mock
+  const notificationsQuery = useNotifications(currentUserId || 'user-1')
+  const markAllReadMutation = useMarkAllNotificationsRead()
+
+  const allNotifications: Notification[] = notificationsQuery.data?.notifications?.length
+    ? notificationsQuery.data.notifications.map((n): Notification => ({
+        id: n.id,
+        type: n.type as Notification['type'],
+        icon: n.icon,
+        text: n.text,
+        timestamp: n.timestamp,
+        read: n.read,
+        userId: n.userId,
+      }))
+    : mockNotifications
+
   // Filter notifications
   const filteredNotifications = useMemo(() =>
-    mockNotifications
+    allNotifications
       .filter((n) => !dismissedIds.has(n.id))
       .filter((n) => activeFilter === 'all' || n.type === activeFilter),
-    [dismissedIds, activeFilter]
+    [allNotifications, dismissedIds, activeFilter]
   )
 
   // Group notifications
@@ -277,6 +294,10 @@ export function NotificationsScreen() {
       if (!n.read) newReadIds.add(n.id)
     })
     setReadIds(newReadIds)
+    // Also mark as read on the server
+    if (currentUserId) {
+      markAllReadMutation.mutate(currentUserId)
+    }
   }
 
   return (

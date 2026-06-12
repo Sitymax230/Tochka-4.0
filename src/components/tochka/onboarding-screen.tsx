@@ -29,7 +29,7 @@ const KODEX_LEVELS = [
   { level: 5, name: 'Легенда', range: '10 000+ очков', description: 'Легенда Точки! Ваше влияние вдохновляет тысячи людей.', color: '#E74C3C' },
 ]
 
-const STORAGE_KEY = 'tochka_onboarding_complete'
+const STORAGE_KEY = 'tochka_onboarding_done'
 
 const slideVariants = {
   enter: (direction: number) => ({
@@ -47,23 +47,30 @@ const slideVariants = {
 }
 
 export function OnboardingScreen() {
-  const { onboardingOpen, setOnboardingOpen } = useAppStore()
+  const { onboardingOpen, setOnboardingOpen, authState } = useAppStore()
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState(1)
   const [selectedInterests, setSelectedInterests] = useState<Set<string>>(new Set())
 
-  // Check localStorage on mount
+  // Check localStorage on mount — skip onboarding if already done or if not authenticated
   useEffect(() => {
+    // Only show onboarding after user is authenticated
+    if (authState !== 'authenticated') {
+      setOnboardingOpen(false)
+      return
+    }
     try {
       const completed = localStorage.getItem(STORAGE_KEY)
-      if (!completed) {
+      if (completed) {
+        setOnboardingOpen(false)
+      } else {
         setOnboardingOpen(true)
       }
     } catch {
       // localStorage not available
       setOnboardingOpen(true)
     }
-  }, [setOnboardingOpen])
+  }, [setOnboardingOpen, authState])
 
   const completeOnboarding = () => {
     try {

@@ -32,6 +32,7 @@ import {
   FileEdit,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/app-store';
+import { useCreatePost } from '@/hooks/use-api';
 import { cn } from '@/lib/utils-tochka';
 import { Button } from '@/components/ui/button';
 
@@ -189,7 +190,12 @@ function PostEditor({ onBack }: { onBack: () => void }) {
   const [text, setText] = useState('');
   const [selectedMood, setSelectedMood] = useState<string | null>(null);
   const [visibility, setVisibility] = useState<VisibilityOption>('all');
+  const [isAdultContent, setIsAdultContent] = useState(false);
+  const [geoTag, setGeoTag] = useState('');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const maxChars = 2000;
+  const { setCreateModalOpen } = useAppStore();
+  const createPostMutation = useCreatePost();
 
   const attachButtons = [
     { icon: Image, label: 'Фото', emoji: '📷' },
@@ -231,7 +237,19 @@ function PostEditor({ onBack }: { onBack: () => void }) {
           whileTap={{ scale: 0.95 }}
           onClick={() => {
             if (text.trim()) {
-              // Post publish logic would go here
+              // Publish post via API
+              const userId = useAppStore.getState().currentUserId || 'user-1';
+              createPostMutation.mutate({
+                text: text.trim(),
+                authorId: userId,
+                tags: selectedTags.length > 0 ? selectedTags.join(',') : undefined,
+                geoTag: geoTag || undefined,
+                isAdultContent: isAdultContent,
+              }, {
+                onSuccess: () => {
+                  setCreateModalOpen(false);
+                },
+              });
             }
           }}
         >

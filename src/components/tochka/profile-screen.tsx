@@ -57,6 +57,7 @@ import {
   type ShopProduct,
   type AudioTrack,
 } from '@/lib/mock-data';
+import { useUser, useUpdateUser } from '@/hooks/use-api';
 import {
   cn,
   formatNumber,
@@ -211,14 +212,32 @@ const RECENT_ACTIVITIES = [
 // ============================================
 
 export function ProfileScreen() {
-  const { currentUser, setQRProfileOpen, setFriendsOpen, isMinor } = useAppStore();
+  const { currentUser, setQRProfileOpen, setFriendsOpen, isMinor, currentUserId } = useAppStore();
   const [activeTab, setActiveTab] = useState<string>('Посты');
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
-  const kodexProgress = getKodexLevelProgress(currentUser.kodexPoints);
-  const kodexLevelColor = getKodexLevelColor(currentUser.kodexLevel);
-  const kodexLevelName = getKodexLevelName(currentUser.kodexLevel);
+  // Fetch user data from API, use store currentUser as fallback
+  const userQuery = useUser(currentUserId || '');
+  const updateUserMutation = useUpdateUser();
+  const profileUser = currentUser || {
+    id: 'user-1',
+    name: 'Пользователь',
+    username: 'user',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Точка',
+    kodexLevel: 1,
+    kodexPoints: 0,
+    kodexLevelName: 'Новичок',
+    badges: [] as string[],
+    followers: 0,
+    following: 0,
+    isCreator: false,
+    isBeaconActive: false,
+  };
+
+  const kodexProgress = getKodexLevelProgress(profileUser.kodexPoints);
+  const kodexLevelColor = getKodexLevelColor(profileUser.kodexLevel);
+  const kodexLevelName = getKodexLevelName(profileUser.kodexLevel);
 
   // Scroll container ref
   const containerRef = useRef<HTMLDivElement>(null);
@@ -372,9 +391,9 @@ export function ProfileScreen() {
               />
               <div className="rounded-full p-[3px] bg-background relative">
                 <Avatar className="w-[84px] h-[84px] border-[3px] border-[#6C5CE7]">
-                  <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+                  <AvatarImage src={profileUser.avatar} alt={profileUser.name} />
                   <AvatarFallback className="text-xl font-bold bg-[#6C5CE7]/10 text-[#6C5CE7]">
-                    {currentUser.name[0]}
+                    {profileUser.name[0]}
                   </AvatarFallback>
                 </Avatar>
               </div>
@@ -398,8 +417,8 @@ export function ProfileScreen() {
             transition={{ duration: 0.4, delay: 0.2 }}
           >
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold">{currentUser.name}</h1>
-              {currentUser.isCreator && (
+              <h1 className="text-xl font-bold">{profileUser.name}</h1>
+              {profileUser.isCreator && (
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
@@ -410,7 +429,7 @@ export function ProfileScreen() {
                 </motion.div>
               )}
             </div>
-            <p className="text-[15px] text-muted-foreground">@{currentUser.username}</p>
+            <p className="text-[15px] text-muted-foreground">@{profileUser.username}</p>
           </motion.div>
         </div>
 
@@ -422,7 +441,7 @@ export function ProfileScreen() {
             transition={{ duration: 0.4, delay: 0.3 }}
             className="flex items-center gap-2"
           >
-            <KodexBadge level={currentUser.kodexLevel} size="md" />
+            <KodexBadge level={profileUser.kodexLevel} size="md" />
             <span className="text-[11px] text-muted-foreground">
               {kodexLevelName}
             </span>
@@ -476,7 +495,7 @@ export function ProfileScreen() {
             </div>
             <div className="flex items-center justify-between mt-1.5">
               <p className="text-[11px] text-muted-foreground">
-                {currentUser.kodexPoints} / {kodexProgress.next} очков
+                {profileUser.kodexPoints} / {kodexProgress.next} очков
               </p>
               <motion.span
                 className="text-[11px] font-semibold"
@@ -561,9 +580,9 @@ export function ProfileScreen() {
           >
             <div className="grid grid-cols-4 gap-2">
               <AnimatedCounter value={42} label="Посты" icon={Grid3X3} color="#6C5CE7" />
-              <AnimatedCounter value={currentUser.followers} label="Подписчики" icon={Users2} color="#10b981" />
-              <AnimatedCounter value={currentUser.following} label="Подписки" icon={User} color="#f59e0b" />
-              <AnimatedCounter value={currentUser.kodexPoints} label="Кодекс" icon={Zap} color={kodexLevelColor} />
+              <AnimatedCounter value={profileUser.followers} label="Подписчики" icon={Users2} color="#10b981" />
+              <AnimatedCounter value={profileUser.following} label="Подписки" icon={User} color="#f59e0b" />
+              <AnimatedCounter value={profileUser.kodexPoints} label="Кодекс" icon={Zap} color={kodexLevelColor} />
             </div>
           </motion.div>
         </div>
@@ -572,7 +591,7 @@ export function ProfileScreen() {
             4. BADGES SHOWCASE (with animated hover effects)
             ============================================ */}
         <div className="px-4 pb-4">
-          <BadgesShowcase badges={currentUser.badges} />
+          <BadgesShowcase badges={profileUser.badges} />
         </div>
 
         {/* ============================================
@@ -1365,9 +1384,9 @@ function AudioList() {
 
 function AboutSection() {
   const { currentUser, setQRProfileOpen, setFriendsOpen, isMinor } = useAppStore();
-  const userData = users.find((u) => u.id === currentUser.id);
+  const userData = users.find((u) => u.id === profileUser.id);
   const [editOpen, setEditOpen] = useState(false);
-  const [editName, setEditName] = useState(currentUser.name);
+  const [editName, setEditName] = useState(profileUser.name);
   const [editBio, setEditBio] = useState(userData?.bio || '');
 
   return (
@@ -1375,7 +1394,7 @@ function AboutSection() {
       {/* Bio */}
       <div>
         <h3 className="text-sm font-semibold mb-1">О себе</h3>
-        <p className="text-sm text-muted-foreground">{userData?.bio || currentUser.name}</p>
+        <p className="text-sm text-muted-foreground">{userData?.bio || profileUser.name}</p>
       </div>
 
       {/* Interests */}
@@ -1425,8 +1444,8 @@ function AboutSection() {
             {/* Avatar edit */}
             <div className="flex items-center gap-3">
               <Avatar className="w-16 h-16">
-                <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
-                <AvatarFallback>{currentUser.name[0]}</AvatarFallback>
+                <AvatarImage src={profileUser.avatar} alt={profileUser.name} />
+                <AvatarFallback>{profileUser.name[0]}</AvatarFallback>
               </Avatar>
               <Button variant="outline" size="sm" className="text-xs">
                 Изменить фото

@@ -6,15 +6,44 @@ import { Plus, Sparkles } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { useAppStore } from '@/stores/app-store'
 import { getStoriesWithUsers } from '@/lib/mock-data'
+import { useStories } from '@/hooks/use-api'
 import { cn } from '@/lib/utils-tochka'
 
 export function StoriesRow() {
   const currentUser = useAppStore((s) => s.currentUser)
   const { setStoryViewerOpen, setStoryViewerIndex, closeAllOverlays, setCreateModalOpen } = useAppStore()
-  const storiesWithUsers = getStoriesWithUsers()
+
+  // Fetch stories from API, fallback to mock
+  const storiesQuery = useStories()
+  const mockStoriesWithUsers = getStoriesWithUsers()
+
+  // Map API stories to the format expected by the component
+  const storiesWithUsers = storiesQuery.data?.stories?.length
+    ? storiesQuery.data.stories.map((s) => ({
+        ...s,
+        user: s.user ? {
+          id: s.user.id,
+          name: s.user.name,
+          username: s.user.username,
+          avatar: s.user.avatar || '',
+          kodexLevel: s.user.kodexLevel || 1,
+          kodexLevelName: s.user.kodexLevelName || 'Новичок',
+        } : {
+          id: s.userId,
+          name: 'Пользователь',
+          username: 'user',
+          avatar: '',
+          kodexLevel: 1,
+          kodexLevelName: 'Новичок',
+        },
+      }))
+    : mockStoriesWithUsers
   const [myStoryPosted] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const [scrollOffset, setScrollOffset] = useState(0)
+
+  // currentUser could be null, provide fallback
+  const safeCurrentUser = currentUser || { id: 'user-1', name: 'Пользователь', username: 'user', avatar: '' }
 
   // Subtle parallax on scroll
   useEffect(() => {
@@ -28,8 +57,8 @@ export function StoriesRow() {
   }, [])
 
   // Separate current user's story from others
-  const myStory = storiesWithUsers.find((s) => s.userId === currentUser.id)
-  const otherStories = storiesWithUsers.filter((s) => s.userId !== currentUser.id)
+  const myStory = storiesWithUsers.find((s) => s.userId === safeCurrentUser.id)
+  const otherStories = storiesWithUsers.filter((s) => s.userId !== safeCurrentUser.id)
 
   // Mock online users
   const onlineUserIds = ['user-2', 'user-4', 'user-7']
@@ -50,7 +79,7 @@ export function StoriesRow() {
               setCreateModalOpen(true)
               return
             }
-            const myIndex = storiesWithUsers.findIndex((s) => s.userId === currentUser.id)
+            const myIndex = storiesWithUsers.findIndex((s) => s.userId === safeCurrentUser.id)
             if (myIndex >= 0) {
               handleStoryClick(myIndex)
             }
@@ -65,8 +94,8 @@ export function StoriesRow() {
             <div className="story-add-ring story-my-card-gradient rounded-full">
               <div className="story-ring-inner bg-background">
                 <Avatar className="size-14">
-                  <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
-                  <AvatarFallback>{currentUser.name.slice(0, 2)}</AvatarFallback>
+                  <AvatarImage src={safeCurrentUser.avatar} alt={safeCurrentUser.name} />
+                  <AvatarFallback>{safeCurrentUser.name.slice(0, 2)}</AvatarFallback>
                 </Avatar>
               </div>
             </div>
