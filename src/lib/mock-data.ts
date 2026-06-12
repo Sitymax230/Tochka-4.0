@@ -307,6 +307,7 @@ export interface Post {
   timestamp: string;
   geoTag?: string;
   tags: string[];
+  isAdultContent?: boolean;
 }
 
 export const posts: Post[] = [
@@ -332,6 +333,7 @@ export const posts: Post[] = [
     sharesCount: 23,
     timestamp: '2025-03-04T07:15:00Z',
     tags: ['клипы', 'съёмка', 'творчество'],
+    isAdultContent: true,
   },
   {
     id: 'post-3',
@@ -400,6 +402,7 @@ export const posts: Post[] = [
     sharesCount: 15,
     timestamp: '2025-03-03T22:30:00Z',
     tags: ['киберспорт', 'победа', 'турнир'],
+    isAdultContent: true,
   },
   {
     id: 'post-9',
@@ -650,7 +653,9 @@ export interface Message {
   senderId: string;
   text: string;
   timestamp: string;
-  type: 'text' | 'image' | 'voice' | 'system';
+  type: 'text' | 'image' | 'voice' | 'system' | 'video_message';
+  videoMessageDuration?: number; // seconds, for video_message type
+  isMirrored?: boolean; // front camera mirror effect
 }
 
 export const messages: Message[] = [
@@ -664,7 +669,9 @@ export const messages: Message[] = [
   { id: 'msg-1-7', chatId: 'chat-1', senderId: 'user-1', text: 'Где снимали?', timestamp: '2025-03-04T10:15:00Z', type: 'text' },
   { id: 'msg-1-8', chatId: 'chat-1', senderId: 'user-2', text: 'На Петроградке, в старых дворах', timestamp: '2025-03-04T10:18:00Z', type: 'text' },
   { id: 'msg-1-9', chatId: 'chat-1', senderId: 'user-2', text: '🎙️ Голосовое сообщение', timestamp: '2025-03-04T10:20:00Z', type: 'voice' },
+  { id: 'msg-1-9b', chatId: 'chat-1', senderId: 'user-2', text: '🎬 Кружок', timestamp: '2025-03-04T10:22:00Z', type: 'video_message', videoMessageDuration: 15, isMirrored: true },
   { id: 'msg-1-10', chatId: 'chat-1', senderId: 'user-2', text: 'Привет! Посмотри мой новый клип 😊', timestamp: '2025-03-04T10:30:00Z', type: 'text' },
+  { id: 'msg-1-11', chatId: 'chat-1', senderId: 'user-1', text: '🎬 Кружок', timestamp: '2025-03-04T10:35:00Z', type: 'video_message', videoMessageDuration: 8, isMirrored: true },
 
   // Chat 2 - Креативная команда
   { id: 'msg-2-1', chatId: 'chat-2', senderId: 'user-5', text: 'Народ, есть идея для совместного проекта!', timestamp: '2025-03-04T08:00:00Z', type: 'text' },
@@ -678,6 +685,7 @@ export const messages: Message[] = [
   { id: 'msg-2-9', chatId: 'chat-2', senderId: 'user-2', text: 'Давайте в 15:00 в кафе на Невском?', timestamp: '2025-03-04T09:30:00Z', type: 'text' },
   { id: 'msg-2-10', chatId: 'chat-2', senderId: 'user-5', text: 'Встречаемся завтра в 15:00 для съёмки', timestamp: '2025-03-04T09:45:00Z', type: 'text' },
   { id: 'msg-2-11', chatId: 'chat-2', senderId: 'user-1', text: '🎉 Отлично, жду!', timestamp: '2025-03-04T09:50:00Z', type: 'text' },
+  { id: 'msg-2-12', chatId: 'chat-2', senderId: 'user-5', text: '🎬 Кружок', timestamp: '2025-03-04T09:55:00Z', type: 'video_message', videoMessageDuration: 30 },
 
   // Chat 3 - Private with Дмитрий
   { id: 'msg-3-1', chatId: 'chat-3', senderId: 'user-3', text: 'Привет! Сделал рефакторинг модуля авторизации', timestamp: '2025-03-04T07:00:00Z', type: 'text' },
@@ -1954,6 +1962,555 @@ export const districtPosts: DistrictPost[] = [
   },
 ];
 
+// --------------------------------------------
+// Video Channels (5+)
+// --------------------------------------------
+export interface VideoChannel {
+  id: string;
+  name: string;
+  avatar: string;
+  subscribers: number;
+  verified: boolean;
+  description: string;
+}
+
+export const videoChannels: VideoChannel[] = [
+  {
+    id: 'vch-1',
+    name: 'ТехноМир',
+    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=technomir',
+    subscribers: 2450000,
+    verified: true,
+    description: 'Обзоры гаджетов, технологий и всего самого интересного из мира IT',
+  },
+  {
+    id: 'vch-2',
+    name: 'МашаВлог',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=МашаВлог',
+    subscribers: 890000,
+    verified: true,
+    description: 'Лайфстайл, дизайн и жизнь в Петербурге 🌉',
+  },
+  {
+    id: 'vch-3',
+    name: 'ГеймерПро',
+    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=gamerpro',
+    subscribers: 1560000,
+    verified: true,
+    description: 'Стримы, обзоры игр и киберспорт 🎮',
+  },
+  {
+    id: 'vch-4',
+    name: 'НаукаПросто',
+    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=nauka',
+    subscribers: 670000,
+    verified: true,
+    description: 'Наука простым языком для всех 🧪',
+  },
+  {
+    id: 'vch-5',
+    name: 'Путешествуй!',
+    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=travel',
+    subscribers: 430000,
+    verified: false,
+    description: 'Бюджетные путешествия, лайфхаки и маршруты ✈️',
+  },
+  {
+    id: 'vch-6',
+    name: 'МузыкаLive',
+    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=musicalive',
+    subscribers: 1120000,
+    verified: true,
+    description: 'Живые выступления, каверы и музыкальные обзоры 🎵',
+  },
+  {
+    id: 'vch-7',
+    name: 'СпортМотивация',
+    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=sport',
+    subscribers: 780000,
+    verified: false,
+    description: 'Фитнес, тренировки и мотивация на каждый день 💪',
+  },
+];
+
+// --------------------------------------------
+// Video Items (20+)
+// --------------------------------------------
+export interface VideoComment {
+  id: string;
+  userId: string;
+  text: string;
+  likes: number;
+  time: string;
+  replies?: VideoComment[];
+}
+
+export interface VideoItem {
+  id: string;
+  channelId: string;
+  title: string;
+  thumbnail: string;
+  views: number;
+  duration: number; // seconds
+  uploadedAt: string;
+  category: string;
+  likes: number;
+  dislikes: number;
+  description: string;
+  comments: VideoComment[];
+  isShort?: boolean;
+}
+
+export const videoItems: VideoItem[] = [
+  {
+    id: 'vid-1',
+    channelId: 'vch-1',
+    title: 'iPhone 17 Pro — полный обзор и сравнение с конкурентами',
+    thumbnail: 'https://picsum.photos/seed/vid1/640/360',
+    views: 1245000,
+    duration: 1842,
+    uploadedAt: '2025-03-03T14:00:00Z',
+    category: 'Технологии',
+    likes: 45000,
+    dislikes: 1200,
+    description: 'Полный обзор нового iPhone 17 Pro. Камера, производительность, батарея — всё, что нужно знать перед покупкой. Сравниваем с Samsung Galaxy S25 и Pixel 9 Pro.',
+    comments: [
+      { id: 'vc-1', userId: 'user-3', text: 'Отличный обзор! Жду сравнение с Pixel', likes: 234, time: '2 часа назад', replies: [{ id: 'vc-1-r1', userId: 'user-2', text: 'Да, Pixel сейчас топ!', likes: 12, time: '1 час назад' }] },
+      { id: 'vc-2', userId: 'user-5', text: 'Камера впечатляет 📸', likes: 89, time: '3 часа назад' },
+      { id: 'vc-3', userId: 'user-9', text: 'Ценник кусается конечно...', likes: 456, time: '5 часов назад' },
+    ],
+  },
+  {
+    id: 'vid-2',
+    channelId: 'vch-2',
+    title: 'День из жизни дизайнера в СПб | Влог',
+    thumbnail: 'https://picsum.photos/seed/vid2/640/360',
+    views: 567000,
+    duration: 924,
+    uploadedAt: '2025-03-04T08:30:00Z',
+    category: 'Лайфстайл',
+    likes: 23000,
+    dislikes: 340,
+    description: 'Как проходит мой день как дизайнера в Санкт-Петербурге. Утренняя рутина, работа в офисе, прогулки по городу.',
+    comments: [
+      { id: 'vc-4', userId: 'user-4', text: 'Обожаю такие влоги! ❤️', likes: 78, time: '1 час назад' },
+      { id: 'vc-5', userId: 'user-6', text: 'СПб лучший город!', likes: 145, time: '2 часа назад' },
+    ],
+  },
+  {
+    id: 'vid-3',
+    channelId: 'vch-3',
+    title: 'GTA 6 — первый геймплей! Всё что известно',
+    thumbnail: 'https://picsum.photos/seed/vid3/640/360',
+    views: 3450000,
+    duration: 2400,
+    uploadedAt: '2025-03-02T18:00:00Z',
+    category: 'Игры',
+    likes: 156000,
+    dislikes: 5600,
+    description: 'Разбираем первый геймплей GTA 6. Графика, механики, карта и все детали, которые удалось заметить в первом трейлере.',
+    comments: [
+      { id: 'vc-6', userId: 'user-15', text: 'Жду не могу дождаться! 🔥', likes: 2345, time: '1 день назад' },
+      { id: 'vc-7', userId: 'user-3', text: 'Графика нереальная', likes: 890, time: '1 день назад', replies: [{ id: 'vc-7-r1', userId: 'user-11', text: 'Это точно!', likes: 23, time: '20 часов назад' }] },
+    ],
+  },
+  {
+    id: 'vid-4',
+    channelId: 'vch-4',
+    title: 'Квантовые компьютеры: как они работают и зачем нужны?',
+    thumbnail: 'https://picsum.photos/seed/vid4/640/360',
+    views: 890000,
+    duration: 1320,
+    uploadedAt: '2025-03-03T10:00:00Z',
+    category: 'Наука',
+    likes: 56000,
+    dislikes: 780,
+    description: 'Простое объяснение квантовых вычислений. Что такое кубит, суперпозиция и запутанность. И почему квантовые компьютеры — будущее.',
+    comments: [
+      { id: 'vc-8', userId: 'user-3', text: 'Наконец-то понял! Спасибо 🧠', likes: 567, time: '4 часа назад' },
+      { id: 'vc-9', userId: 'user-7', text: 'Было бы круто про квантовую криптографию', likes: 89, time: '6 часов назад' },
+    ],
+  },
+  {
+    id: 'vid-5',
+    channelId: 'vch-5',
+    title: 'Топ-10 мест в Грузии, которые стоит посетить',
+    thumbnail: 'https://picsum.photos/seed/vid5/640/360',
+    views: 432000,
+    duration: 1080,
+    uploadedAt: '2025-03-01T12:00:00Z',
+    category: 'Путешествия',
+    likes: 21000,
+    dislikes: 230,
+    description: 'Мой топ-10 мест в Грузии. От Тбилиси до горных деревень Сванетии. Бюджет, маршруты и лайфхаки для путешественников.',
+    comments: [
+      { id: 'vc-10', userId: 'user-10', text: 'Сванетия — это космос! 🏔️', likes: 234, time: '2 дня назад' },
+    ],
+  },
+  {
+    id: 'vid-6',
+    channelId: 'vch-6',
+    title: 'Лучшие каверы 2025 | Подборка',
+    thumbnail: 'https://picsum.photos/seed/vid6/640/360',
+    views: 780000,
+    duration: 720,
+    uploadedAt: '2025-03-04T16:00:00Z',
+    category: 'Музыка',
+    likes: 34000,
+    dislikes: 450,
+    description: 'Подборка лучших каверов за начало 2025 года. От рока до поп-музыки.',
+    comments: [
+      { id: 'vc-11', userId: 'user-8', text: 'Кавер на №3 — просто шедевр 🎵', likes: 123, time: '30 мин назад' },
+    ],
+  },
+  {
+    id: 'vid-7',
+    channelId: 'vch-7',
+    title: 'Программа тренировок для начинающих | 30 дней',
+    thumbnail: 'https://picsum.photos/seed/vid7/640/360',
+    views: 567000,
+    duration: 1560,
+    uploadedAt: '2025-03-02T07:00:00Z',
+    category: 'Спорт',
+    likes: 28000,
+    dislikes: 340,
+    description: 'Полная программа тренировок на 30 дней для начинающих. Без инвентаря, дома. Начни менять тело уже сегодня!',
+    comments: [
+      { id: 'vc-12', userId: 'user-9', text: 'День 15 — уже вижу результат! 💪', likes: 678, time: '1 день назад' },
+      { id: 'vc-13', userId: 'user-6', text: 'А можно беременным?', likes: 45, time: '2 дня назад' },
+    ],
+  },
+  {
+    id: 'vid-8',
+    channelId: 'vch-1',
+    title: 'Лучшие ноутбуки 2025 | Рейтинг от бюджетных до премиум',
+    thumbnail: 'https://picsum.photos/seed/vid8/640/360',
+    views: 890000,
+    duration: 1920,
+    uploadedAt: '2025-03-04T11:00:00Z',
+    category: 'Технологии',
+    likes: 38000,
+    dislikes: 980,
+    description: 'Полный рейтинг ноутбуков 2025 года. От бюджетных вариантов за 40К до премиальных моделей. Тесты производительности, автономности и экранов.',
+    comments: [
+      { id: 'vc-14', userId: 'user-3', text: 'MacBook Air M4 — лучший выбор', likes: 345, time: '3 часа назад' },
+    ],
+  },
+  {
+    id: 'vid-9',
+    channelId: 'vch-3',
+    title: 'Cyberpunk 2077 Phantom Liberty — стоит ли играть в 2025?',
+    thumbnail: 'https://picsum.photos/seed/vid9/640/360',
+    views: 1230000,
+    duration: 1680,
+    uploadedAt: '2025-03-03T20:00:00Z',
+    category: 'Игры',
+    likes: 67000,
+    dislikes: 2100,
+    description: 'Cyberpunk 2077 после всех патчей и дополнения Phantom Liberty. Стоит ли возвращаться в Найт-Сити?',
+    comments: [
+      { id: 'vc-15', userId: 'user-15', text: 'После патчей — совсем другая игра!', likes: 567, time: '5 часов назад', replies: [{ id: 'vc-15-r1', userId: 'user-11', text: 'Согласен, дополнение топ', likes: 34, time: '4 часа назад' }] },
+    ],
+  },
+  {
+    id: 'vid-10',
+    channelId: 'vch-4',
+    title: 'Чёрные дыры: что будет, если туда упасть?',
+    thumbnail: 'https://picsum.photos/seed/vid10/640/360',
+    views: 2100000,
+    duration: 1140,
+    uploadedAt: '2025-02-28T15:00:00Z',
+    category: 'Наука',
+    likes: 89000,
+    dislikes: 1200,
+    description: 'Что произойдёт, если человек попадёт в чёрную дыру? Спагеттификация, замедление времени и парадоксы.',
+    comments: [
+      { id: 'vc-16', userId: 'user-3', text: 'Научпоп на высоте! 🌌', likes: 1234, time: '3 дня назад' },
+      { id: 'vc-17', userId: 'user-1', text: 'А если квантовая запутанность...', likes: 89, time: '2 дня назад' },
+    ],
+  },
+  {
+    id: 'vid-11',
+    channelId: 'vch-2',
+    title: 'Как я оформила квартиру в скандинавском стиле',
+    thumbnail: 'https://picsum.photos/seed/vid11/640/360',
+    views: 345000,
+    duration: 840,
+    uploadedAt: '2025-03-04T09:00:00Z',
+    category: 'Лайфстайл',
+    likes: 18000,
+    dislikes: 210,
+    description: 'Тур по моей квартире. Скандинавский минимализм, IKEA хаки и бюджетные решения для интерьера.',
+    comments: [
+      { id: 'vc-18', userId: 'user-4', text: 'Очень уютно! 🏠', likes: 56, time: '2 часа назад' },
+    ],
+  },
+  {
+    id: 'vid-12',
+    channelId: 'vch-5',
+    title: 'Бюджетное путешествие в Стамбул | 30 000₽ на 5 дней',
+    thumbnail: 'https://picsum.photos/seed/vid12/640/360',
+    views: 567000,
+    duration: 1260,
+    uploadedAt: '2025-03-03T12:00:00Z',
+    category: 'Путешествия',
+    likes: 25000,
+    dislikes: 380,
+    description: 'Как провести 5 дней в Стамбуле на 30 000 рублей. Жильё, еда, транспорт и достопримечательности.',
+    comments: [
+      { id: 'vc-19', userId: 'user-10', text: 'Стамбул — любовь! 🇹🇷', likes: 234, time: '6 часов назад' },
+      { id: 'vc-20', userId: 'user-16', text: 'Рецепты восточной кухни тоже нужны!', likes: 67, time: '4 часа назад' },
+    ],
+  },
+  {
+    id: 'vid-13',
+    channelId: 'vch-6',
+    title: 'Как написать песню | Полный гайд для начинающих',
+    thumbnail: 'https://picsum.photos/seed/vid13/640/360',
+    views: 234000,
+    duration: 2160,
+    uploadedAt: '2025-03-02T14:00:00Z',
+    category: 'Музыка',
+    likes: 12000,
+    dislikes: 156,
+    description: 'Пошаговый гайд по написанию песни. От идеи до готового трека. Аккорды, текст, аранжировка.',
+    comments: [
+      { id: 'vc-21', userId: 'user-8', text: 'Наконец нормальный гайд! 🎸', likes: 89, time: '1 день назад' },
+    ],
+  },
+  {
+    id: 'vid-14',
+    channelId: 'vch-7',
+    title: 'Йога для начинающих | 20 минут в день',
+    thumbnail: 'https://picsum.photos/seed/vid14/640/360',
+    views: 456000,
+    duration: 1200,
+    uploadedAt: '2025-03-04T06:00:00Z',
+    category: 'Спорт',
+    likes: 22000,
+    dislikes: 180,
+    description: 'Простая йога-практика для начинающих. 20 минут в день для здоровья и гибкости.',
+    comments: [
+      { id: 'vc-22', userId: 'user-4', text: 'Каждое утро с этим видео 🧘‍♀️', likes: 345, time: '3 часа назад' },
+    ],
+  },
+  {
+    id: 'vid-15',
+    channelId: 'vch-1',
+    title: 'Умный дом 2025 — полный гайд по автоматизации',
+    thumbnail: 'https://picsum.photos/seed/vid15/640/360',
+    views: 678000,
+    duration: 2580,
+    uploadedAt: '2025-03-01T16:00:00Z',
+    category: 'Технологии',
+    likes: 31000,
+    dislikes: 560,
+    description: 'Всё об умном доме в 2025 году. AliExpress устройства, Home Assistant, автоматизация и сценарии.',
+    comments: [
+      { id: 'vc-23', userId: 'user-7', text: 'Home Assistant — это сила!', likes: 234, time: '2 дня назад' },
+      { id: 'vc-24', userId: 'user-3', text: 'Сделал по вашему гайду, всё работает', likes: 56, time: '1 день назад' },
+    ],
+  },
+  {
+    id: 'vid-16',
+    channelId: 'vch-3',
+    title: 'Топ-20 инди-игр 2025 которые вы пропустили',
+    thumbnail: 'https://picsum.photos/seed/vid16/640/360',
+    views: 890000,
+    duration: 1800,
+    uploadedAt: '2025-03-04T13:00:00Z',
+    category: 'Игры',
+    likes: 42000,
+    dislikes: 890,
+    description: 'Двадцать невероятных инди-игр, которые вы могли пропустить. От платформеров до нарративных приключений.',
+    comments: [
+      { id: 'vc-25', userId: 'user-15', text: 'Hollow Knight Silksong на первом месте! 🎮', likes: 890, time: '1 час назад' },
+    ],
+  },
+  {
+    id: 'vid-17',
+    channelId: 'vch-4',
+    title: 'Искусственный интеллект в 2025: что нас ждёт?',
+    thumbnail: 'https://picsum.photos/seed/vid17/640/360',
+    views: 1560000,
+    duration: 1500,
+    uploadedAt: '2025-03-04T10:00:00Z',
+    category: 'Наука',
+    likes: 71000,
+    dislikes: 2300,
+    description: 'Развитие ИИ в 2025 году. AGI, мультимодальные модели, роботы и этические вопросы.',
+    comments: [
+      { id: 'vc-26', userId: 'user-3', text: 'AGI ближе чем мы думаем 🤖', likes: 678, time: '45 мин назад', replies: [{ id: 'vc-26-r1', userId: 'user-7', text: 'Согласен, прогресс сумасшедший', likes: 45, time: '30 мин назад' }] },
+      { id: 'vc-27', userId: 'user-1', text: 'Интересно про этику ИИ', likes: 234, time: '2 часа назад' },
+    ],
+  },
+  {
+    id: 'vid-18',
+    channelId: 'vch-5',
+    title: 'Камчатка — край вулканов и медведей | Документалка',
+    thumbnail: 'https://picsum.photos/seed/vid18/640/360',
+    views: 345000,
+    duration: 2640,
+    uploadedAt: '2025-02-27T12:00:00Z',
+    category: 'Путешествия',
+    likes: 19000,
+    dislikes: 120,
+    description: 'Документальный фильм о путешествии на Камчатку. Вулканы, гейзеры, медведи и горячие источники.',
+    comments: [
+      { id: 'vc-28', userId: 'user-10', text: 'Камчатка — мечта! 🌋', likes: 345, time: '4 дня назад' },
+    ],
+  },
+  {
+    id: 'vid-19',
+    channelId: 'vch-2',
+    title: 'Макияж за 5 минут | Быстрый утренний routine',
+    thumbnail: 'https://picsum.photos/seed/vid19/640/360',
+    views: 432000,
+    duration: 540,
+    uploadedAt: '2025-03-04T07:00:00Z',
+    category: 'Лайфстайл',
+    likes: 21000,
+    dislikes: 190,
+    description: 'Быстрый утренний макияж за 5 минут. Минимум продуктов, максимум эффекта.',
+    comments: [
+      { id: 'vc-29', userId: 'user-14', text: 'Сохранила себе! 💄', likes: 67, time: '1 час назад' },
+    ],
+    isShort: false,
+  },
+  {
+    id: 'vid-20',
+    channelId: 'vch-6',
+    title: 'Фортепиано для начинающих | Урок 1',
+    thumbnail: 'https://picsum.photos/seed/vid20/640/360',
+    views: 189000,
+    duration: 3000,
+    uploadedAt: '2025-03-03T17:00:00Z',
+    category: 'Музыка',
+    likes: 9800,
+    dislikes: 89,
+    description: 'Первый урок из серии «Фортепиано для начинающих». Ноты, ритм, первые мелодии.',
+    comments: [
+      { id: 'vc-30', userId: 'user-8', text: 'Наконец-то нормальные уроки! 🎹', likes: 45, time: '8 часов назад' },
+    ],
+  },
+  {
+    id: 'vid-21',
+    channelId: 'vch-7',
+    title: 'CrossFit vs Бодибилдинг | Что выбрать?',
+    thumbnail: 'https://picsum.photos/seed/vid21/640/360',
+    views: 234000,
+    duration: 960,
+    uploadedAt: '2025-03-04T15:00:00Z',
+    category: 'Спорт',
+    likes: 11000,
+    dislikes: 890,
+    description: 'Сравнение CrossFit и бодибилдинга. Плюсы и минусы каждого направления. Как выбрать своё?',
+    comments: [
+      { id: 'vc-31', userId: 'user-9', text: 'CrossFit — это жизнь!', likes: 78, time: '2 часа назад' },
+      { id: 'vc-32', userId: 'user-5', text: 'А можно совмещать?', likes: 34, time: '1 час назад', replies: [{ id: 'vc-32-r1', userId: 'user-9', text: 'Можно, но осторожно', likes: 12, time: '45 мин назад' }] },
+    ],
+  },
+  {
+    id: 'vid-22',
+    channelId: 'vch-1',
+    title: 'Сборка ПК за 100К в 2025 | Топовая конфигурация',
+    thumbnail: 'https://picsum.photos/seed/vid22/640/360',
+    views: 1560000,
+    duration: 2100,
+    uploadedAt: '2025-03-02T11:00:00Z',
+    category: 'Технологии',
+    likes: 67000,
+    dislikes: 1800,
+    description: 'Собираем мощный ПК за 100 000₽ в 2025 году. RTX 5070, Ryzen 7 9800X3D и всё необходимое для 4K гейминга.',
+    comments: [
+      { id: 'vc-33', userId: 'user-3', text: 'RTX 5070 — огонь! 🔥', likes: 567, time: '1 день назад' },
+    ],
+  },
+  {
+    id: 'vid-23',
+    channelId: 'vch-3',
+    title: 'Стримим Elden Ring DLC | Первый проход',
+    thumbnail: 'https://picsum.photos/seed/vid23/640/360',
+    views: 678000,
+    duration: 5400,
+    uploadedAt: '2025-03-04T19:00:00Z',
+    category: 'Игры',
+    likes: 34000,
+    dislikes: 560,
+    description: 'Первый проход нового DLC для Elden Ring. Стрим полное прохождение!',
+    comments: [
+      { id: 'vc-34', userId: 'user-15', text: 'Elden Ring FOREVER! ⚔️', likes: 345, time: '30 мин назад' },
+    ],
+  },
+  {
+    id: 'vid-24',
+    channelId: 'vch-4',
+    title: 'Почему небо голубое? | Наука для детей и взрослых',
+    thumbnail: 'https://picsum.photos/seed/vid24/640/360',
+    views: 456000,
+    duration: 480,
+    uploadedAt: '2025-03-04T08:00:00Z',
+    category: 'Наука',
+    likes: 24000,
+    dislikes: 120,
+    description: 'Простое объяснение, почему небо голубое. Рэлеевское рассеяние для начинающих.',
+    comments: [
+      { id: 'vc-35', userId: 'user-6', text: 'Наконец поняла! 😄', likes: 89, time: '4 часа назад' },
+    ],
+  },
+  {
+    id: 'vid-25',
+    channelId: 'vch-6',
+    title: 'Топ-5 гитаристов всех времён',
+    thumbnail: 'https://picsum.photos/seed/vid25/640/360',
+    views: 345000,
+    duration: 900,
+    uploadedAt: '2025-03-03T22:00:00Z',
+    category: 'Музыка',
+    likes: 16000,
+    dislikes: 340,
+    description: 'Мой топ-5 гитаристов всех времён. От Хендрикса до современных виртуозов.',
+    comments: [
+      { id: 'vc-36', userId: 'user-8', text: 'Где Van Halen?! 🎸', likes: 78, time: '12 часов назад' },
+    ],
+  },
+];
+
+// --------------------------------------------
+// Video Playlists (3+)
+// --------------------------------------------
+export interface VideoPlaylist {
+  id: string;
+  title: string;
+  description: string;
+  videoIds: string[];
+  thumbnail: string;
+}
+
+export const videoPlaylists: VideoPlaylist[] = [
+  {
+    id: 'pl-1',
+    title: 'Лучшие обзоры технологий 2025',
+    description: 'Подборка лучших обзоров гаджетов и технологий за 2025 год',
+    videoIds: ['vid-1', 'vid-8', 'vid-15', 'vid-22'],
+    thumbnail: 'https://picsum.photos/seed/pl1/640/360',
+  },
+  {
+    id: 'pl-2',
+    title: 'Геймерский марафон',
+    description: 'Лучшие игровые видео для марафонского просмотра',
+    videoIds: ['vid-3', 'vid-9', 'vid-16', 'vid-23'],
+    thumbnail: 'https://picsum.photos/seed/pl2/640/360',
+  },
+  {
+    id: 'pl-3',
+    title: 'Наука и познание',
+    description: 'Увлекательные видео о науке и технологиях будущего',
+    videoIds: ['vid-4', 'vid-10', 'vid-17', 'vid-24'],
+    thumbnail: 'https://picsum.photos/seed/pl3/640/360',
+  },
+];
+
 export const districtEvents: DistrictEvent[] = [
   {
     id: 'de-1',
@@ -2022,4 +2579,186 @@ export const districtEvents: DistrictEvent[] = [
     categoryIcon: '🧘',
     isFree: true,
   },
+];
+
+// --------------------------------------------
+// Subscription Plans (Task 6)
+// --------------------------------------------
+export interface SubscriptionPlan {
+  id: string;
+  name: string;
+  identifier: string;
+  price: number;
+  period: 'month' | 'year';
+  type: 'user' | 'business' | 'creator';
+  status: 'active' | 'archived';
+  features: string[];
+  limits: string[];
+  trialDays: number;
+  requirePaymentData: boolean;
+  activeSubscribers: number;
+  trialToPaidConversion: number;
+  monthlyRevenue: number;
+}
+
+export const subscriptionPlans: SubscriptionPlan[] = [
+  {
+    id: 'plan-basic',
+    name: 'Базовый',
+    identifier: 'basic',
+    price: 0,
+    period: 'month',
+    type: 'user',
+    status: 'active',
+    features: ['Лента и клипы', 'Мессенджер (базовый)', 'Карта', 'Гео-сторис'],
+    limits: ['Видео до 30 сек', 'Группы до 50 чел', 'Хранилище 1 ГБ'],
+    trialDays: 0,
+    requirePaymentData: false,
+    activeSubscribers: 89300,
+    trialToPaidConversion: 0,
+    monthlyRevenue: 0,
+  },
+  {
+    id: 'plan-plus',
+    name: 'Плюс',
+    identifier: 'plus',
+    price: 149,
+    period: 'month',
+    type: 'user',
+    status: 'active',
+    features: ['Всё из Базового', 'HD-звонки', 'Облачное хранилище', 'Стикерпаки', 'Реакции на сообщения', 'Исчезающие сообщения'],
+    limits: ['Видео до 2 мин', 'Группы до 500 чел', 'Хранилище 50 ГБ'],
+    trialDays: 7,
+    requirePaymentData: false,
+    activeSubscribers: 12400,
+    trialToPaidConversion: 68,
+    monthlyRevenue: 1847600,
+  },
+  {
+    id: 'plan-pro',
+    name: 'Про',
+    identifier: 'pro',
+    price: 299,
+    period: 'month',
+    type: 'user',
+    status: 'active',
+    features: ['Всё из Плюс', 'Расширенная аналитика', 'Приоритет в поиске', 'Ранний доступ к функциям', 'Креативная студия'],
+    limits: ['Видео до 15 мин', 'Группы до 5000 чел', 'Хранилище 500 ГБ'],
+    trialDays: 14,
+    requirePaymentData: true,
+    activeSubscribers: 5800,
+    trialToPaidConversion: 72,
+    monthlyRevenue: 1734200,
+  },
+  {
+    id: 'plan-business',
+    name: 'Бизнес',
+    identifier: 'business',
+    price: 999,
+    period: 'month',
+    type: 'business',
+    status: 'active',
+    features: ['Всё из Про', 'Витрина товаров', 'Геореклама', 'API-доступ', 'Брендированные страницы', 'Безлимитные задания', 'Партнёрская программа'],
+    limits: ['Видео до 2 часов', 'Безлимит групп', 'Хранилище 5 ТБ'],
+    trialDays: 30,
+    requirePaymentData: true,
+    activeSubscribers: 1200,
+    trialToPaidConversion: 55,
+    monthlyRevenue: 1198800,
+  },
+];
+
+// --------------------------------------------
+// Promo Codes (Task 6)
+// --------------------------------------------
+export interface PromoCode {
+  id: string;
+  code: string;
+  discountType: 'percent' | 'free_months';
+  discountValue: number;
+  validFrom: string;
+  validTo: string;
+  usageCount: number;
+  maxUsage: number;
+  status: 'active' | 'expired' | 'disabled';
+  applicablePlanId: string | null;
+}
+
+export const promoCodes: PromoCode[] = [
+  {
+    id: 'promo-1',
+    code: 'TOCHKA2024',
+    discountType: 'percent',
+    discountValue: 20,
+    validFrom: '2024-01-01',
+    validTo: '2025-12-31',
+    usageCount: 3450,
+    maxUsage: 10000,
+    status: 'active',
+    applicablePlanId: null,
+  },
+  {
+    id: 'promo-2',
+    code: 'WELCOME',
+    discountType: 'free_months',
+    discountValue: 1,
+    validFrom: '2024-06-01',
+    validTo: '2025-06-30',
+    usageCount: 8900,
+    maxUsage: 50000,
+    status: 'active',
+    applicablePlanId: 'plan-plus',
+  },
+  {
+    id: 'promo-3',
+    code: 'BUSINESS50',
+    discountType: 'percent',
+    discountValue: 50,
+    validFrom: '2024-03-01',
+    validTo: '2024-09-30',
+    usageCount: 500,
+    maxUsage: 500,
+    status: 'expired',
+    applicablePlanId: 'plan-business',
+  },
+];
+
+// --------------------------------------------
+// User Subscription State (Task 6)
+// --------------------------------------------
+export interface UserSubscription {
+  plan: string;
+  planId: string;
+  status: 'active' | 'trial' | 'cancelled';
+  trialEndsAt: string | null;
+  nextBilling: string | null;
+  startedAt: string;
+}
+
+export const currentUserSubscription: UserSubscription = {
+  plan: 'Плюс',
+  planId: 'plan-plus',
+  status: 'trial',
+  trialEndsAt: '2025-03-15',
+  nextBilling: '2025-03-15',
+  startedAt: '2025-03-08',
+};
+
+// --------------------------------------------
+// Billing History (Task 6)
+// --------------------------------------------
+export interface BillingRecord {
+  id: string;
+  date: string;
+  description: string;
+  amount: number;
+  status: 'paid' | 'pending' | 'refunded';
+  planId: string;
+}
+
+export const billingHistory: BillingRecord[] = [
+  { id: 'bill-1', date: '2025-03-08', description: 'Подписка Плюс — Пробный период', amount: 0, status: 'paid', planId: 'plan-plus' },
+  { id: 'bill-2', date: '2025-02-01', description: 'Подписка Плюс — Месяц', amount: 149, status: 'paid', planId: 'plan-plus' },
+  { id: 'bill-3', date: '2025-01-01', description: 'Подписка Плюс — Месяц', amount: 149, status: 'paid', planId: 'plan-plus' },
+  { id: 'bill-4', date: '2024-12-15', description: 'Подписка Плюс — Промо WELCOME', amount: 0, status: 'paid', planId: 'plan-plus' },
 ];

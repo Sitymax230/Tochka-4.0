@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, X, Clock, TrendingUp, Hash, Users, ShoppingBag, Briefcase, FileText } from 'lucide-react'
+import { Search, X, Clock, TrendingUp, Hash, Users, ShoppingBag, Briefcase, FileText, WifiOff } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { users, posts, shopProducts, vacancies, type User } from '@/lib/mock-data'
 import { formatPrice, formatNumber, cn } from '@/lib/utils-tochka'
@@ -70,7 +70,7 @@ interface VacancyResult {
 type SearchResult = PeopleResult | TagResult | PostResult | ProductResult | VacancyResult
 
 export function SearchScreen() {
-  const { searchOpen, setSearchOpen, searchQuery, setSearchQuery, setUserProfileOpen, setViewingUserId, closeAllOverlays } = useAppStore()
+  const { searchOpen, setSearchOpen, searchQuery, setSearchQuery, setUserProfileOpen, setViewingUserId, closeAllOverlays, isOnline } = useAppStore()
   const [searchHistory, setSearchHistory] = useState(INITIAL_HISTORY)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -244,6 +244,13 @@ export function SearchScreen() {
 
           {/* Content */}
           <div className="flex-1 overflow-y-auto">
+            {/* Offline search label */}
+            {!isOnline && (
+              <div className="flex items-center gap-1.5 px-4 py-2 bg-muted/50 text-xs text-muted-foreground border-b border-border">
+                <WifiOff className="size-3" />
+                <span>Поиск по кэшированным данным</span>
+              </div>
+            )}
             {!searchQuery.trim() ? (
               /* Default State: History + Popular */
               <div className="p-4">

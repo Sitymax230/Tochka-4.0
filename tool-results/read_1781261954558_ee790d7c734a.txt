@@ -1,0 +1,1552 @@
+     1→'use client';
+     2→
+     3→import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+     4→import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
+     5→import {
+     6→  ArrowLeft,
+     7→  Phone,
+     8→  Video,
+     9→  Plus,
+    10→  Send,
+    11→  Mic,
+    12→  Search,
+    13→  Lock,
+    14→  Users,
+    15→  Megaphone,
+    16→  Image as ImageIcon,
+    17→  Paperclip,
+    18→  Check,
+    19→  CheckCheck,
+    20→  X,
+    21→  Smile,
+    22→  Pin,
+    23→  Volume2,
+    24→  VolumeX,
+    25→  Archive,
+    26→  Reply,
+    27→  Play,
+    28→  Pause,
+    29→} from 'lucide-react';
+    30→import { useAppStore } from '@/stores/app-store';
+    31→import { chats, messages as allMessages, getUserById, getMessagesByChatId, type Chat, type Message } from '@/lib/mock-data';
+    32→import { formatChatTime, truncateText, cn } from '@/lib/utils-tochka';
+    33→import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+    34→import { Input } from '@/components/ui/input';
+    35→import { Button } from '@/components/ui/button';
+    36→import { Badge } from '@/components/ui/badge';
+    37→import { ScrollArea } from '@/components/ui/scroll-area';
+    38→import { Separator } from '@/components/ui/separator';
+    39→
+    40→// --------------------------------------------
+    41→// Constants
+    42→// --------------------------------------------
+    43→const REACTION_EMOJIS = ['❤️', '😂', '👍', '🔥', '😮', '😢'] as const;
+    44→type ReactionEmoji = typeof REACTION_EMOJIS[number];
+    45→
+    46→const POPULAR_EMOJIS = [
+    47→  '😀', '😂', '🥰', '😎', '🤔', '😮', '😢', '🤯',
+    48→  '👍', '👎', '❤️', '🔥', '⭐', '🎉', '🙏', '💪',
+    49→  '😊', '🥺', '😤', '🤣', '😇', '🤗', '😏', '😬',
+    50→];
+    51→
+    52→// Message status type
+    53→type MessageStatus = 'sent' | 'delivered' | 'read';
+    54→
+    55→// --------------------------------------------
+    56→// Chat type icon helper
+    57→// --------------------------------------------
+    58→function ChatTypeIcon({ type }: { type: Chat['type'] }) {
+    59→  switch (type) {
+    60→    case 'private':
+    61→      return <Lock className="size-3.5 text-muted-foreground" />;
+    62→    case 'group':
+    63→      return <Users className="size-3.5 text-muted-foreground" />;
+    64→    case 'channel':
+    65→      return <Megaphone className="size-3.5 text-muted-foreground" />;
+    66→  }
+    67→}
+    68→
+    69→// --------------------------------------------
+    70→// Online Status on Avatar
+    71→// --------------------------------------------
+    72→function OnlineStatusAvatar({ avatar, name, isOnline, size = 'md' }: { avatar: string; name: string; isOnline: boolean; size?: 'sm' | 'md' | 'lg' }) {
+    73→  const sizeClass = size === 'lg' ? 'size-12' : size === 'md' ? 'size-12' : 'size-9';
+    74→  return (
+    75→    <div className="relative shrink-0">
+    76→      <Avatar className={sizeClass}>
+    77→        <AvatarImage src={avatar} alt={name} />
+    78→        <AvatarFallback>{name.slice(0, 2)}</AvatarFallback>
+    79→      </Avatar>
+    80→      <div className={cn(isOnline ? 'online-indicator' : 'offline-indicator')} />
+    81→    </div>
+    82→  );
+    83→}
+    84→
+    85→// --------------------------------------------
+    86→// Typing Indicator (Enhanced with framer-motion bounce)
+    87→// --------------------------------------------
+    88→function TypingIndicator() {
+    89→  return (
+    90→    <div className="flex items-center gap-1.5 px-3 py-1.5">
+    91→      <span className="text-[11px] text-primary font-medium">печатает...</span>
+    92→      <div className="flex items-center gap-[4px]">
+    93→        {[0, 1, 2].map((i) => (
+    94→          <motion.span
+    95→            key={i}
+    96→            className="size-[5px] rounded-full bg-primary"
+    97→            animate={{
+    98→              y: [0, -4, 0],
+    99→              opacity: [0.4, 1, 0.4],
+   100→            }}
+   101→            transition={{
+   102→              duration: 0.6,
+   103→              repeat: Infinity,
+   104→              delay: i * 0.15,
+   105→              ease: 'easeInOut',
+   106→            }}
+   107→          />
+   108→        ))}
+   109→      </div>
+   110→    </div>
+   111→  );
+   112→}
+   113→
+   114→// --------------------------------------------
+   115→// Message Status Icon (Animated)
+   116→// --------------------------------------------
+   117→function MessageStatusIcon({ status }: { status: MessageStatus }) {
+   118→  switch (status) {
+   119→    case 'sent':
+   120→      return (
+   121→        <motion.div
+   122→          initial={{ scale: 0, opacity: 0 }}
+   123→          animate={{ scale: 1, opacity: 1 }}
+   124→          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+   125→        >
+   126→          <Check className="size-3 opacity-50" />
+   127→        </motion.div>
+   128→      );
+   129→    case 'delivered':
+   130→      return (
+   131→        <motion.div
+   132→          initial={{ scale: 0, opacity: 0 }}
+   133→          animate={{ scale: 1, opacity: 1 }}
+   134→          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+   135→        >
+   136→          <CheckCheck className="size-3 opacity-50" />
+   137→        </motion.div>
+   138→      );
+   139→    case 'read':
+   140→      return (
+   141→        <motion.div
+   142→          initial={{ scale: 0.5, opacity: 0 }}
+   143→          animate={{ scale: 1, opacity: 1 }}
+   144→          transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+   145→        >
+   146→          <CheckCheck className="size-3 text-blue-400" />
+   147→        </motion.div>
+   148→      );
+   149→  }
+   150→}
+   151→
+   152→// --------------------------------------------
+   153→// Reaction Picker (shown on long-press / double-tap)
+   154→// --------------------------------------------
+   155→function ReactionPicker({
+   156→  onSelect,
+   157→  onClose,
+   158→}: {
+   159→  onSelect: (emoji: ReactionEmoji) => void;
+   160→  onClose: () => void;
+   161→}) {
+   162→  return (
+   163→    <motion.div
+   164→      initial={{ scale: 0, opacity: 0, y: 10 }}
+   165→      animate={{ scale: 1, opacity: 1, y: 0 }}
+   166→      exit={{ scale: 0, opacity: 0, y: 10 }}
+   167→      transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+   168→      className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 z-50 bg-background/70 border border-border/50 rounded-2xl shadow-lg backdrop-blur-xl px-1.5 py-1 flex items-center gap-0.5"
+   169→    >
+   170→      {REACTION_EMOJIS.map((emoji) => (
+   171→        <motion.button
+   172→          key={emoji}
+   173→          className="p-1.5 hover:bg-accent/50 rounded-lg transition-transform hover:scale-125 active:scale-95 text-lg"
+   174→          onClick={(e) => {
+   175→            e.stopPropagation();
+   176→            onSelect(emoji);
+   177→            onClose();
+   178→          }}
+   179→          whileTap={{ scale: 0.85 }}
+   180→        >
+   181→          {emoji}
+   182→        </motion.button>
+   183→      ))}
+   184→    </motion.div>
+   185→  );
+   186→}
+   187→
+   188→// --------------------------------------------
+   189→// Reaction Badge (shown below message)
+   190→// --------------------------------------------
+   191→function ReactionBadge({
+   192→  emoji,
+   193→  count,
+   194→  isOwn,
+   195→  onRemove,
+   196→}: {
+   197→  emoji: string;
+   198→  count: number;
+   199→  isOwn: boolean;
+   200→  onRemove: () => void;
+   201→}) {
+   202→  return (
+   203→    <motion.button
+   204→      initial={{ scale: 0, opacity: 0 }}
+   205→      animate={{ scale: 1, opacity: 1 }}
+   206→      exit={{ scale: 0, opacity: 0 }}
+   207→      transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+   208→      whileTap={{ scale: 0.85 }}
+   209→      onClick={onRemove}
+   210→      className={cn(
+   211→        'inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] border transition-colors',
+   212→        isOwn
+   213→          ? 'bg-primary/15 border-primary/30 text-primary'
+   214→          : 'bg-muted/60 border-border text-muted-foreground'
+   215→      )}
+   216→    >
+   217→      <span className="text-[13px]">{emoji}</span>
+   218→      {count > 1 && <span className="font-medium">{count}</span>}
+   219→    </motion.button>
+   220→  );
+   221→}
+   222→
+   223→// --------------------------------------------
+   224→// Voice Message Player
+   225→// --------------------------------------------
+   226→function VoiceMessagePlayer({ isOutgoing }: { isOutgoing: boolean }) {
+   227→  const [isPlaying, setIsPlaying] = useState(false);
+   228→  const [progress, setProgress] = useState(0);
+   229→  const [currentTime, setCurrentTime] = useState(0);
+   230→  const totalDuration = 12; // seconds (mock)
+   231→  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+   232→
+   233→  // Generate stable waveform bars
+   234→  const waveformRef = useRef<number[]>(
+   235→    Array.from({ length: 28 }, () => Math.random() * 12 + 4)
+   236→  );
+   237→
+   238→  useEffect(() => {
+   239→    if (isPlaying) {
+   240→      intervalRef.current = setInterval(() => {
+   241→        setCurrentTime((prev) => {
+   242→          const next = prev + 0.1;
+   243→          if (next >= totalDuration) {
+   244→            setIsPlaying(false);
+   245→            setProgress(0);
+   246→            setCurrentTime(0);
+   247→            return 0;
+   248→          }
+   249→          setProgress(next / totalDuration);
+   250→          return next;
+   251→        });
+   252→      }, 100);
+   253→    } else {
+   254→      if (intervalRef.current) {
+   255→        clearInterval(intervalRef.current);
+   256→      }
+   257→    }
+   258→    return () => {
+   259→      if (intervalRef.current) clearInterval(intervalRef.current);
+   260→    };
+   261→  }, [isPlaying]);
+   262→
+   263→  const togglePlay = () => setIsPlaying(!isPlaying);
+   264→
+   265→  const formatTime = (seconds: number) => {
+   266→    const m = Math.floor(seconds / 60);
+   267→    const s = Math.floor(seconds % 60);
+   268→    return `${m}:${s.toString().padStart(2, '0')}`;
+   269→  };
+   270→
+   271→  const activeBarCount = Math.floor(progress * waveformRef.current.length);
+   272→
+   273→  return (
+   274→    <div className="flex items-center gap-2.5 w-full min-w-[200px]">
+   275→      <motion.button
+   276→        whileTap={{ scale: 0.85 }}
+   277→        onClick={togglePlay}
+   278→        className={cn(
+   279→          'size-8 rounded-full flex items-center justify-center shrink-0 transition-colors',
+   280→          isOutgoing
+   281→            ? 'bg-primary-foreground/20 text-primary-foreground'
+   282→            : 'bg-primary/15 text-primary'
+   283→        )}
+   284→      >
+   285→        {isPlaying ? (
+   286→          <Pause className="size-3.5 fill-current" />
+   287→        ) : (
+   288→          <Play className="size-3.5 fill-current ml-0.5" />
+   289→        )}
+   290→      </motion.button>
+   291→
+   292→      <div className="flex-1 flex flex-col gap-1">
+   293→        <div className="flex gap-[1.5px] items-end h-5 cursor-pointer"
+   294→          onClick={(e) => {
+   295→            const rect = e.currentTarget.getBoundingClientRect();
+   296→            const x = e.clientX - rect.left;
+   297→            const pct = x / rect.width;
+   298→            setProgress(pct);
+   299→            setCurrentTime(pct * totalDuration);
+   300→          }}
+   301→        >
+   302→          {waveformRef.current.map((height, i) => (
+   303→            <motion.div
+   304→              key={`voice-bar-${i}`}
+   305→              className={cn(
+   306→                'w-[2px] rounded-full transition-colors duration-150',
+   307→                i < activeBarCount
+   308→                  ? isOutgoing
+   309→                    ? 'bg-primary-foreground/90'
+   310→                    : 'bg-primary/70'
+   311→                  : isOutgoing
+   312→                    ? 'bg-primary-foreground/30'
+   313→                    : 'bg-primary/25'
+   314→              )}
+   315→              style={{ height: `${height}px` }}
+   316→              animate={isPlaying && i === activeBarCount ? {
+   317→                scaleY: [1, 1.3, 1],
+   318→              } : {}}
+   319→              transition={isPlaying && i === activeBarCount ? {
+   320→                duration: 0.3,
+   321→                repeat: Infinity,
+   322→              } : {}}
+   323→            />
+   324→          ))}
+   325→        </div>
+   326→        <div className="flex items-center justify-between">
+   327→          <span className={cn(
+   328→            'text-[10px]',
+   329→            isOutgoing ? 'text-primary-foreground/60' : 'text-muted-foreground'
+   330→          )}>
+   331→            {isPlaying ? formatTime(currentTime) : '0:00'}
+   332→          </span>
+   333→          <span className={cn(
+   334→            'text-[10px]',
+   335→            isOutgoing ? 'text-primary-foreground/40' : 'text-muted-foreground/60'
+   336→          )}>
+   337→            {formatTime(totalDuration)}
+   338→          </span>
+   339→        </div>
+   340→      </div>
+   341→    </div>
+   342→  );
+   343→}
+   344→
+   345→// --------------------------------------------
+   346→// Voice Recording UI (shown while recording)
+   347→// --------------------------------------------
+   348→function VoiceRecordingUI({
+   349→  duration,
+   350→  onCancel,
+   351→  onSend,
+   352→}: {
+   353→  duration: number;
+   354→  onCancel: () => void;
+   355→  onSend: () => void;
+   356→}) {
+   357→  const formatTime = (seconds: number) => {
+   358→    const m = Math.floor(seconds / 60);
+   359→    const s = Math.floor(seconds % 60);
+   360→    return `${m}:${s.toString().padStart(2, '0')}`;
+   361→  };
+   362→
+   363→  return (
+   364→    <motion.div
+   365→      initial={{ opacity: 0, y: 10 }}
+   366→      animate={{ opacity: 1, y: 0 }}
+   367→      exit={{ opacity: 0, y: 10 }}
+   368→      transition={{ duration: 0.2 }}
+   369→      className="flex items-center gap-3 px-3 py-2"
+   370→    >
+   371→      {/* Cancel button */}
+   372→      <motion.button
+   373→        whileTap={{ scale: 0.85 }}
+   374→        onClick={onCancel}
+   375→        className="size-9 rounded-full flex items-center justify-center bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
+   376→      >
+   377→        <X className="size-4" />
+   378→      </motion.button>
+   379→
+   380→      {/* Recording indicator */}
+   381→      <div className="flex-1 flex items-center gap-2">
+   382→        {/* Pulsing red dot */}
+   383→        <motion.div
+   384→          className="relative flex items-center justify-center"
+   385→          animate={{ scale: [1, 1.2, 1] }}
+   386→          transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
+   387→        >
+   388→          <div className="size-3 rounded-full bg-red-500" />
+   389→          <motion.div
+   390→            className="absolute size-3 rounded-full bg-red-500/40"
+   391→            animate={{ scale: [1, 2, 1], opacity: [0.6, 0, 0.6] }}
+   392→            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+   393→          />
+   394→        </motion.div>
+   395→
+   396→        <span className="text-[13px] text-muted-foreground font-medium">Запись...</span>
+   397→
+   398→        {/* Duration counter */}
+   399→        <motion.span
+   400→          key={duration}
+   401→          className="text-[13px] font-mono text-foreground tabular-nums"
+   402→          initial={{ y: -2, opacity: 0.5 }}
+   403→          animate={{ y: 0, opacity: 1 }}
+   404→          transition={{ duration: 0.15 }}
+   405→        >
+   406→          {formatTime(duration)}
+   407→        </motion.span>
+   408→
+   409→        {/* Waveform visualization while recording */}
+   410→        <div className="flex items-center gap-[2px]">
+   411→          {Array.from({ length: 8 }).map((_, i) => (
+   412→            <motion.div
+   413→              key={`rec-bar-${i}`}
+   414→              className="w-[2px] rounded-full bg-red-400"
+   415→              animate={{
+   416→                height: [4, Math.random() * 16 + 4, 4],
+   417→              }}
+   418→              transition={{
+   419→                duration: 0.4 + Math.random() * 0.3,
+   420→                repeat: Infinity,
+   421→                delay: i * 0.05,
+   422→                ease: 'easeInOut',
+   423→              }}
+   424→            />
+   425→          ))}
+   426→        </div>
+   427→      </div>
+   428→
+   429→      {/* Send button */}
+   430→      <motion.button
+   431→        whileTap={{ scale: 0.85 }}
+   432→        onClick={onSend}
+   433→        className="size-9 rounded-full flex items-center justify-center bg-[#6C5CE7] text-white hover:bg-[#5B4BD6] transition-colors"
+   434→      >
+   435→        <Send className="size-4" />
+   436→      </motion.button>
+   437→    </motion.div>
+   438→  );
+   439→}
+   440→
+   441→// --------------------------------------------
+   442→// Attachment Menu (slide-up from attachment button)
+   443→// --------------------------------------------
+   444→const ATTACHMENT_OPTIONS = [
+   445→  { id: 'photo', emoji: '📷', label: 'Фото' },
+   446→  { id: 'video', emoji: '🎥', label: 'Видео' },
+   447→  { id: 'geo', emoji: '📍', label: 'Геолокация' },
+   448→  { id: 'file', emoji: '📄', label: 'Файл' },
+   449→] as const;
+   450→
+   451→function AttachmentMenu({
+   452→  onSelect,
+   453→  onClose,
+   454→}: {
+   455→  onSelect: (type: string) => void;
+   456→  onClose: () => void;
+   457→}) {
+   458→  return (
+   459→    <>
+   460→      {/* Backdrop */}
+   461→      <motion.div
+   462→        initial={{ opacity: 0 }}
+   463→        animate={{ opacity: 1 }}
+   464→        exit={{ opacity: 0 }}
+   465→        className="fixed inset-0 z-40"
+   466→        onClick={onClose}
+   467→      />
+   468→      <motion.div
+   469→        initial={{ opacity: 0, y: 20, scale: 0.95 }}
+   470→        animate={{ opacity: 1, y: 0, scale: 1 }}
+   471→        exit={{ opacity: 0, y: 20, scale: 0.95 }}
+   472→        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+   473→        className="absolute bottom-full mb-2 left-3 z-50 bg-background/80 border border-border/50 rounded-2xl shadow-xl backdrop-blur-xl p-1.5 min-w-[160px]"
+   474→      >
+   475→        {ATTACHMENT_OPTIONS.map((option, i) => (
+   476→          <motion.button
+   477→            key={option.id}
+   478→            initial={{ opacity: 0, x: -10 }}
+   479→            animate={{ opacity: 1, x: 0 }}
+   480→            transition={{ delay: i * 0.05 }}
+   481→            className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl hover:bg-accent/50 transition-colors text-left"
+   482→            onClick={() => {
+   483→              onSelect(option.id);
+   484→              onClose();
+   485→            }}
+   486→          >
+   487→            <span className="text-lg">{option.emoji}</span>
+   488→            <span className="text-[13px] font-medium">{option.label}</span>
+   489→          </motion.button>
+   490→        ))}
+   491→      </motion.div>
+   492→    </>
+   493→  );
+   494→}
+   495→
+   496→// --------------------------------------------
+   497→// Toast Notification (for attachment feedback)
+   498→// --------------------------------------------
+   499→function ToastNotification({
+   500→  message,
+   501→  onDone,
+   502→}: {
+   503→  message: string;
+   504→  onDone: () => void;
+   505→}) {
+   506→  useEffect(() => {
+   507→    const t = setTimeout(onDone, 2000);
+   508→    return () => clearTimeout(t);
+   509→  }, [onDone]);
+   510→
+   511→  return (
+   512→    <motion.div
+   513→      initial={{ opacity: 0, y: 20, scale: 0.9 }}
+   514→      animate={{ opacity: 1, y: 0, scale: 1 }}
+   515→      exit={{ opacity: 0, y: 20, scale: 0.9 }}
+   516→      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+   517→      className="absolute bottom-16 left-1/2 -translate-x-1/2 z-50 bg-foreground text-background px-4 py-2 rounded-full shadow-lg text-[13px] font-medium whitespace-nowrap"
+   518→    >
+   519→      {message}
+   520→    </motion.div>
+   521→  );
+   522→}
+   523→
+   524→// --------------------------------------------
+   525→// Emoji Picker (for input)
+   526→// --------------------------------------------
+   527→function EmojiPicker({
+   528→  onSelect,
+   529→  onClose,
+   530→}: {
+   531→  onSelect: (emoji: string) => void;
+   532→  onClose: () => void;
+   533→}) {
+   534→  return (
+   535→    <motion.div
+   536→      initial={{ height: 0, opacity: 0 }}
+   537→      animate={{ height: 'auto', opacity: 1 }}
+   538→      exit={{ height: 0, opacity: 0 }}
+   539→      transition={{ duration: 0.2 }}
+   540→      className="overflow-hidden border-t border-border bg-background"
+   541→    >
+   542→      <div className="p-2">
+   543→        <div className="grid grid-cols-8 gap-0.5">
+   544→          {POPULAR_EMOJIS.map((emoji) => (
+   545→            <button
+   546→              key={emoji}
+   547→              className="p-1.5 hover:bg-accent rounded-lg transition-transform hover:scale-110 active:scale-95 text-xl text-center"
+   548→              onClick={() => onSelect(emoji)}
+   549→            >
+   550→              {emoji}
+   551→            </button>
+   552→          ))}
+   553→        </div>
+   554→        <div className="flex justify-center pt-1.5">
+   555→          <button
+   556→            className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+   557→            onClick={onClose}
+   558→          >
+   559→            Закрыть
+   560→          </button>
+   561→        </div>
+   562→      </div>
+   563→    </motion.div>
+   564→  );
+   565→}
+   566→
+   567→// --------------------------------------------
+   568→// Reply Preview (shown above input)
+   569→// --------------------------------------------
+   570→function ReplyPreview({
+   571→  message,
+   572→  senderName,
+   573→  onClose,
+   574→}: {
+   575→  message: Message;
+   576→  senderName: string;
+   577→  onClose: () => void;
+   578→}) {
+   579→  return (
+   580→    <motion.div
+   581→      initial={{ height: 0, opacity: 0 }}
+   582→      animate={{ height: 'auto', opacity: 1 }}
+   583→      exit={{ height: 0, opacity: 0 }}
+   584→      transition={{ duration: 0.2 }}
+   585→      className="overflow-hidden border-t border-border bg-background"
+   586→    >
+   587→      <div className="px-3 py-2 flex items-start gap-2">
+   588→        <div className="w-0.5 h-8 rounded-full bg-primary shrink-0" />
+   589→        <div className="flex-1 min-w-0">
+   590→          <p className="text-[11px] font-semibold text-primary">{senderName}</p>
+   591→          <p className="text-[12px] text-muted-foreground truncate">
+   592→            {message.type === 'voice'
+   593→              ? '🎙️ Голосовое сообщение'
+   594→              : message.type === 'image'
+   595→                ? '📷 Изображение'
+   596→                : truncateText(message.text, 40)}
+   597→          </p>
+   598→        </div>
+   599→        <button
+   600→          onClick={onClose}
+   601→          className="shrink-0 p-1 hover:bg-accent rounded-full transition-colors"
+   602→        >
+   603→          <X className="size-3.5 text-muted-foreground" />
+   604→        </button>
+   605→      </div>
+   606→    </motion.div>
+   607→  );
+   608→}
+   609→
+   610→// --------------------------------------------
+   611→// Chat List Item with swipe actions
+   612→// --------------------------------------------
+   613→function ChatListItem({
+   614→  chat,
+   615→  onClick,
+   616→  isPinned,
+   617→  isMuted,
+   618→  isArchived,
+   619→  onTogglePin,
+   620→  onToggleMute,
+   621→  onToggleArchive,
+   622→}: {
+   623→  chat: Chat;
+   624→  onClick: () => void;
+   625→  isPinned: boolean;
+   626→  isMuted: boolean;
+   627→  isArchived: boolean;
+   628→  onTogglePin: () => void;
+   629→  onToggleMute: () => void;
+   630→  onToggleArchive: () => void;
+   631→}) {
+   632→  const onlineUsers = ['user-2', 'user-4', 'user-12', 'user-15'];
+   633→  const isOnline = chat.type === 'private' && onlineUsers.includes(chat.members[0]);
+   634→  const typingChatIds = ['chat-2'];
+   635→  const isTyping = typingChatIds.includes(chat.id);
+   636→
+   637→  const x = useMotionValue(0);
+   638→  const swipeBg = useTransform(x, [-120, -60, 0], ['#6C5CE7', '#6C5CE750', 'rgba(108,92,231,0)']);
+   639→  const archiveBg = useTransform(x, [-200, -120], ['#EF4444', '#EF444450']);
+   640→
+   641→  return (
+   642→    <div className="relative overflow-hidden">
+   643→      {/* Background swipe actions */}
+   644→      <div className="absolute inset-0 flex">
+   645→        <motion.div
+   646→          className="flex items-center justify-center gap-1 pr-4"
+   647→          style={{ backgroundColor: swipeBg }}
+   648→        >
+   649→          <button
+   650→            onClick={(e) => { e.stopPropagation(); onTogglePin(); }}
+   651→            className="flex flex-col items-center gap-0.5 text-white px-2"
+   652→          >
+   653→            <Pin className="size-4" />
+   654→            <span className="text-[9px]">{isPinned ? 'Открепить' : 'Закрепить'}</span>
+   655→          </button>
+   656→          <button
+   657→            onClick={(e) => { e.stopPropagation(); onToggleMute(); }}
+   658→            className="flex flex-col items-center gap-0.5 text-white px-2"
+   659→          >
+   660→            {isMuted ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+   661→            <span className="text-[9px]">{isMuted ? 'Вкл.' : 'Выкл.'}</span>
+   662→          </button>
+   663→        </motion.div>
+   664→        <motion.div
+   665→          className="flex items-center justify-center px-4 ml-auto"
+   666→          style={{ backgroundColor: archiveBg }}
+   667→        >
+   668→          <button
+   669→            onClick={(e) => { e.stopPropagation(); onToggleArchive(); }}
+   670→            className="flex flex-col items-center gap-0.5 text-white"
+   671→          >
+   672→            <Archive className="size-4" />
+   673→            <span className="text-[9px]">Архив</span>
+   674→          </button>
+   675→        </motion.div>
+   676→      </div>
+   677→
+   678→      {/* Foreground chat item */}
+   679→      <motion.button
+   680→        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-accent/50 transition-colors text-left bg-background relative z-10"
+   681→        onClick={onClick}
+   682→        whileTap={{ scale: 0.98 }}
+   683→        style={{ x }}
+   684→        drag="x"
+   685→        dragConstraints={{ left: -200, right: 0 }}
+   686→        dragElastic={0.1}
+   687→        onDragEnd={(_, info) => {
+   688→          if (info.offset.x < -180) {
+   689→            onToggleArchive();
+   690→          }
+   691→          // Spring back
+   692→          x.set(0);
+   693→        }}
+   694→      >
+   695→        {/* Avatar area with online status */}
+   696→        <div className="relative shrink-0">
+   697→          {chat.type === 'group' ? (
+   698→            <div className="relative w-12 h-12">
+   699→              <Avatar className="size-9 absolute top-0 left-0 border-2 border-background">
+   700→                <AvatarImage src={chat.avatar} alt={chat.name} />
+   701→                <AvatarFallback>{chat.name.slice(0, 2)}</AvatarFallback>
+   702→              </Avatar>
+   703→              {chat.members.length > 1 && (
+   704→                <Avatar className="size-8 absolute bottom-0 right-0 border-2 border-background">
+   705→                  <AvatarImage
+   706→                    src={getUserById(chat.members[1])?.avatar || chat.avatar}
+   707→                    alt=""
+   708→                  />
+   709→                  <AvatarFallback>+</AvatarFallback>
+   710→                </Avatar>
+   711→              )}
+   712→            </div>
+   713→          ) : (
+   714→            <OnlineStatusAvatar
+   715→              avatar={chat.avatar}
+   716→              name={chat.name}
+   717→              isOnline={isOnline}
+   718→              size="md"
+   719→            />
+   720→          )}
+   721→        </div>
+   722→
+   723→        {/* Content */}
+   724→        <div className="flex-1 min-w-0">
+   725→          <div className="flex items-center justify-between gap-2">
+   726→            <div className="flex items-center gap-1.5 min-w-0">
+   727→              {isPinned && (
+   728→                <Pin className="size-3 text-primary shrink-0" />
+   729→              )}
+   730→              <span className={cn(
+   731→                'text-[15px] truncate',
+   732→                chat.unreadCount > 0 ? 'font-bold' : 'font-semibold'
+   733→              )}>
+   734→                {chat.name}
+   735→              </span>
+   736→              <ChatTypeIcon type={chat.type} />
+   737→              {isMuted && <VolumeX className="size-3 text-muted-foreground shrink-0" />}
+   738→            </div>
+   739→            <span className={cn(
+   740→              'text-[13px] shrink-0',
+   741→              chat.unreadCount > 0 ? 'text-primary font-medium' : 'text-muted-foreground'
+   742→            )}>
+   743→              {formatChatTime(chat.lastMessageTime)}
+   744→            </span>
+   745→          </div>
+   746→          <div className="flex items-center justify-between gap-2 mt-0.5">
+   747→            {isTyping ? (
+   748→              <TypingIndicator />
+   749→            ) : (
+   750→              <p className={cn(
+   751→                'text-[13px] truncate',
+   752→                chat.unreadCount > 0 ? 'text-foreground font-medium' : 'text-muted-foreground'
+   753→              )}>
+   754→                {truncateText(chat.lastMessage, 40)}
+   755→              </p>
+   756→            )}
+   757→            {chat.unreadCount > 0 && (
+   758→              <motion.span
+   759→                initial={{ scale: 0 }}
+   760→                animate={{ scale: 1 }}
+   761→                className="shrink-0 size-5 rounded-full bg-[#6C5CE7] text-white text-[11px] font-bold flex items-center justify-center"
+   762→              >
+   763→                {chat.unreadCount > 99 ? '99+' : chat.unreadCount}
+   764→              </motion.span>
+   765→            )}
+   766→          </div>
+   767→        </div>
+   768→      </motion.button>
+   769→    </div>
+   770→  );
+   771→}
+   772→
+   773→// --------------------------------------------
+   774→// Message Bubble with reactions, voice player, swipe-to-reply
+   775→// --------------------------------------------
+   776→function MessageBubble({
+   777→  message,
+   778→  isOutgoing,
+   779→  senderName,
+   780→  messageStatus,
+   781→  reactions,
+   782→  onAddReaction,
+   783→  onRemoveReaction,
+   784→  onReply,
+   785→  replyingTo,
+   786→}: {
+   787→  message: Message;
+   788→  isOutgoing: boolean;
+   789→  senderName?: string;
+   790→  messageStatus: MessageStatus;
+   791→  reactions: Record<string, { emoji: string; count: number; isOwn: boolean }>;
+   792→  onAddReaction: (msgId: string, emoji: ReactionEmoji) => void;
+   793→  onRemoveReaction: (msgId: string, emoji: string) => void;
+   794→  onReply: (msg: Message, senderName: string) => void;
+   795→  replyingTo: string | null;
+   796→}) {
+   797→  const [showReactions, setShowReactions] = useState(false);
+   798→  const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+   799→  const lastTapRef = useRef<number>(0);
+   800→
+   801→  const time = new Date(message.timestamp).toLocaleTimeString('ru-RU', {
+   802→    hour: '2-digit',
+   803→    minute: '2-digit',
+   804→  });
+   805→
+   806→  // Long-press or double-tap to show reaction picker
+   807→  const handlePointerDown = () => {
+   808→    longPressTimer.current = setTimeout(() => {
+   809→      setShowReactions(true);
+   810→    }, 400);
+   811→  };
+   812→
+   813→  const handlePointerUp = () => {
+   814→    if (longPressTimer.current) {
+   815→      clearTimeout(longPressTimer.current);
+   816→      longPressTimer.current = null;
+   817→    }
+   818→  };
+   819→
+   820→  const handleClick = () => {
+   821→    const now = Date.now();
+   822→    if (now - lastTapRef.current < 300) {
+   823→      // Double tap
+   824→      setShowReactions(true);
+   825→      lastTapRef.current = 0;
+   826→    } else {
+   827→      lastTapRef.current = now;
+   828→    }
+   829→  };
+   830→
+   831→  // Swipe to reply
+   832→  const x = useMotionValue(0);
+   833→  const replyOpacity = useTransform(x, [0, 60], [0, 1]);
+   834→  const replyIconX = useTransform(x, [0, 60], [-20, 8]);
+   835→
+   836→  if (message.type === 'system') {
+   837→    return (
+   838→      <div className="flex justify-center my-3">
+   839→        <span className="text-xs text-muted-foreground bg-muted/80 px-3 py-1 rounded-full">
+   840→          {message.text}
+   841→        </span>
+   842→      </div>
+   843→    );
+   844→  }
+   845→
+   846→  const reactionEntries = Object.values(reactions);
+   847→  const isReplyingToThis = replyingTo === message.id;
+   848→
+   849→  return (
+   850→    <motion.div
+   851→      initial={{ opacity: 0, x: isOutgoing ? 20 : -20, scale: 0.95 }}
+   852→      animate={{ opacity: 1, x: 0, scale: 1 }}
+   853→      transition={{ duration: 0.25, type: 'spring', stiffness: 300, damping: 25 }}
+   854→      className={cn('flex w-full mb-1', isOutgoing ? 'justify-end' : 'justify-start')}
+   855→    >
+   856→      <motion.div
+   857→        style={{ x }}
+   858→        drag="x"
+   859→        dragConstraints={{ left: 0, right: 80 }}
+   860→        dragElastic={0.05}
+   861→        onDragEnd={(_, info) => {
+   862→          if (info.offset.x > 50) {
+   863→            onReply(message, senderName || 'Неизвестный');
+   864→          }
+   865→          x.set(0);
+   866→        }}
+   867→        className="relative max-w-[75%]"
+   868→      >
+   869→        {/* Reply indicator on swipe */}
+   870→        <motion.div
+   871→          style={{ opacity: replyOpacity, x: replyIconX }}
+   872→          className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full z-10"
+   873→        >
+   874→          <div className="size-7 rounded-full bg-primary/10 flex items-center justify-center">
+   875→            <Reply className="size-3.5 text-primary" />
+   876→          </div>
+   877→        </motion.div>
+   878→
+   879→        {/* Highlight if replying to this message */}
+   880→        {isReplyingToThis && (
+   881→          <motion.div
+   882→            layoutId="reply-highlight"
+   883→            className="absolute -inset-1 rounded-2xl border-2 border-primary/30 bg-primary/5"
+   884→            initial={{ opacity: 0 }}
+   885→            animate={{ opacity: 1 }}
+   886→            exit={{ opacity: 0 }}
+   887→          />
+   888→        )}
+   889→
+   890→        <div
+   891→          onPointerDown={handlePointerDown}
+   892→          onPointerUp={handlePointerUp}
+   893→          onPointerLeave={handlePointerUp}
+   894→          onClick={handleClick}
+   895→          className={cn(
+   896→            'px-3.5 py-2 relative',
+   897→            isOutgoing
+   898→              ? 'bg-[#6C5CE7] text-white rounded-2xl rounded-br-sm'
+   899→              : 'bg-card border border-border rounded-2xl rounded-bl-sm'
+   900→          )}
+   901→        >
+   902→          {/* Reaction picker */}
+   903→          <AnimatePresence>
+   904→            {showReactions && (
+   905→              <ReactionPicker
+   906→                onSelect={(emoji) => onAddReaction(message.id, emoji)}
+   907→                onClose={() => setShowReactions(false)}
+   908→              />
+   909→            )}
+   910→          </AnimatePresence>
+   911→
+   912→          {/* Sender name for group chats */}
+   913→          {senderName && !isOutgoing && (
+   914→            <p className="text-[11px] font-semibold text-[#6C5CE7] mb-0.5">{senderName}</p>
+   915→          )}
+   916→
+   917→          {/* Image message */}
+   918→          {message.type === 'image' && (
+   919→            <div className="mb-1.5 rounded-lg overflow-hidden">
+   920→              <img
+   921→                src={message.text}
+   922→                alt="Изображение"
+   923→                className="w-full max-w-[240px] rounded-lg object-cover"
+   924→                loading="lazy"
+   925→              />
+   926→            </div>
+   927→          )}
+   928→
+   929→          {/* Voice message */}
+   930→          {message.type === 'voice' && (
+   931→            <div className="mb-1 min-w-[200px]">
+   932→              <VoiceMessagePlayer isOutgoing={isOutgoing} />
+   933→            </div>
+   934→          )}
+   935→
+   936→          {/* Text message */}
+   937→          {message.type === 'text' && (
+   938→            <p className="text-[14px] leading-relaxed break-words">{message.text}</p>
+   939→          )}
+   940→
+   941→          {/* Timestamp with status indicator */}
+   942→          <p
+   943→            className={cn(
+   944→              'text-[10px] mt-1 text-right flex items-center justify-end gap-1',
+   945→              isOutgoing ? 'text-white/50' : 'text-muted-foreground'
+   946→            )}
+   947→          >
+   948→            {time}
+   949→            {isOutgoing && <MessageStatusIcon status={messageStatus} />}
+   950→          </p>
+   951→        </div>
+   952→
+   953→        {/* Reaction badges */}
+   954→        {reactionEntries.length > 0 && (
+   955→          <div className="flex flex-wrap gap-1 mt-0.5 ml-1">
+   956→            <AnimatePresence>
+   957→              {reactionEntries.map((r) => (
+   958→                <ReactionBadge
+   959→                  key={r.emoji}
+   960→                  emoji={r.emoji}
+   961→                  count={r.count}
+   962→                  isOwn={r.isOwn}
+   963→                  onRemove={() => {
+   964→                    if (r.isOwn) onRemoveReaction(message.id, r.emoji);
+   965→                  }}
+   966→                />
+   967→              ))}
+   968→            </AnimatePresence>
+   969→          </div>
+   970→        )}
+   971→      </motion.div>
+   972→    </motion.div>
+   973→  );
+   974→}
+   975→
+   976→// --------------------------------------------
+   977→// Date Separator
+   978→// --------------------------------------------
+   979→function DateSeparator({ date }: { date: string }) {
+   980→  const d = new Date(date);
+   981→  const today = new Date();
+   982→  const isToday =
+   983→    d.getDate() === today.getDate() &&
+   984→    d.getMonth() === today.getMonth() &&
+   985→    d.getFullYear() === today.getFullYear();
+   986→
+   987→  const yesterday = new Date(today);
+   988→  yesterday.setDate(yesterday.getDate() - 1);
+   989→  const isYesterday =
+   990→    d.getDate() === yesterday.getDate() &&
+   991→    d.getMonth() === yesterday.getMonth() &&
+   992→    d.getFullYear() === yesterday.getFullYear();
+   993→
+   994→  const label = isToday
+   995→    ? 'Сегодня'
+   996→    : isYesterday
+   997→      ? 'Вчера'
+   998→      : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+   999→
+  1000→  return (
+  1001→    <div className="flex justify-center my-3">
+  1002→      <span className="text-[11px] text-muted-foreground bg-muted/60 px-3 py-1 rounded-full">
+  1003→        {label}
+  1004→      </span>
+  1005→    </div>
+  1006→  );
+  1007→}
+  1008→
+  1009→// --------------------------------------------
+  1010→// New Messages Divider
+  1011→// --------------------------------------------
+  1012→function NewMessagesDivider() {
+  1013→  return (
+  1014→    <div className="new-messages-divider px-4 my-2">
+  1015→      <span className="text-[10px] text-[#6C5CE7] font-semibold whitespace-nowrap px-2">
+  1016→        Новые сообщения
+  1017→      </span>
+  1018→    </div>
+  1019→  );
+  1020→}
+  1021→
+  1022→// --------------------------------------------
+  1023→// Main Messages Screen
+  1024→// --------------------------------------------
+  1025→export function MessagesScreen() {
+  1026→  const { activeChatId, setActiveChatId, currentUser } = useAppStore();
+  1027→  const [searchQuery, setSearchQuery] = useState('');
+  1028→  const [messageText, setMessageText] = useState('');
+  1029→  const [attachmentPreview, setAttachmentPreview] = useState<string | null>(null);
+  1030→  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  1031→  const [replyingTo, setReplyingTo] = useState<{ message: Message; senderName: string } | null>(null);
+  1032→  const messagesEndRef = useRef<HTMLDivElement>(null);
+  1033→
+  1034→  // Voice recording state
+  1035→  const [isRecording, setIsRecording] = useState(false);
+  1036→  const [recordingDuration, setRecordingDuration] = useState(0);
+  1037→  const recordingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  1038→
+  1039→  // Attachment menu state
+  1040→  const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
+  1041→
+  1042→  // Toast notification state
+  1043→  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  1044→
+  1045→  // Sent voice messages (mock - track durations of sent voice messages)
+  1046→  const [sentVoiceDurations, setSentVoiceDurations] = useState<number[]>([]);
+  1047→
+  1048→  // Reactions state: messageId -> { emoji -> { emoji, count, isOwn } }
+  1049→  const [messageReactions, setMessageReactions] = useState<Record<string, Record<string, { emoji: string; count: number; isOwn: boolean }>>>({});
+  1050→
+  1051→  // Chat list state
+  1052→  const [pinnedChats, setPinnedChats] = useState<Set<string>>(new Set(['chat-1']));
+  1053→  const [mutedChats, setMutedChats] = useState<Set<string>>(new Set(['chat-4']));
+  1054→  const [archivedChats, setArchivedChats] = useState<Set<string>>(new Set());
+  1055→
+  1056→  const activeChat = chats.find((c) => c.id === activeChatId);
+  1057→  const chatMessages = activeChatId ? getMessagesByChatId(activeChatId) : [];
+  1058→
+  1059→  const filteredChats = chats.filter((chat) =>
+  1060→    chat.name.toLowerCase().includes(searchQuery.toLowerCase()) &&
+  1061→    !archivedChats.has(chat.id)
+  1062→  );
+  1063→
+  1064→  // Sort: pinned first
+  1065→  const sortedChats = [...filteredChats].sort((a, b) => {
+  1066→    const aPinned = pinnedChats.has(a.id) ? 0 : 1;
+  1067→    const bPinned = pinnedChats.has(b.id) ? 0 : 1;
+  1068→    return aPinned - bPinned;
+  1069→  });
+  1070→
+  1071→  // Recording timer effect
+  1072→  useEffect(() => {
+  1073→    if (isRecording) {
+  1074→      recordingIntervalRef.current = setInterval(() => {
+  1075→        setRecordingDuration((prev) => prev + 1);
+  1076→      }, 1000);
+  1077→    } else {
+  1078→      if (recordingIntervalRef.current) {
+  1079→        clearInterval(recordingIntervalRef.current);
+  1080→        recordingIntervalRef.current = null;
+  1081→      }
+  1082→    }
+  1083→    return () => {
+  1084→      if (recordingIntervalRef.current) clearInterval(recordingIntervalRef.current);
+  1085→    };
+  1086→  }, [isRecording]);
+  1087→
+  1088→  // Auto-scroll to bottom
+  1089→  useEffect(() => {
+  1090→    if (activeChatId && messagesEndRef.current) {
+  1091→      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+  1092→    }
+  1093→  }, [activeChatId, chatMessages.length, sentVoiceDurations.length]);
+  1094→
+  1095→  const handleSend = () => {
+  1096→    if (messageText.trim()) {
+  1097→      setMessageText('');
+  1098→      setAttachmentPreview(null);
+  1099→      setReplyingTo(null);
+  1100→      setShowEmojiPicker(false);
+  1101→    }
+  1102→  };
+  1103→
+  1104→  const handleAddReaction = useCallback((msgId: string, emoji: ReactionEmoji) => {
+  1105→    setMessageReactions((prev) => {
+  1106→      const msgReactions = { ...(prev[msgId] || {}) };
+  1107→      const existing = msgReactions[emoji];
+  1108→      if (existing) {
+  1109→        if (existing.isOwn) {
+  1110→          // Already reacted — do nothing (use remove instead)
+  1111→          return prev;
+  1112→        }
+  1113→        // Someone else reacted, now we add ours
+  1114→        msgReactions[emoji] = { emoji, count: existing.count + 1, isOwn: true };
+  1115→      } else {
+  1116→        msgReactions[emoji] = { emoji, count: 1, isOwn: true };
+  1117→      }
+  1118→      return { ...prev, [msgId]: msgReactions };
+  1119→    });
+  1120→  }, []);
+  1121→
+  1122→  const handleRemoveReaction = useCallback((msgId: string, emoji: string) => {
+  1123→    setMessageReactions((prev) => {
+  1124→      const msgReactions = { ...(prev[msgId] || {}) };
+  1125→      const existing = msgReactions[emoji];
+  1126→      if (existing && existing.isOwn) {
+  1127→        if (existing.count <= 1) {
+  1128→          delete msgReactions[emoji];
+  1129→        } else {
+  1130→          msgReactions[emoji] = { emoji, count: existing.count - 1, isOwn: false };
+  1131→        }
+  1132→      }
+  1133→      return { ...prev, [msgId]: msgReactions };
+  1134→    });
+  1135→  }, []);
+  1136→
+  1137→  const handleReply = useCallback((msg: Message, senderName: string) => {
+  1138→    setReplyingTo({ message: msg, senderName });
+  1139→  }, []);
+  1140→
+  1141→  // Get mock message status based on position in conversation
+  1142→  const getMessageStatus = (msg: Message, idx: number, total: number): MessageStatus => {
+  1143→    if (msg.senderId !== currentUser.id) return 'read';
+  1144→    const isOld = idx < total - 3;
+  1145→    const isRecent = idx >= total - 1;
+  1146→    if (isOld) return 'read';
+  1147→    if (isRecent) return 'sent';
+  1148→    return 'delivered';
+  1149→  };
+  1150→
+  1151→  const togglePin = (chatId: string) => {
+  1152→    setPinnedChats((prev) => {
+  1153→      const next = new Set(prev);
+  1154→      if (next.has(chatId)) next.delete(chatId);
+  1155→      else next.add(chatId);
+  1156→      return next;
+  1157→    });
+  1158→  };
+  1159→
+  1160→  const toggleMute = (chatId: string) => {
+  1161→    setMutedChats((prev) => {
+  1162→      const next = new Set(prev);
+  1163→      if (next.has(chatId)) next.delete(chatId);
+  1164→      else next.add(chatId);
+  1165→      return next;
+  1166→    });
+  1167→  };
+  1168→
+  1169→  const toggleArchive = (chatId: string) => {
+  1170→    setArchivedChats((prev) => {
+  1171→      const next = new Set(prev);
+  1172→      if (next.has(chatId)) next.delete(chatId);
+  1173→      else next.add(chatId);
+  1174→      return next;
+  1175→    });
+  1176→  };
+  1177→
+  1178→  // --------------------------------------------
+  1179→  // Chat List View
+  1180→  // --------------------------------------------
+  1181→  if (!activeChatId) {
+  1182→    return (
+  1183→      <div className="flex flex-col h-full bg-background page-transition">
+  1184→        {/* Header */}
+  1185→        <div className="flex items-center justify-between px-4 py-3 border-b border-border">
+  1186→          <h1 className="text-xl font-bold">Сообщения</h1>
+  1187→          <div className="flex items-center gap-1">
+  1188→            <Button variant="ghost" size="icon" className="rounded-full">
+  1189→              <Search className="size-5" />
+  1190→            </Button>
+  1191→          </div>
+  1192→        </div>
+  1193→
+  1194→        {/* Search bar */}
+  1195→        <div className="px-4 py-2">
+  1196→          <div className="relative">
+  1197→            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+  1198→            <Input
+  1199→              placeholder="Поиск чатов..."
+  1200→              value={searchQuery}
+  1201→              onChange={(e) => setSearchQuery(e.target.value)}
+  1202→              className="pl-9 h-9 rounded-full bg-muted/50 border-0 text-sm"
+  1203→            />
+  1204→          </div>
+  1205→        </div>
+  1206→
+  1207→        {/* Chat list */}
+  1208→        <ScrollArea className="flex-1">
+  1209→          <div>
+  1210→            {sortedChats.map((chat) => (
+  1211→              <div key={chat.id}>
+  1212→                <ChatListItem
+  1213→                  chat={chat}
+  1214→                  onClick={() => setActiveChatId(chat.id)}
+  1215→                  isPinned={pinnedChats.has(chat.id)}
+  1216→                  isMuted={mutedChats.has(chat.id)}
+  1217→                  isArchived={archivedChats.has(chat.id)}
+  1218→                  onTogglePin={() => togglePin(chat.id)}
+  1219→                  onToggleMute={() => toggleMute(chat.id)}
+  1220→                  onToggleArchive={() => toggleArchive(chat.id)}
+  1221→                />
+  1222→                <Separator className="ml-[72px]" />
+  1223→              </div>
+  1224→            ))}
+  1225→          </div>
+  1226→
+  1227→          {/* Archived chats */}
+  1228→          {archivedChats.size > 0 && (
+  1229→            <div className="px-4 py-2">
+  1230→              <button className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+  1231→                <Archive className="size-4" />
+  1232→                <span>Архив ({archivedChats.size})</span>
+  1233→              </button>
+  1234→            </div>
+  1235→          )}
+  1236→
+  1237→          {/* Swipe hint */}
+  1238→          <div className="px-4 py-3 text-center">
+  1239→            <p className="text-[11px] text-muted-foreground/60">
+  1240→              Свайп влево для действий • Двойной тап для реакций
+  1241→            </p>
+  1242→          </div>
+  1243→        </ScrollArea>
+  1244→      </div>
+  1245→    );
+  1246→  }
+  1247→
+  1248→  // --------------------------------------------
+  1249→  // Chat View
+  1250→  // --------------------------------------------
+  1251→
+  1252→  // Online status for chat header
+  1253→  const onlineUsers = ['user-2', 'user-4', 'user-12', 'user-15'];
+  1254→  const isChatOnline = activeChat?.type === 'private' && activeChat.members.some((m) => onlineUsers.includes(m));
+  1255→  const isChatTyping = activeChatId === 'chat-2';
+  1256→
+  1257→  return (
+  1258→    <div className="flex flex-col h-full bg-background">
+  1259→      {/* Chat header */}
+  1260→      <div className="flex items-center gap-3 px-3 py-2.5 border-b border-border bg-background/95 backdrop-blur-sm">
+  1261→        <Button
+  1262→          variant="ghost"
+  1263→          size="icon"
+  1264→          className="shrink-0 rounded-full"
+  1265→          onClick={() => setActiveChatId(null)}
+  1266→        >
+  1267→          <ArrowLeft className="size-5" />
+  1268→        </Button>
+  1269→
+  1270→        {activeChat && (
+  1271→          <>
+  1272→            <OnlineStatusAvatar
+  1273→              avatar={activeChat.avatar}
+  1274→              name={activeChat.name}
+  1275→              isOnline={!!isChatOnline}
+  1276→              size="sm"
+  1277→            />
+  1278→            <div className="flex-1 min-w-0">
+  1279→              <p className="text-sm font-semibold truncate">{activeChat.name}</p>
+  1280→              <p className="text-[11px] text-muted-foreground">
+  1281→                {isChatTyping ? (
+  1282→                  <span className="text-[#6C5CE7]">печатает...</span>
+  1283→                ) : isChatOnline ? (
+  1284→                  <span className="text-green-500">в сети</span>
+  1285→                ) : activeChat.type === 'channel' ? (
+  1286→                  `${activeChat.members.length} подписчиков`
+  1287→                ) : (
+  1288→                  `${activeChat.members.length} участников`
+  1289→                )}
+  1290→              </p>
+  1291→            </div>
+  1292→            <div className="flex items-center gap-1">
+  1293→              <Button variant="ghost" size="icon" className="rounded-full">
+  1294→                <Phone className="size-4.5" />
+  1295→              </Button>
+  1296→              <Button variant="ghost" size="icon" className="rounded-full">
+  1297→                <Video className="size-4.5" />
+  1298→              </Button>
+  1299→            </div>
+  1300→          </>
+  1301→        )}
+  1302→      </div>
+  1303→
+  1304→      {/* Messages area */}
+  1305→      <ScrollArea className="flex-1 px-3 py-2">
+  1306→        <AnimatePresence>
+  1307→          {chatMessages.map((msg, idx) => {
+  1308→            const isOutgoing = msg.senderId === currentUser.id;
+  1309→            const sender = getUserById(msg.senderId);
+  1310→            const senderName = sender?.name;
+  1311→
+  1312→            // Check if we need a date separator
+  1313→            const showDateSeparator =
+  1314→              idx === 0 ||
+  1315→              new Date(msg.timestamp).toDateString() !==
+  1316→                new Date(chatMessages[idx - 1].timestamp).toDateString();
+  1317→
+  1318→            const showNewMessagesDivider = idx === 3 && msg.senderId !== currentUser.id;
+  1319→
+  1320→            return (
+  1321→              <div key={msg.id}>
+  1322→                {showDateSeparator && <DateSeparator date={msg.timestamp} />}
+  1323→                {showNewMessagesDivider && <NewMessagesDivider />}
+  1324→                <MessageBubble
+  1325→                  message={msg}
+  1326→                  isOutgoing={isOutgoing}
+  1327→                  senderName={
+  1328→                    activeChat?.type === 'group' && !isOutgoing ? senderName : undefined
+  1329→                  }
+  1330→                  messageStatus={getMessageStatus(msg, idx, chatMessages.length)}
+  1331→                  reactions={messageReactions[msg.id] || {}}
+  1332→                  onAddReaction={handleAddReaction}
+  1333→                  onRemoveReaction={handleRemoveReaction}
+  1334→                  onReply={handleReply}
+  1335→                  replyingTo={replyingTo?.message.id || null}
+  1336→                />
+  1337→              </div>
+  1338→            );
+  1339→          })}
+  1340→
+  1341→          {/* Sent voice messages */}
+  1342→          {sentVoiceDurations.map((duration, idx) => {
+  1343→            const voiceMsg: Message = {
+  1344→              id: `voice-sent-${idx}`,
+  1345→              chatId: activeChatId || '',
+  1346→              senderId: currentUser.id,
+  1347→              text: '🎙️ Голосовое сообщение',
+  1348→              timestamp: new Date().toISOString(),
+  1349→              type: 'voice',
+  1350→            };
+  1351→            return (
+  1352→              <MessageBubble
+  1353→                key={`voice-sent-${idx}`}
+  1354→                message={voiceMsg}
+  1355→                isOutgoing={true}
+  1356→                messageStatus="sent"
+  1357→                reactions={{}}
+  1358→                onAddReaction={handleAddReaction}
+  1359→                onRemoveReaction={handleRemoveReaction}
+  1360→                onReply={handleReply}
+  1361→                replyingTo={replyingTo?.message.id || null}
+  1362→              />
+  1363→            );
+  1364→          })}
+  1365→        </AnimatePresence>
+  1366→        <div ref={messagesEndRef} />
+  1367→      </ScrollArea>
+  1368→
+  1369→      {/* Reply preview */}
+  1370→      <AnimatePresence>
+  1371→        {replyingTo && (
+  1372→          <ReplyPreview
+  1373→            message={replyingTo.message}
+  1374→            senderName={replyingTo.senderName}
+  1375→            onClose={() => setReplyingTo(null)}
+  1376→          />
+  1377→        )}
+  1378→      </AnimatePresence>
+  1379→
+  1380→      {/* Emoji picker */}
+  1381→      <AnimatePresence>
+  1382→        {showEmojiPicker && (
+  1383→          <EmojiPicker
+  1384→            onSelect={(emoji) => setMessageText((prev) => prev + emoji)}
+  1385→            onClose={() => setShowEmojiPicker(false)}
+  1386→          />
+  1387→        )}
+  1388→      </AnimatePresence>
+  1389→
+  1390→      {/* Input area with attachment previews */}
+  1391→      <div className="border-t border-border bg-background/95 backdrop-blur-sm relative">
+  1392→        {/* Attachment preview */}
+  1393→        <AnimatePresence>
+  1394→          {attachmentPreview && (
+  1395→            <motion.div
+  1396→              initial={{ height: 0, opacity: 0 }}
+  1397→              animate={{ height: 'auto', opacity: 1 }}
+  1398→              exit={{ height: 0, opacity: 0 }}
+  1399→              className="px-3 pt-2 overflow-hidden"
+  1400→            >
+  1401→              <div className="relative inline-block">
+  1402→                <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center">
+  1403→                  <ImageIcon className="size-6 text-muted-foreground" />
+  1404→                </div>
+  1405→                <button
+  1406→                  onClick={() => setAttachmentPreview(null)}
+  1407→                  className="absolute -top-1.5 -right-1.5 size-5 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
+  1408→                >
+  1409→                  <X className="size-3" />
+  1410→                </button>
+  1411→              </div>
+  1412→            </motion.div>
+  1413→          )}
+  1414→        </AnimatePresence>
+  1415→
+  1416→        {/* Voice recording UI or normal input */}
+  1417→        <AnimatePresence mode="wait">
+  1418→          {isRecording ? (
+  1419→            <VoiceRecordingUI
+  1420→              key="recording"
+  1421→              duration={recordingDuration}
+  1422→              onCancel={() => {
+  1423→                setIsRecording(false);
+  1424→                setRecordingDuration(0);
+  1425→              }}
+  1426→              onSend={() => {
+  1427→                if (recordingDuration > 0) {
+  1428→                  setSentVoiceDurations((prev) => [...prev, recordingDuration]);
+  1429→                }
+  1430→                setIsRecording(false);
+  1431→                setRecordingDuration(0);
+  1432→                setReplyingTo(null);
+  1433→              }}
+  1434→            />
+  1435→          ) : (
+  1436→            <motion.div
+  1437→              key="input"
+  1438→              initial={{ opacity: 0 }}
+  1439→              animate={{ opacity: 1 }}
+  1440→              exit={{ opacity: 0 }}
+  1441→              transition={{ duration: 0.15 }}
+  1442→              className="flex items-end gap-2 px-3 py-2"
+  1443→            >
+  1444→              {/* Attachment button with menu */}
+  1445→              <div className="relative">
+  1446→                <Button
+  1447→                  variant="ghost"
+  1448→                  size="icon"
+  1449→                  className="shrink-0 rounded-full"
+  1450→                  onClick={() => setShowAttachmentMenu(!showAttachmentMenu)}
+  1451→                >
+  1452→                  <Paperclip className={cn('size-5 transition-colors', showAttachmentMenu ? 'text-[#6C5CE7]' : 'text-muted-foreground')} />
+  1453→                </Button>
+  1454→                <AnimatePresence>
+  1455→                  {showAttachmentMenu && (
+  1456→                    <AttachmentMenu
+  1457→                      onSelect={(type) => {
+  1458→                        const labels: Record<string, string> = {
+  1459→                          photo: '📷 Выбор фото...',
+  1460→                          video: '🎥 Выбор видео...',
+  1461→                          geo: '📍 Отправка геолокации...',
+  1462→                          file: '📄 Выбор файла...',
+  1463→                        };
+  1464→                        setToastMessage(labels[type] || 'Функция в разработке');
+  1465→                      }}
+  1466→                      onClose={() => setShowAttachmentMenu(false)}
+  1467→                    />
+  1468→                  )}
+  1469→                </AnimatePresence>
+  1470→              </div>
+  1471→
+  1472→              <div className="flex-1 relative">
+  1473→                <Input
+  1474→                  placeholder="Сообщение..."
+  1475→                  value={messageText}
+  1476→                  onChange={(e) => setMessageText(e.target.value)}
+  1477→                  onKeyDown={(e) => {
+  1478→                    if (e.key === 'Enter' && !e.shiftKey) {
+  1479→                      e.preventDefault();
+  1480→                      handleSend();
+  1481→                    }
+  1482→                  }}
+  1483→                  className="rounded-full bg-muted/50 border-0 h-9 pr-10 text-sm"
+  1484→                />
+  1485→                <Button
+  1486→                  variant="ghost"
+  1487→                  size="icon"
+  1488→                  className="absolute right-1 top-1/2 -translate-y-1/2 size-7 rounded-full"
+  1489→                  onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+  1490→                >
+  1491→                  <Smile className={cn('size-4 transition-colors', showEmojiPicker ? 'text-[#6C5CE7]' : 'text-muted-foreground')} />
+  1492→                </Button>
+  1493→              </div>
+  1494→
+  1495→              {/* Animated mic / send button */}
+  1496→              <AnimatePresence mode="wait">
+  1497→                {messageText.trim() ? (
+  1498→                  <motion.div
+  1499→                    key="send"
+  1500→                    initial={{ scale: 0, rotate: -90, opacity: 0 }}
+  1501→                    animate={{ scale: 1, rotate: 0, opacity: 1 }}
+  1502→                    exit={{ scale: 0, rotate: 90, opacity: 0 }}
+  1503→                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+  1504→                  >
+  1505→                    <Button
+  1506→                      size="icon"
+  1507→                      className="shrink-0 rounded-full size-9 bg-[#6C5CE7] hover:bg-[#5B4BD6]"
+  1508→                      onClick={handleSend}
+  1509→                    >
+  1510→                      <Send className="size-4" />
+  1511→                    </Button>
+  1512→                  </motion.div>
+  1513→                ) : (
+  1514→                  <motion.div
+  1515→                    key="mic"
+  1516→                    initial={{ scale: 0, rotate: 90, opacity: 0 }}
+  1517→                    animate={{ scale: 1, rotate: 0, opacity: 1 }}
+  1518→                    exit={{ scale: 0, rotate: -90, opacity: 0 }}
+  1519→                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+  1520→                  >
+  1521→                    <Button
+  1522→                      variant="ghost"
+  1523→                      size="icon"
+  1524→                      className="shrink-0 rounded-full"
+  1525→                      onClick={() => {
+  1526→                        setIsRecording(true);
+  1527→                        setRecordingDuration(0);
+  1528→                      }}
+  1529→                    >
+  1530→                      <Mic className="size-5" />
+  1531→                    </Button>
+  1532→                  </motion.div>
+  1533→                )}
+  1534→              </AnimatePresence>
+  1535→            </motion.div>
+  1536→          )}
+  1537→        </AnimatePresence>
+  1538→
+  1539→        {/* Toast notification */}
+  1540→        <AnimatePresence>
+  1541→          {toastMessage && (
+  1542→            <ToastNotification
+  1543→              message={toastMessage}
+  1544→              onDone={() => setToastMessage(null)}
+  1545→            />
+  1546→          )}
+  1547→        </AnimatePresence>
+  1548→      </div>
+  1549→    </div>
+  1550→  );
+  1551→}
+  1552→

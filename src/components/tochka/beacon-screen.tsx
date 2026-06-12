@@ -11,6 +11,7 @@ import {
   Radio,
   Filter,
   Sparkles,
+  Lock,
 } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { beaconUsers, type BeaconUser } from '@/lib/mock-data'
@@ -199,7 +200,7 @@ function BeaconUserCard({ user, index }: { user: BeaconUser; index: number }) {
 // Main Beacon Screen
 // ============================================
 export function BeaconScreen() {
-  const { beaconOpen, setBeaconOpen, currentUser } = useAppStore()
+  const { beaconOpen, setBeaconOpen, currentUser, isMinor } = useAppStore()
   const [isBeaconActive, setIsBeaconActive] = useState(currentUser.isBeaconActive)
   const [activeFilter, setActiveFilter] = useState('all')
   const [showCreateInvitation, setShowCreateInvitation] = useState(false)
@@ -239,6 +240,16 @@ export function BeaconScreen() {
 
           {/* Content */}
           <div className="h-[calc(100vh-56px)] overflow-y-auto">
+            {/* Minor restriction notice */}
+            {isMinor && (
+              <div className="mx-4 mt-4 p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center gap-2">
+                <Lock className="size-4 text-destructive shrink-0" />
+                <div>
+                  <p className="text-xs font-medium text-destructive">Функция недоступна</p>
+                  <p className="text-[11px] text-muted-foreground">Маяк и гео-истории недоступны до 18 лет</p>
+                </div>
+              </div>
+            )}
             {/* Beacon Toggle Card */}
             <div className="p-4">
               <motion.div

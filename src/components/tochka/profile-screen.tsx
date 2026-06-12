@@ -43,6 +43,7 @@ import {
   Gift,
   Crown,
   Gem,
+  Lock,
   CheckCircle2,
   ChevronRight,
   Settings,
@@ -210,7 +211,7 @@ const RECENT_ACTIVITIES = [
 // ============================================
 
 export function ProfileScreen() {
-  const { currentUser, setQRProfileOpen, setFriendsOpen } = useAppStore();
+  const { currentUser, setQRProfileOpen, setFriendsOpen, isMinor } = useAppStore();
   const [activeTab, setActiveTab] = useState<string>('Посты');
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -508,18 +509,45 @@ export function ProfileScreen() {
               <Phone className="w-3.5 h-3.5" />
               Позвонить
             </Button>
-            <Button variant="default" size="sm" className="flex-1 h-8 text-xs gap-1">
-              <Heart className="w-3.5 h-3.5" />
-              Донат
-            </Button>
-            <Button
-              size="sm"
-              className="flex-1 h-8 text-xs gap-1 bg-[#6C5CE7] hover:bg-[#6C5CE7]/90 shadow-[0_0_12px_rgba(108,92,231,0.3)]"
-            >
-              <Radio className="w-3.5 h-3.5" />
-              Маяк
-            </Button>
+            {isMinor ? (
+              <Button variant="outline" size="sm" className="flex-1 h-8 text-xs gap-1 opacity-50 cursor-not-allowed" disabled>
+                <Heart className="w-3.5 h-3.5" />
+                Недоступно
+              </Button>
+            ) : (
+              <Button variant="default" size="sm" className="flex-1 h-8 text-xs gap-1">
+                <Heart className="w-3.5 h-3.5" />
+                Донат
+              </Button>
+            )}
+            {isMinor ? (
+              <Button variant="outline" size="sm" className="flex-1 h-8 text-xs gap-1 opacity-50 cursor-not-allowed" disabled>
+                <Lock className="w-3.5 h-3.5" />
+                Недоступно
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                className="flex-1 h-8 text-xs gap-1 bg-[#6C5CE7] hover:bg-[#6C5CE7]/90 shadow-[0_0_12px_rgba(108,92,231,0.3)]"
+              >
+                <Radio className="w-3.5 h-3.5" />
+                Маяк
+              </Button>
+            )}
           </motion.div>
+          {/* Minor restrictions notice */}
+          {isMinor && (
+            <motion.div
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mx-4 mt-2 p-2.5 rounded-xl bg-primary/5 border border-primary/10 flex items-center gap-2"
+            >
+              <Lock className="size-3.5 text-primary shrink-0" />
+              <p className="text-[11px] text-muted-foreground">
+                Некоторые функции ограничены до 18 лет. Подробнее в Настройках безопасности
+              </p>
+            </motion.div>
+          )}
         </div>
 
         {/* ============================================
@@ -1336,7 +1364,7 @@ function AudioList() {
 // ============================================
 
 function AboutSection() {
-  const { currentUser, setQRProfileOpen, setFriendsOpen } = useAppStore();
+  const { currentUser, setQRProfileOpen, setFriendsOpen, isMinor } = useAppStore();
   const userData = users.find((u) => u.id === currentUser.id);
   const [editOpen, setEditOpen] = useState(false);
   const [editName, setEditName] = useState(currentUser.name);

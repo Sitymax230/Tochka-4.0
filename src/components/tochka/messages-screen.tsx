@@ -26,6 +26,14 @@ import {
   Reply,
   Play,
   Pause,
+  VideoIcon,
+  CircleStop,
+  ChevronUp,
+  Trash2,
+  Forward,
+  Download,
+  Maximize2,
+  CloudUpload,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/app-store';
 import { chats, messages as allMessages, getUserById, getMessagesByChatId, type Chat, type Message } from '@/lib/mock-data';
@@ -50,7 +58,10 @@ const POPULAR_EMOJIS = [
 ];
 
 // Message status type
-type MessageStatus = 'sent' | 'delivered' | 'read';
+type MessageStatus = 'sent' | 'delivered' | 'read' | 'unsent';
+
+// Video message mode
+type VideoMessageMode = 'idle' | 'recording' | 'preview';
 
 // --------------------------------------------
 // Chat type icon helper
@@ -145,6 +156,13 @@ function MessageStatusIcon({ status }: { status: MessageStatus }) {
         >
           <CheckCheck className="size-3 text-blue-400" />
         </motion.div>
+      );
+    case 'unsent':
+      return (
+        <div className="flex items-center gap-1 text-muted-foreground">
+          <span className="text-[10px] italic">неотправленные</span>
+          <CloudUpload className="size-3" />
+        </div>
       );
   }
 }
@@ -439,6 +457,376 @@ function VoiceRecordingUI({
 }
 
 // --------------------------------------------
+// Video Message Player (circular video in chat)
+// --------------------------------------------
+function VideoMessageBubble({
+  message,
+  isOutgoing,
+}: {
+  message: Message;
+  isOutgoing: boolean;
+}) {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [playProgress, setPlayProgress] = useState(0);
+  const [showActions, setShowActions] = useState(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const duration = message.videoMessageDuration || 15;
+
+  useEffect(() => {
+    if (isPlaying) {
+      intervalRef.current = setInterval(() => {
+        setPlayProgress((prev) => {
+          const next = prev + (100 / (duration * 10));
+          if (next >= 100) {
+            setIsPlaying(false);
+            setPlayProgress(0);
+            return 0;
+          }
+          return next;
+        });
+      }, 100);
+    } else {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    }
+    return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
+  }, [isPlaying, duration]);
+
+  const circumference = 2 * Math.PI * 88; // radius for 200pt circle
+  const strokeDashoffset = circumference - (playProgress / 100) * circumference;
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  // Fullscreen player
+  if (isFullscreen) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.5 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.5 }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+        className="fixed inset-0 z-[200] bg-black/90 flex items-center justify-center"
+        onClick={() => { setIsFullscreen(false); setIsPlaying(false); setPlayProgress(0); }}
+      >
+        <div className="relative">
+          {/* Circular video player - 200pt diameter */}
+          <div className="w-[200px] h-[200px] rounded-full overflow-hidden border-[3px] border-primary relative">
+            {/* Mock video content with gradient */}
+            <div className={cn(
+              'w-full h-full bg-gradient-to-br',
+              isOutgoing
+                ? 'from-[#6C5CE7] to-[#a29bfe]'
+                : 'from-emerald-400 to-teal-500',
+              message.isMirrored ? 'scale-x-[-1]' : ''
+            )} />
+            {/* Center play/pause overlay */}
+            <motion.button
+              className="absolute inset-0 flex items-center justify-center bg-black/20"
+              onClick={(e) => { e.stopPropagation(); setIsPlaying(!isPlaying); }}
+              whileTap={{ scale: 0.9 }}
+            >
+              {isPlaying ? (
+                <Pause className="size-10 text-white drop-shadow-lg" />
+              ) : (
+                <Play className="size-10 text-white drop-shadow-lg fill-white" />
+              )}
+            </motion.button>
+          </div>
+
+          {/* Circular progress bar */}
+          <svg className="absolute inset-0 w-[200px] h-[200px] -rotate-90" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="3" />
+            <circle
+              cx="100" cy="100" r="88" fill="none" stroke="white" strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={strokeDashoffset}
+              className="transition-all duration-100"
+            />
+          </svg>
+
+          {/* Timer */}
+          <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-white text-sm font-mono tabular-nums">
+            {isPlaying ? formatTime((playProgress / 100) * duration) : formatTime(duration)}
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
+  // Inline circular video - 36pt diameter
+  return (
+    <div className="relative inline-block">
+      <motion.button
+        whileTap={{ scale: 0.9 }}
+        onClick={() => setIsFullscreen(true)}
+        onContextMenu={(e) => { e.preventDefault(); setShowActions(!showActions); }}
+        className="relative"
+      >
+        <div className={cn(
+          'w-9 h-9 rounded-full overflow-hidden border-2 relative',
+          isOutgoing ? 'border-primary-foreground/30' : 'border-primary/30'
+        )}>
+          {/* Mock video frame */}
+          <div className={cn(
+            'w-full h-full bg-gradient-to-br',
+            isOutgoing
+              ? 'from-[#6C5CE7] to-[#a29bfe]'
+              : 'from-emerald-400 to-teal-500',
+            message.isMirrored ? 'scale-x-[-1]' : ''
+          )} />
+          {/* Play icon overlay */}
+          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+            <Play className="size-3 text-white fill-white" />
+          </div>
+        </div>
+      </motion.button>
+
+      {/* Context actions */}
+      <AnimatePresence>
+        {showActions && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8, y: 5 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 5 }}
+            className="absolute top-full mt-1 left-0 z-50 bg-background/90 border border-border/50 rounded-xl shadow-lg backdrop-blur-xl py-1 min-w-[140px]"
+          >
+            {[
+              { icon: Trash2, label: 'Удалить', danger: true },
+              { icon: Forward, label: 'Переслать', danger: false },
+              { icon: Download, label: 'Сохранить', danger: false },
+            ].map((action) => (
+              <button
+                key={action.label}
+                onClick={(e) => { e.stopPropagation(); setShowActions(false); }}
+                className={cn(
+                  'flex items-center gap-2 w-full px-3 py-2 text-xs hover:bg-accent/50 transition-colors',
+                  action.danger ? 'text-destructive' : ''
+                )}
+              >
+                <action.icon className="size-3.5" />
+                {action.label}
+              </button>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// --------------------------------------------
+// Video Recording UI (кружок recording interface)
+// --------------------------------------------
+function VideoRecordingUI({
+  duration,
+  isLocked,
+  onLock,
+  onStop,
+  onCancel,
+}: {
+  duration: number;
+  isLocked: boolean;
+  onLock: () => void;
+  onStop: () => void;
+  onCancel: () => void;
+}) {
+  const maxDuration = 60; // 1 minute max
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  const progressPercent = (duration / maxDuration) * 100;
+  const circumference = 2 * Math.PI * 107; // radius for 220pt circle
+  const strokeDashoffset = circumference - (progressPercent / 100) * circumference;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 20 }}
+      transition={{ duration: 0.2 }}
+      className="absolute inset-0 z-50 bg-black/95 flex flex-col items-center justify-center"
+    >
+      {/* Close button */}
+      <button
+        onClick={onCancel}
+        className="absolute top-4 right-4 size-8 rounded-full bg-white/10 flex items-center justify-center"
+      >
+        <X className="size-4 text-white" />
+      </button>
+
+      {/* Circular viewfinder - 220pt diameter, 3pt border Primary */}
+      <div className="relative mb-6">
+        <div className="w-[220px] h-[220px] rounded-full border-[3px] border-primary overflow-hidden relative">
+          {/* Mock camera viewfinder */}
+          <div className="w-full h-full bg-gradient-to-br from-gray-700 to-gray-900 scale-x-[-1]">
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="size-20 rounded-full bg-white/10 flex items-center justify-center">
+                <VideoIcon className="size-8 text-white/50" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Circular progress bar around viewfinder */}
+        <svg className="absolute inset-0 w-[220px] h-[220px] -rotate-90" viewBox="0 0 220 220">
+          <circle cx="110" cy="110" r="107" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="3" />
+          <circle
+            cx="110" cy="110" r="107" fill="none" stroke="#6C5CE7" strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={strokeDashoffset}
+            className="transition-all duration-300"
+          />
+        </svg>
+
+        {/* Timer overlay */}
+        <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-black/60 px-3 py-1 rounded-full">
+          <span className="text-white text-sm font-mono tabular-nums">{formatTime(duration)}</span>
+          {duration >= 55 && (
+            <span className="text-red-400 text-xs ml-1">макс 1:00</span>
+          )}
+        </div>
+      </div>
+
+      {/* Swipe up to lock hint */}
+      <AnimatePresence>
+        {!isLocked && duration > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="flex flex-col items-center gap-1 mb-6"
+          >
+            <motion.div
+              animate={{ y: [0, -8, 0] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              <ChevronUp className="size-5 text-white/60" />
+            </motion.div>
+            <span className="text-white/60 text-xs">Свайп вверх для блокировки</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Controls */}
+      <div className="flex items-center gap-8">
+        {/* Lock indicator */}
+        {isLocked && (
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            className="flex flex-col items-center gap-1"
+          >
+            <div className="size-10 rounded-full bg-white/10 flex items-center justify-center">
+              <Lock className="size-4 text-white" />
+            </div>
+            <span className="text-white/60 text-[10px]">Заблокировано</span>
+          </motion.div>
+        )}
+
+        {/* Record / Stop button */}
+        {isLocked ? (
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={onStop}
+            className="size-14 rounded-full bg-red-500 flex items-center justify-center"
+          >
+            <CircleStop className="size-6 text-white" />
+          </motion.button>
+        ) : (
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            className="size-14 rounded-full bg-red-500 flex items-center justify-center"
+            onPointerDown={() => {/* hold to record - handled by parent */}}
+          >
+            <motion.div
+              className="size-6 rounded-full bg-red-700"
+              animate={{ scale: [1, 0.8, 1] }}
+              transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          </motion.button>
+        )}
+
+        {/* Swipe up target for locking */}
+        {!isLocked && (
+          <motion.div
+            className="flex flex-col items-center gap-1"
+            onPointerDown={onLock}
+          >
+            <Lock className="size-5 text-white/30" />
+            <span className="text-white/30 text-[10px]">Блок</span>
+          </motion.div>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
+// --------------------------------------------
+// Video Preview (shown in input after recording)
+// --------------------------------------------
+function VideoPreviewBubble({
+  onSend,
+  onCancel,
+  onViewFullscreen,
+}: {
+  onSend: () => void;
+  onCancel: () => void;
+  onViewFullscreen: () => void;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.5 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.5 }}
+      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+      className="flex items-center gap-2 px-3 py-2"
+    >
+      {/* Circular preview - 120pt diameter */}
+      <motion.button
+        whileTap={{ scale: 0.9 }}
+        onClick={onViewFullscreen}
+        className="shrink-0"
+      >
+        <div className="w-[120px] h-[120px] rounded-full overflow-hidden border-2 border-primary relative scale-x-[-1]">
+          <div className="w-full h-full bg-gradient-to-br from-gray-600 to-gray-800" />
+          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+            <Play className="size-6 text-white fill-white" />
+          </div>
+        </div>
+      </motion.button>
+
+      <div className="flex flex-col gap-2">
+        <Button
+          size="icon"
+          className="rounded-full size-9 bg-[#6C5CE7] hover:bg-[#5B4BD6]"
+          onClick={onSend}
+        >
+          <Send className="size-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="rounded-full size-9 text-destructive"
+          onClick={onCancel}
+        >
+          <X className="size-4" />
+        </Button>
+      </div>
+    </motion.div>
+  );
+}
+
+// --------------------------------------------
 // Attachment Menu (slide-up from attachment button)
 // --------------------------------------------
 const ATTACHMENT_OPTIONS = [
@@ -591,9 +979,11 @@ function ReplyPreview({
           <p className="text-[12px] text-muted-foreground truncate">
             {message.type === 'voice'
               ? '🎙️ Голосовое сообщение'
-              : message.type === 'image'
-                ? '📷 Изображение'
-                : truncateText(message.text, 40)}
+              : message.type === 'video_message'
+                ? '🎬 Кружок'
+                : message.type === 'image'
+                  ? '📷 Изображение'
+                  : truncateText(message.text, 40)}
           </p>
         </div>
         <button
@@ -926,6 +1316,13 @@ function MessageBubble({
             </div>
           )}
 
+          {/* Video message (кружок) */}
+          {message.type === 'video_message' && (
+            <div className="mb-1">
+              <VideoMessageBubble message={message} isOutgoing={isOutgoing} />
+            </div>
+          )}
+
           {/* Voice message */}
           {message.type === 'voice' && (
             <div className="mb-1 min-w-[200px]">
@@ -1023,7 +1420,7 @@ function NewMessagesDivider() {
 // Main Messages Screen
 // --------------------------------------------
 export function MessagesScreen() {
-  const { activeChatId, setActiveChatId, currentUser } = useAppStore();
+  const { activeChatId, setActiveChatId, currentUser, isMinor } = useAppStore();
   const [searchQuery, setSearchQuery] = useState('');
   const [messageText, setMessageText] = useState('');
   const [attachmentPreview, setAttachmentPreview] = useState<string | null>(null);
@@ -1035,6 +1432,15 @@ export function MessagesScreen() {
   const [isRecording, setIsRecording] = useState(false);
   const [recordingDuration, setRecordingDuration] = useState(0);
   const recordingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Video message state
+  const [videoMessageMode, setVideoMessageMode] = useState<VideoMessageMode>('idle');
+  const [videoRecordDuration, setVideoRecordDuration] = useState(0);
+  const [videoRecordLocked, setVideoRecordLocked] = useState(false);
+  const videoRecordIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Sent video messages
+  const [sentVideoDurations, setSentVideoDurations] = useState<number[]>([]);
 
   // Attachment menu state
   const [showAttachmentMenu, setShowAttachmentMenu] = useState(false);
@@ -1085,12 +1491,37 @@ export function MessagesScreen() {
     };
   }, [isRecording]);
 
+  // Video recording timer effect
+  useEffect(() => {
+    if (videoMessageMode === 'recording') {
+      videoRecordIntervalRef.current = setInterval(() => {
+        setVideoRecordDuration((prev) => {
+          if (prev >= 60) {
+            // Auto-stop at 60 seconds
+            setVideoMessageMode('preview');
+            if (videoRecordIntervalRef.current) clearInterval(videoRecordIntervalRef.current);
+            return 60;
+          }
+          return prev + 1;
+        });
+      }, 1000);
+    } else {
+      if (videoRecordIntervalRef.current) {
+        clearInterval(videoRecordIntervalRef.current);
+        videoRecordIntervalRef.current = null;
+      }
+    }
+    return () => {
+      if (videoRecordIntervalRef.current) clearInterval(videoRecordIntervalRef.current);
+    };
+  }, [videoMessageMode]);
+
   // Auto-scroll to bottom
   useEffect(() => {
     if (activeChatId && messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [activeChatId, chatMessages.length, sentVoiceDurations.length]);
+  }, [activeChatId, chatMessages.length, sentVoiceDurations.length, sentVideoDurations.length]);
 
   const handleSend = () => {
     if (messageText.trim()) {
@@ -1203,6 +1634,14 @@ export function MessagesScreen() {
             />
           </div>
         </div>
+
+        {/* Minor friends-only notice */}
+        {isMinor && (
+          <div className="mx-4 mb-2 p-2.5 rounded-xl bg-primary/5 border border-primary/10 flex items-center gap-2">
+            <Lock className="size-3.5 text-primary shrink-0" />
+            <span className="text-[11px] text-muted-foreground">Сообщения только от друзей</span>
+          </div>
+        )}
 
         {/* Chat list */}
         <ScrollArea className="flex-1">
@@ -1362,6 +1801,33 @@ export function MessagesScreen() {
               />
             );
           })}
+
+          {/* Sent video messages */}
+          {sentVideoDurations.map((duration, idx) => {
+            const videoMsg: Message = {
+              id: `video-sent-${idx}`,
+              chatId: activeChatId || '',
+              senderId: currentUser.id,
+              text: '🎬 Кружок',
+              timestamp: new Date().toISOString(),
+              type: 'video_message',
+              videoMessageDuration: duration,
+              isMirrored: true,
+            };
+            return (
+              <MessageBubble
+                key={`video-sent-${idx}`}
+                message={videoMsg}
+                isOutgoing={true}
+                messageStatus="sent"
+                reactions={{}}
+                onAddReaction={handleAddReaction}
+                onRemoveReaction={handleRemoveReaction}
+                onReply={handleReply}
+                replyingTo={replyingTo?.message.id || null}
+              />
+            );
+          })}
         </AnimatePresence>
         <div ref={messagesEndRef} />
       </ScrollArea>
@@ -1389,6 +1855,46 @@ export function MessagesScreen() {
 
       {/* Input area with attachment previews */}
       <div className="border-t border-border bg-background/95 backdrop-blur-sm relative">
+        {/* Video recording overlay */}
+        <AnimatePresence>
+          {videoMessageMode === 'recording' && (
+            <VideoRecordingUI
+              duration={videoRecordDuration}
+              isLocked={videoRecordLocked}
+              onLock={() => setVideoRecordLocked(true)}
+              onStop={() => setVideoMessageMode('preview')}
+              onCancel={() => {
+                setVideoMessageMode('idle');
+                setVideoRecordDuration(0);
+                setVideoRecordLocked(false);
+              }}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Video preview in input */}
+        <AnimatePresence>
+          {videoMessageMode === 'preview' && (
+            <VideoPreviewBubble
+              onSend={() => {
+                if (videoRecordDuration > 0) {
+                  setSentVideoDurations((prev) => [...prev, videoRecordDuration]);
+                }
+                setVideoMessageMode('idle');
+                setVideoRecordDuration(0);
+                setVideoRecordLocked(false);
+                setReplyingTo(null);
+              }}
+              onCancel={() => {
+                setVideoMessageMode('idle');
+                setVideoRecordDuration(0);
+                setVideoRecordLocked(false);
+              }}
+              onViewFullscreen={() => setToastMessage('Просмотр кружка')}
+            />
+          )}
+        </AnimatePresence>
+
         {/* Attachment preview */}
         <AnimatePresence>
           {attachmentPreview && (
@@ -1492,7 +1998,7 @@ export function MessagesScreen() {
                 </Button>
               </div>
 
-              {/* Animated mic / send button */}
+              {/* Animated mic / video / send button */}
               <AnimatePresence mode="wait">
                 {messageText.trim() ? (
                   <motion.div
@@ -1512,12 +2018,25 @@ export function MessagesScreen() {
                   </motion.div>
                 ) : (
                   <motion.div
-                    key="mic"
-                    initial={{ scale: 0, rotate: 90, opacity: 0 }}
-                    animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                    exit={{ scale: 0, rotate: -90, opacity: 0 }}
+                    key="mic-video"
+                    initial={{ scale: 0, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                    className="flex items-center gap-0.5"
                   >
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="shrink-0 rounded-full"
+                      onClick={() => {
+                        setVideoMessageMode('recording');
+                        setVideoRecordDuration(0);
+                        setVideoRecordLocked(false);
+                      }}
+                    >
+                      <VideoIcon className="size-5 text-muted-foreground" />
+                    </Button>
                     <Button
                       variant="ghost"
                       size="icon"

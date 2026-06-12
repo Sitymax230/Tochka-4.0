@@ -297,15 +297,17 @@
   align-items: center;
   justify-content: space-around;
   height: 64px;
-  background: var(--background);
+  background: oklch(1 0 0 / 95%);
   border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: 0 -2px 10px oklch(0 0 0 / 5%);
 }
 
 .dark .bottom-tab-bar {
-  background: oklch(0.145 0.03 270 / 90%);
+  background: oklch(0.145 0.03 270 / 95%);
+  box-shadow: 0 -2px 10px oklch(0 0 0 / 20%);
 }
 
 .bottom-tab-item {
@@ -1652,7 +1654,7 @@
 
 /* --- Tab Bar Separator Gradient Line --- */
 .tab-bar-top-gradient {
-  position: relative;
+  /* position is inherited from .bottom-tab-bar (fixed) — do NOT override */
 }
 
 .tab-bar-top-gradient::before {

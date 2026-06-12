@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Search, ShoppingCart, X, Plus, Minus, Star, ChevronLeft, Heart, Zap, Timer, Gift, Truck } from 'lucide-react'
+import { Search, ShoppingCart, X, Plus, Minus, Star, ChevronLeft, Heart, Zap, Timer, Gift, Truck, Lock } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { shopProducts, users, type ShopProduct } from '@/lib/mock-data'
 import { formatPrice, cn } from '@/lib/utils-tochka'
@@ -710,7 +710,7 @@ function CartSheet({
 // ============================================
 
 export function ShopScreen() {
-  const { shopOpen, setShopOpen } = useAppStore()
+  const { shopOpen, setShopOpen, isMinor } = useAppStore()
   const [activeCategory, setActiveCategory] = useState('all')
   const [shopTab, setShopTab] = useState<'goods' | 'services'>('goods')
   const [searchQuery, setSearchQuery] = useState('')
@@ -819,6 +819,17 @@ export function ShopScreen() {
               </div>
             </div>
 
+            {/* Toggle: Товары / Услуги */}
+            {/* Minor restriction notice */}
+            {isMinor && (
+              <div className="mx-4 mb-3 p-3 rounded-xl bg-destructive/10 border border-destructive/20 flex items-center gap-2">
+                <Lock className="size-4 text-destructive shrink-0" />
+                <div>
+                  <p className="text-xs font-medium text-destructive">Покупки недоступны</p>
+                  <p className="text-[11px] text-muted-foreground">Недоступно до 18 лет</p>
+                </div>
+              </div>
+            )}
             {/* Toggle: Товары / Услуги */}
             <div className="flex px-4 pb-3 gap-2">
               <button

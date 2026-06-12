@@ -12,6 +12,77 @@
 
 ---
 
+## Current Project Status: Phase 9 — Auth System Added ✅
+
+### Assessment
+- Auth system fully implemented with multi-step phone login flow
+- Zero lint errors after fixes
+- All auth screens functional: Phone Input → SMS Code → Profile Creation → Authenticated
+- Smooth Framer Motion transitions between screens with directional slide animations
+- Dark/light theme support, mobile-first design (390x844 viewport)
+- Mock/fake auth for demo purposes (no real backend needed)
+
+---
+
+## Phase 9 Work (Task ID: 2 — Auth System)
+
+### State Management (Zustand Store)
+1. **AuthState type** — `'unauthenticated' | 'phone' | 'code' | 'profile' | 'authenticated'`
+2. **Added to app-store.ts:**
+   - `authState: AuthState` (default: `'unauthenticated'`)
+   - `setAuthState: (state: AuthState) => void`
+   - `phoneNumber: string` (default: `''`)
+   - `setPhoneNumber: (phone: string) => void`
+   - `isMinor: boolean` (default: `false`)
+   - `setIsMinor: (minor: boolean) => void`
+
+### Auth Screen Component (`src/components/tochka/auth-screen.tsx`)
+3. **Phone Login Screen**
+   - 80x80pt gradient logo circle with "Т" letter
+   - Title "Вход / Регистрация" (20pt Bold)
+   - Subtitle "Введите номер телефона" (15pt, muted)
+   - Phone input: h-14, rounded-xl, bg-card, +7 prefix, (999) 999-99-99 mask
+   - "Получить код" button: full width, h-[50px], rounded-full, Primary bg
+   - Disabled state: rgba(108,92,231,0.4) bg, dimmed text
+   - "Войти через Госуслуги" link (Primary color)
+
+4. **SMS Code Verification Screen**
+   - Back button with arrow + "Назад"
+   - Title "Введите код из SMS" (20pt Bold)
+   - Subtitle with formatted phone number
+   - 4 square input boxes (48x48pt, rounded-[10px], bg-card)
+   - Border changes to Primary when filled
+   - Auto-advance between boxes on digit entry
+   - 59-second countdown timer "Отправить повторно через 0:59"
+   - "Отправить снова" link after timer expires
+   - Auto-advance to Profile screen after entering 4 digits (600ms delay)
+
+5. **Profile Creation Screen**
+   - 100x100pt avatar circle with camera icon placeholder + edit badge
+   - "Никнейм" field (required): green checkmark for available (debounced 500ms mock check)
+   - "Имя" field (optional)
+   - "Готово" button: full width, h-[50px], rounded-full
+   - ESIA/Gosuslugi binding card with Shield icon
+
+6. **Transitions & Navigation**
+   - Framer Motion slide transitions with directional awareness
+   - Forward: slide from right; Back: slide from left
+   - Direction set via callbacks in event handlers (not useEffect)
+   - Full-screen overlay at z-[200] with subtle radial gradient accent
+   - AnimatePresence with `mode="wait"` for smooth screen transitions
+
+### Page Integration (`src/app/page.tsx`)
+7. **Splash → Auth flow**: After splash screen fades (1.5s), auth state transitions from `'unauthenticated'` → `'phone'`
+8. **Auth overlay**: `<AuthScreen />` renders as full-screen overlay when `authState !== 'authenticated'`, blocking all other content
+9. **Authenticated state**: Auth screen disappears, main app content becomes visible
+
+### Lint Fixes
+10. **Fixed `react-hooks/set-state-in-effect`**: Replaced `setCanResend` state with derived `canResend = timer <= 0`
+11. **Fixed `setNicknameChecked` in effect**: Moved state reset to onChange handler, used `nicknameDirty`/`nicknameValid` pattern
+12. **Fixed `setDirection` in effect**: Replaced `useMemo` with ref-based direction tracking → callback-based direction via `onNavigate`/`onBack` props
+
+---
+
 ## Phase 8 Work (This Round)
 
 ### Bug Fixes & QA
@@ -2446,3 +2517,424 @@ Stage Summary:
 6. Add WebSocket real-time messaging
 7. Add video/audio upload and playback
 8. Add geolocation API integration for Маяк and Карта
+
+---
+
+## Phase 9 — Task 3: Desktop Sidebar Navigation (Discord-like)
+
+### Task Summary
+Built a Discord-like desktop sidebar navigation component for the Точка 4.0 social super-app, with responsive behavior, keyboard shortcuts, and full Zustand state integration.
+
+### Files Created
+1. **`src/components/tochka/desktop-sidebar.tsx`** — Discord-like desktop sidebar component
+   - Left sidebar: 240px expanded, 72px collapsed, with smooth Framer Motion animations
+   - Top section: Logo "Т" icon + "Точка" text + collapse/expand toggle button
+   - Navigation items (7 items grouped into 3 groups with dividers):
+     - 🏠 Главная (Home)
+     - 📹 Видео (Video)
+     - 🎧 Аудио (Audio)
+     - 💬 Мессенджер (Messenger)
+     - 🗺️ Карта (Map)
+     - 🛒 Магазин (Shop)
+     - ⚙️ Настройки (Settings)
+   - Active state: `bg-[rgba(108,92,231,0.1)]` with primary color icon
+   - Collapsed mode: Icons only with Tooltip on hover
+   - Bottom section: User avatar (36px) + username + Kodex status + settings gear
+   - Unread messages badge in collapsed mode
+   - Responsive behavior:
+     - >= 1024px (lg): Sidebar expanded or collapsed based on user toggle
+     - 768-1024px (md): Sidebar auto-collapsed (icons only), no toggle
+     - < 768px: Sidebar hidden entirely, mobile tab bar shown
+
+2. **`src/hooks/use-keyboard-shortcuts.ts`** — Keyboard shortcuts hook (desktop only)
+   - `Ctrl+K`: Open search overlay
+   - `Ctrl+1-7`: Switch sidebar tabs (Главная through Настройки)
+   - `Ctrl+Enter`: Dispatch custom `tochka:send-message` event for chat
+   - `Space`: Play/pause audio (when not in text input)
+
+### Files Modified
+3. **`src/stores/app-store.ts`** — Added state management for sidebar
+   - `desktopSidebarCollapsed: boolean` (default: false)
+   - `setDesktopSidebarCollapsed: (collapsed: boolean) => void`
+   - `rightPanelOpen: boolean` (default: false)
+   - `setRightPanelOpen: (open: boolean) => void`
+
+4. **`src/app/page.tsx`** — Integrated desktop sidebar with responsive layout
+   - Root layout changed from `flex flex-col` to `flex` (horizontal)
+   - DesktopSidebar placed as first flex child (visible on md+)
+   - Main content area wrapped in `flex-1 flex flex-col min-w-0`
+   - AppHeader wrapped in `md:hidden` (mobile only)
+   - BottomTabBar wrapped in `md:hidden` (mobile only)
+   - Map/Messages screens: `md:h-screen` for full-height on desktop
+   - Keyboard shortcuts hook initialized via `useKeyboardShortcuts()`
+
+### Technical Decisions
+- Used `globalThis.Map` instead of `Map` to avoid naming conflict with lucide-react's `Map` icon
+- Used `MapIcon` from lucide-react instead of `Map` to prevent constructor shadowing
+- Collapsed state is computed: `isMedium || desktopSidebarCollapsed` for responsive auto-collapse
+- TooltipProvider wraps entire sidebar to enable tooltips on collapsed nav items
+- Framer Motion AnimatePresence for smooth text/icon transitions during collapse/expand
+
+### Bug Fix
+- Fixed `TypeError: Map is not a constructor` caused by lucide-react's `Map` icon import shadowing the native `Map` constructor. Renamed import to `MapIcon` and used `globalThis.Map` for the data structure.
+
+### Lint Status
+- All modified files pass ESLint with zero errors
+- Pre-existing `auth-screen.tsx` errors (react-hooks/set-state-in-effect) are not from this task
+
+---
+
+## Task 4: Enhanced YouTube-like Video Section
+
+### Date: 2025-03-05
+
+### Overview
+Built a comprehensive YouTube-like video section for the Точка super-app with 4 major components: Video Home, Video Player, Playlist View, and Video Upload.
+
+### Components Created
+
+1. **`src/components/tochka/video-home.tsx`** — Video Home Screen
+   - Search bar with microphone icon and "Загрузить" (Camera) button
+   - Category pills (horizontal scroll): Все, Музыка, Игры, Обучение, Подкасты, Спорт, Юмор, Наука, Путешествия
+   - Section tabs: Рекомендации, Shorts, Подписки, В тренде
+   - Video grid (3-4 columns desktop, 2 mobile) with thumbnail (16:9), title, channel, views, duration badge
+   - Shorts section with vertical cards + existing clips integration
+   - Subscriptions section with channel avatar row
+   - Trending section sorted by views
+   - Loading skeletons for smooth UX
+   - Dark theme (#0f0f0f background) with #6C5CE7 primary color
+
+2. **`src/components/tochka/video-player.tsx`** — Video Player Page
+   - 16:9 video player with play/pause overlay, progress bar (clickable), volume control
+   - Fullscreen and PiP buttons
+   - Auto-hiding controls with 3s timer
+   - Video info: title (20pt bold), channel with avatar (40pt), subscriber count, Subscribe button
+   - Like/dislike buttons with count, share, save, donate buttons
+   - Collapsible description (up to 5000 chars)
+   - Comments section with input field, sort by новизне/популярности
+   - Nested replies (1 level deep) with expand/collapse
+   - Desktop: right sidebar with recommended videos (168x94 thumbnails)
+   - Mobile: recommended videos grid below comments
+
+3. **`src/components/tochka/playlist-view.tsx`** — Playlist View
+   - Left: current video player, right: playlist video list
+   - Active item highlighted with #6C5CE7 border
+   - Auto-play countdown overlay (5 seconds) with circular progress indicator
+   - Cancel countdown option
+   - Auto-play toggle switch
+   - Switch between playlists
+   - Playlist header with video count and total duration
+
+4. **`src/components/tochka/video-upload.tsx`** — Video Upload Flow
+   - Step 1: File selection with drag-and-drop area
+   - Step 2: Upload progress bar with percentage
+   - Step 3: Metadata form with:
+     - Thumbnail selector
+     - Title (max 100 chars), description (max 5000 chars), category dropdown, tags
+     - Monetization toggle, age restriction toggle, notify subscribers toggle
+     - Custom toggle UI (no shadcn Switch to avoid complexity)
+   - Publish button (disabled until title entered)
+   - Draft save option
+   - Success animation on publish
+
+### State Management
+Added to `src/stores/app-store.ts`:
+- `videoCategory: string` (active category filter, default: 'Все')
+- `setVideoCategory`
+- `videoSection: 'recommendations' | 'shorts' | 'subscriptions' | 'trending'`
+- `setVideoSection`
+- `videoPlayerOpen: boolean`
+- `setVideoPlayerOpen`
+- `activeVideoId: string | null`
+- `setActiveVideoId`
+- `videoUploadOpen: boolean`
+- `setVideoUploadOpen`
+- `playlistOpen: boolean`
+- `setPlaylistOpen`
+- Updated `closeAllOverlays` to reset video states
+
+### Mock Data
+Added to `src/lib/mock-data.ts`:
+- **7 video channels**: ТехноМир, МашаВлог, ГеймерПро, НаукаПросто, Путешествуй!, МузыкаLive, СпортМотивация
+- **25 video items** with full data: id, channelId, title, thumbnail, views, duration, uploadedAt, category, likes, dislikes, description, comments array
+- **36+ video comments** with nested replies
+- **3 playlists**: Лучшие обзоры технологий 2025, Геймерский марафон, Наука и познание
+- Types: `VideoChannel`, `VideoItem`, `VideoComment`, `VideoPlaylist`
+
+### Integration
+- Updated `src/components/tochka/home-feed.tsx`: Video feed filter now renders `<VideoHome />` instead of simple clip list
+- Updated `src/app/page.tsx`: Added VideoPlayer, PlaylistView, VideoUpload as overlay components
+
+### Lint Status
+- All files pass ESLint with zero errors
+- Fixed `react-hooks/set-state-in-effect` lint error in video-player.tsx by restructuring the auto-hide controls effect
+
+---
+
+## Phase 10 Work (Task ID: 5+6 — Video Messages & Subscription Management)
+
+### Task 5: Video Messages (Кружки) in Messenger
+
+#### Mock Data Changes (`src/lib/mock-data.ts`)
+1. **Extended `Message` type** — Added `'video_message'` to the union type, plus optional `videoMessageDuration` (seconds) and `isMirrored` (front camera mirror) fields
+2. **Added sample video messages** — 3 video_message entries across chats (chat-1: msg-1-9b from Мария, msg-1-11 from Алексей; chat-2: msg-2-12 from Артём)
+
+#### Messenger Component Changes (`src/components/tochka/messages-screen.tsx`)
+3. **Added `VideoMessageMode` type** — `'idle' | 'recording' | 'preview'` for tracking video message recording state
+4. **VideoMessageBubble component** — Circular inline video (36pt diameter) with play icon, click to expand fullscreen (200pt diameter) with circular SVG progress bar and timer. Right-click/long-press shows context actions (Delete/Forward/Save). Mirror effect via `scale-x-[-1]` when `isMirrored=true`
+5. **VideoRecordingUI component** — Full-screen overlay with 220pt circular viewfinder (3pt Primary border), red record button (56pt/size-14), timer with max 1:00, circular progress bar, swipe-up-to-lock hint with animated chevron, lock mode with stop button
+6. **VideoPreviewBubble component** — 120pt circular preview in input area after recording, Send and Cancel buttons, tap preview to view fullscreen
+7. **Video camera icon** — Added `VideoIcon` button next to microphone in chat input area (shown when text field is empty)
+8. **Video message state** — `videoMessageMode`, `videoRecordDuration`, `videoRecordLocked`, `videoRecordIntervalRef`, `sentVideoDurations` states added
+9. **Recording timer effect** — Auto-increment duration, auto-stop at 60 seconds switching to preview mode
+10. **Sent video messages** — Tracked in `sentVideoDurations` array, rendered as MessageBubble with type `video_message`
+11. **ReplyPreview update** — Added `🎬 Кружок` label for video_message type
+12. **MessageBubble update** — Added VideoMessageBubble rendering for `video_message` type messages
+
+### Task 6: Subscription Management
+
+#### Mock Data (`src/lib/mock-data.ts`)
+13. **SubscriptionPlan interface** — id, name, identifier, price, period, type (user/business/creator), status, features[], limits[], trialDays, requirePaymentData, activeSubscribers, trialToPaidConversion, monthlyRevenue
+14. **4 subscription plans** — Базовый (free), Плюс (149₽/мес), Про (299₽/мес), Бизнес (999₽/мес) with realistic features, limits, and statistics
+15. **PromoCode interface** — id, code, discountType (percent/free_months), discountValue, validFrom/To, usageCount, maxUsage, status, applicablePlanId
+16. **3 promo codes** — TOCHKA2024 (20% off), WELCOME (1 month free), BUSINESS50 (50% off, expired)
+17. **UserSubscription interface** — plan, planId, status (active/trial/cancelled), trialEndsAt, nextBilling, startedAt
+18. **currentUserSubscription** — Mock user has "Плюс" plan with trial expiring 2025-03-15
+19. **BillingRecord interface + billingHistory** — 4 billing records showing trial and monthly payments
+
+#### State Management (`src/stores/app-store.ts`)
+20. **UserSubscriptionState interface** — plan, planId, status, trialEndsAt, nextBilling, startedAt
+21. **userSubscription state** — Default: Плюс plan with trial status
+22. **setUserSubscription action** — For changing subscription plan/status
+23. **userSubscriptionsOpen / setUserSubscriptionsOpen** — New overlay state for user subscription management screen
+24. **closeAllOverlays** — Added `userSubscriptionsOpen: false` to reset
+
+#### User Subscriptions Screen (`src/components/tochka/user-subscriptions.tsx`)
+25. **ActiveSubscriptionCard** — Shows current plan with name, price, status badge, trial notice with countdown date, "Продлить сейчас" button, billing date, "Изменить план" and "Отменить" buttons
+26. **PlanCard** — Available plan card with features preview, trial info, type badge, "Переключиться" button (updates global state)
+27. **BillingHistoryList** — Payment history with date, description, amount, status badges
+28. **Cancelled notice** — When subscription cancelled, shows warning with "Восстановить подписку" button
+29. **UserSubscriptions component** — Full-screen overlay with header, active subscription, available plans, billing history, help section
+
+#### Admin Panel Enhancement (`src/components/tochka/admin-panel.tsx`)
+30. **SubscriptionsTab** — New tab "Подписки" with 3 sub-sections:
+    - **Тарифы** — Create/Edit plan form (name, identifier, price, period radio, type radio, trial days 1-365, require payment data toggle), plans table with h-12 rows showing name/price/period/type/status/actions
+    - **Промокоды** — Create promo form with random code generation, discount type/value, validity dates, max usage; promo codes table
+    - **Статистика** — Key metrics (total subscribers, revenue, avg conversion), per-plan statistics cards with progress bars
+31. **Added to tabs array** — `{ value: 'subscriptions', label: 'Подписки', icon: Crown }`
+32. **Tab content routing** — Added `activeTab === 'subscriptions' && <SubscriptionsTab />`
+
+#### Integration
+33. **page.tsx** — Imported and rendered `<UserSubscriptions />` overlay component
+34. **settings-screen.tsx** — Added "Управление подпиской" menu item with Crown icon, onClick opens `userSubscriptionsOpen` overlay; imported Crown icon and added `setUserSubscriptionsOpen` to destructured store
+
+### Lint Results
+- 0 errors, 1 pre-existing warning (jsx-a11y/alt-text on lucide Image component in admin-panel.tsx)
+- All new code passes lint cleanly
+
+---
+
+## Task 7+8: Offline Mode & Age Restrictions / Parental Control
+
+### Task 7: Offline Mode Indicator and Sync UI
+
+#### Network Status Banner (`src/components/tochka/network-status.tsx`)
+1. **NetworkStatus component** — Top-of-screen banner (32px height)
+   - Yellow/Warning bg when offline: "Нет соединения с интернетом"
+   - Green/Success bg when reconnected: "Соединение восстановлено" (shows 2 seconds then disappears)
+   - Smooth Framer Motion slide-in/out animation
+   - Detects online/offline via `navigator.onLine` + `online`/`offline` browser events
+2. **PendingUploadBadge** — Shows "Ожидает отправки" with cloud icon when offline + pending actions
+3. **UnsentMessageLabel** — Grey "неотправленные" label with retry cloud icon for unsent messages
+4. **OfflineSearchLabel** — "Поиск по кэшированным данным" label when offline
+
+#### State Management (app-store.ts)
+- `isOnline: boolean` (default: true)
+- `setIsOnline: (online: boolean) => void`
+- `pendingActions: PendingAction[]`
+- `addPendingAction: (action) => void`
+- `removePendingAction: (id: string) => void`
+- `offlineCacheSettings: { feedCacheEnabled, cacheSize, mediaOfflineEnabled }`
+- `setOfflineCacheSettings: (settings) => void`
+
+#### Integration
+- NetworkStatus component added to page.tsx (below header, above content)
+- Offline search label added to search-screen.tsx
+- Pending upload badge added to home-feed.tsx
+- Unsent message status ('unsent') added to messages-screen.tsx with "неотправленные" label
+
+#### Settings: Offline Cache Section (`settings-screen.tsx`)
+- Toggle "Сохранять ленту для офлайн-доступа"
+- Cache size selector: 100 МБ / 500 МБ / 1 ГБ
+- "Очистить офлайн-данные" button (destructive styling)
+- Toggle "Загружать для офлайн-просмотра" (audio/video)
+
+### Task 8: Age Restrictions & Parental Control
+
+#### Registration Age Check (`auth-screen.tsx`)
+- Date of birth field with date picker added to Profile Creation step
+- Age calculation helper function
+- If age < 14: Block registration with "Регистрация доступна с 14 лет"
+- If age 14-17: Show "Согласие законного представителя" step:
+  - Enter parent/guardian phone number
+  - "Отправить запрос" button
+  - Mock: automatically approves after 2 seconds
+  - Status: "Ожидание подтверждения" with loading spinner
+  - Success: "Согласие получено!" with green checkmark
+- If age >= 18: Normal registration flow
+
+#### Parental Control Screen (`src/components/tochka/parental-control.tsx`)
+1. **Code Verification Step** — Enter 4-digit code sent to parent's phone (mock: any code works)
+2. **Parental Dashboard** — After verification, parent can:
+   - View child's profile and friends list
+   - Set daily time limit (1h / 2h / 3h / unlimited)
+   - View publication history
+   - Toggle features: chats on/off, comments on/off, geo on/off
+   - Emergency block: "Заблокировать аккаунт" button (red, with confirmation)
+
+#### Restricted Mode for Minors (14-17)
+When `isMinor` is true:
+- **Feed**: Hide 18+ content (posts with `isAdultContent: true` flag)
+- **Beacon**: Show "Функция недоступна — Маяк и гео-истории недоступны до 18 лет"
+- **Messages**: Show "Сообщения только от друзей" notice
+- **Shop**: Show "Покупки недоступны — Недоступно до 18 лет" notice
+- **Profile**: Disable donate and beacon buttons, show "Недоступно" with lock icon
+- **Profile notice**: "Некоторые функции ограничены до 18 лет. Подробнее в Настройках безопасности"
+
+#### Content Moderation Queue (`admin-panel.tsx`)
+- New "Дети" tab in admin panel
+- Priority queue with "Дети" badge for high-priority items
+- Posts from users < 18 flagged for review
+- Auto-filter: for users < 16, geo data blurred to city level (shown with "Гео размыто" badge)
+- Filter: All / До 16 / До 18
+- Approve/Reject buttons on each flagged item
+
+#### State Management (app-store.ts)
+- `parentalControls: { dailyLimit, chatsEnabled, commentsEnabled, geoEnabled }`
+- `setParentalControls: (controls) => void`
+- `parentalControlOpen: boolean`
+- `setParentalControlOpen: (open) => void`
+
+#### Mock Data Updates (`mock-data.ts`)
+- Added `isAdultContent?: boolean` to Post interface
+- Posts post-2 and post-8 marked as `isAdultContent: true`
+
+#### Integration
+- ParentalControlScreen overlay added to page.tsx
+- Settings screen: Added "Родительский контроль" menu item
+- Settings screen: Added minor restrictions notice for minors
+- All restriction checks conditional on `isMinor` from store
+
+### Lint Results
+- 0 errors, 1 pre-existing warning (alt prop in admin-panel.tsx)
+- All files compile successfully
+
+---
+
+## Phase 10 — Production-Ready Feature Expansion 🔥
+
+### Task ID: 10 (Main Session)
+
+### Assessment
+- User requested: fix missing bottom 5 buttons, add full auth system, desktop sidebar, video messages, YouTube-like video, subscriptions, offline mode, age restrictions, enhanced splash screen
+- All 9 major feature areas implemented and integrated
+- Critical bug fixed: bottom tab bar was `position: relative` instead of `fixed` due to CSS override from `.tab-bar-top-gradient`
+- Zero lint errors (1 pre-existing warning)
+
+### Bug Fixes
+1. **Bottom Tab Bar Position** — Fixed `.tab-bar-top-gradient` overriding `position: fixed` with `position: relative`. The tab bar is now properly fixed to the bottom of the viewport.
+2. **Video/Audio Feed Filters** — Fixed HomeFeed to render VideoHome and AudioCards directly (without stories/weather/widgets) when those filters are active
+3. **Desktop Sidebar Navigation** — Fixed video/audio nav items to set proper `feedFilter` state and highlight active items correctly
+
+### New Features Implemented
+
+#### 1. Auth System (🔐 Registration & Authorization)
+- **Phone Login Screen**: +7 prefix, (999) 999-99-99 mask, "Получить код" button with disabled state
+- **SMS Code Verification**: 4 square digit boxes (48x48pt), auto-advance, 59s countdown timer, resend link
+- **Profile Creation**: Avatar placeholder, nickname field with green ✓ validation, name field, date of birth picker
+- **ESIA/Gosuslugi Binding**: Shield icon card in profile creation, "Привязать Госуслуги" option
+- **Age Check**: Under 14 blocked, 14-17 requires parent consent, 18+ normal flow
+- **Skip Button**: "Пропустить →" button on auth screen for demo/testing
+- File: `src/components/tochka/auth-screen.tsx`
+
+#### 2. Desktop Sidebar Navigation (💻 Discord-like)
+- **Left sidebar**: 240px expanded, 72px collapsed, smooth Framer Motion transitions
+- **7 navigation items** in 3 groups: Главная, Видео, Аудио, Мессенджер, Карта, Магазин, Настройки
+- **Collapsible**: Auto-collapses on 768-1023px, toggle on 1024px+
+- **Keyboard shortcuts**: Ctrl+K (search), Ctrl+1-7 (tabs), Ctrl+Enter (send), Space (play/pause)
+- **User section**: Avatar, name, Kodex status at bottom
+- Files: `src/components/tochka/desktop-sidebar.tsx`, `src/hooks/use-keyboard-shortcuts.ts`
+
+#### 3. Enhanced Video Section (🎬 YouTube-like)
+- **VideoHome**: Search bar, 9 category pills, 4 sections (Recommendations, Shorts, Subscriptions, Trending)
+- **VideoPlayer**: 16:9 player with controls, channel info, like/dislike, comments with nested replies
+- **PlaylistView**: Split layout with auto-play countdown
+- **VideoUpload**: 3-step flow (file select → upload progress → metadata)
+- Files: `src/components/tochka/video-home.tsx`, `video-player.tsx`, `playlist-view.tsx`, `video-upload.tsx`
+
+#### 4. Video Messages (🎥 Кружки in Messenger)
+- **Recording UI**: 220pt circular viewfinder, hold-to-record, swipe-up-to-lock, max 1 minute
+- **Preview**: 120pt circular preview in input, send/cancel buttons
+- **Display**: 36pt circles with play icon, expand to 200pt, circular progress bar
+- **Sample data**: 3 video messages across chats
+- File: `src/components/tochka/messages-screen.tsx` (enhanced)
+
+#### 5. Subscription Management (🛒)
+- **Admin Panel**: "Подписки" tab with plans table, create/edit forms, promo codes, statistics
+- **4 Plans**: Базовый (free), Плюс (149₽), Про (299₽), Бизнес (999₽)
+- **User Subscriptions**: Active plan card, trial notice, billing history, plan switching
+- File: `src/components/tochka/user-subscriptions.tsx`
+
+#### 6. Offline Mode (📶)
+- **Network Status Banner**: Yellow "Нет соединения" when offline, green "Соединение восстановлено" when back
+- **Pending Actions**: "Ожидает отправки" badges, unsent message labels
+- **Offline Cache Settings**: Toggle, cache size selector (100/500/1000 MB), clear button
+- File: `src/components/tochka/network-status.tsx`
+
+#### 7. Age Restrictions & Parental Control (👶)
+- **Registration Age Check**: Date of birth required, under 14 blocked, 14-17 parent consent flow
+- **Minor Restrictions**: Hide 18+ content, disable geo/beacon/shop/donate, friends-only messaging
+- **Parental Control Screen**: Code verification, dashboard with time limits, feature toggles, emergency block
+- **Admin Panel**: "Дети" tab with priority content moderation queue
+- File: `src/components/tochka/parental-control.tsx`
+
+#### 8. Enhanced Splash Screen (🎨 Pixel-perfect)
+- **Background**: #6C5CE7 (Primary purple)
+- **Logo**: 140pt circle with gradient rings and animated glow
+- **Tagline**: "Весь интернет. Все люди. Одна Точка." (16pt, white/0.9 opacity)
+- **Loading**: 3 white pulsing dots (6pt diameter)
+- **Duration**: 2.5 seconds minimum
+
+### Files Modified
+- `src/app/page.tsx` — Splash screen redesign, auth overlay, desktop sidebar integration, network status
+- `src/app/globals.css` — Fixed bottom-tab-bar position, improved visibility
+- `src/stores/app-store.ts` — Added auth, subscription, network, parental control, desktop sidebar state
+- `src/components/tochka/home-feed.tsx` — Video/Audio filters render dedicated components
+- `src/components/tochka/auth-screen.tsx` — Skip button added
+- `src/components/tochka/desktop-sidebar.tsx` — Video/audio nav with feedFilter, active highlighting
+
+### QA Results (agent-browser)
+- ✅ Splash screen renders with purple background, logo, tagline, pulsing dots
+- ✅ Auth screen: phone input, SMS code, profile creation all functional
+- ✅ Bottom tab bar: properly fixed to bottom, all 5 buttons visible and clickable
+- ✅ Tab switching: Home, Map, Messages, Profile all work
+- ✅ Messages: chat list, conversation view, video messages (кружки) visible
+- ✅ Desktop sidebar: visible on 1440px, navigation items clickable, video/audio filter switching
+- ✅ Video section: search bar, category pills, video grid rendering
+- ✅ Network status banner component integrated
+- ✅ Zero runtime errors, zero console errors
+
+### Unresolved Issues / Risks
+- Some features are mock/demo only (no real backend): auth, payments, video recording
+- The `authState: 'unauthenticated'` default means users see auth first; "Пропустить →" button allows bypass
+- Video messages use mock data only (no actual camera access)
+- Map uses Leaflet with OSM tiles (needs API key for production)
+- Parental controls are UI-only (no real parent verification)
+
+### Priority Recommendations for Next Phase
+1. Add real backend API integration for auth, content, and messaging
+2. Implement actual camera access for video messages (кружки)
+3. Add PWA service worker for true offline support
+4. Performance optimization: lazy-load heavy components (VideoHome, Map)
+5. Add end-to-end encryption for secret chats
+6. Implement real payment processing (ЮKassa integration)

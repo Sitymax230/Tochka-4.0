@@ -31,6 +31,12 @@ import {
   Fingerprint,
   Ban,
   FileText,
+  WifiOff,
+  HardDrive,
+  Trash2,
+  CloudDownload,
+  Baby,
+  Crown,
 } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { getKodexLevelColor, getKodexLevelName, cn } from '@/lib/utils-tochka'
@@ -172,6 +178,9 @@ export function SettingsScreen() {
   const [autoplayClips, setAutoplayClips] = useState(true)
   const [videoQuality, setVideoQuality] = useState('auto')
   const [showAdultContent, setShowAdultContent] = useState(false)
+
+  // Offline cache
+  const { offlineCacheSettings, setOfflineCacheSettings, isMinor, setParentalControlOpen, parentalControls, setParentalControls, setUserSubscriptionsOpen } = useAppStore()
 
   // About sub-screen
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false)
@@ -373,6 +382,37 @@ export function SettingsScreen() {
                 <ChevronRight className="size-4 text-muted-foreground/50 shrink-0" />
               </SettingsItem>
 
+              {/* Subscription Management */}
+              <SettingsItem
+                icon={Crown}
+                label="Управление подпиской"
+                showChevron
+                onClick={() => setUserSubscriptionsOpen(true)}
+              />
+
+              {/* Parental Control - visible for minors or linked parents */}
+              {(isMinor || true) && (
+                <SettingsItem
+                  icon={Baby}
+                  label="Родительский контроль"
+                  showChevron
+                  onClick={() => setParentalControlOpen(true)}
+                />
+              )}
+
+              {/* Minor restrictions notice */}
+              {isMinor && (
+                <div className="mx-4 mb-2 p-3 rounded-xl bg-primary/5 border border-primary/10">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Lock className="size-3.5 text-primary" />
+                    <span className="text-xs font-medium text-primary">Ограничения для несовершеннолетних</span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground pl-5">
+                    Некоторые функции ограничены до 18 лет. Подробнее в Настройках безопасности.
+                  </p>
+                </div>
+              )}
+
               <Separator />
 
               {/* ===== Section 3: Notifications ===== */}
@@ -572,7 +612,83 @@ export function SettingsScreen() {
 
               <Separator />
 
-              {/* ===== Section 6: About ===== */}
+              {/* ===== Section 6: Offline Cache ===== */}
+              <SectionHeader icon={WifiOff} title="Офлайн-доступ" />
+
+              {/* Feed cache toggle */}
+              <div className="flex items-center justify-between px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <HardDrive className="size-[18px] text-muted-foreground shrink-0" />
+                  <div>
+                    <span className="text-sm block">Сохранять ленту для офлайн-доступа</span>
+                    <span className="text-[11px] text-muted-foreground">Кэширование постов при подключении</span>
+                  </div>
+                </div>
+                <Switch
+                  checked={offlineCacheSettings.feedCacheEnabled}
+                  onCheckedChange={(checked) => setOfflineCacheSettings({ feedCacheEnabled: checked })}
+                />
+              </div>
+
+              {/* Cache size selector */}
+              {offlineCacheSettings.feedCacheEnabled && (
+                <div className="pl-11 pr-4 pb-2">
+                  <span className="text-xs text-muted-foreground block mb-2">Размер кэша</span>
+                  <div className="flex gap-2">
+                    {[
+                      { label: '100 МБ', value: '100' as const },
+                      { label: '500 МБ', value: '500' as const },
+                      { label: '1 ГБ', value: '1000' as const },
+                    ].map((option) => (
+                      <button
+                        key={option.value}
+                        onClick={() => setOfflineCacheSettings({ cacheSize: option.value })}
+                        className={cn(
+                          'px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-200',
+                          offlineCacheSettings.cacheSize === option.value
+                            ? 'bg-primary text-primary-foreground shadow-sm'
+                            : 'bg-muted/60 text-muted-foreground hover:bg-muted'
+                        )}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Clear offline data */}
+              {offlineCacheSettings.feedCacheEnabled && (
+                <div className="pl-11 pr-4 pb-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs text-destructive border-destructive/30 hover:bg-destructive/10"
+                  >
+                    <Trash2 className="size-3 mr-1" />
+                    Очистить офлайн-данные
+                  </Button>
+                </div>
+              )}
+
+              {/* Media offline toggle */}
+              <div className="flex items-center justify-between px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <CloudDownload className="size-[18px] text-muted-foreground shrink-0" />
+                  <div>
+                    <span className="text-sm block">Загружать для офлайн-просмотра</span>
+                    <span className="text-[11px] text-muted-foreground">Аудио и видео</span>
+                  </div>
+                </div>
+                <Switch
+                  checked={offlineCacheSettings.mediaOfflineEnabled}
+                  onCheckedChange={(checked) => setOfflineCacheSettings({ mediaOfflineEnabled: checked })}
+                />
+              </div>
+
+              <Separator />
+
+              {/* ===== Section 7: About ===== */}
               <SectionHeader icon={Info} title="О приложении" />
 
               <div className="flex items-center justify-between px-4 py-3">

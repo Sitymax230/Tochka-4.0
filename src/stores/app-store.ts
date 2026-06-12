@@ -3,6 +3,16 @@ import { create } from 'zustand';
 export type ActiveTab = 'home' | 'map' | 'create' | 'messages' | 'profile';
 export type FeedFilter = 'all' | 'posts' | 'clips' | 'video' | 'audio' | 'subscriptions' | 'district';
 export type ThemeMode = 'light' | 'dark' | 'auto';
+export type AuthState = 'unauthenticated' | 'phone' | 'code' | 'profile' | 'authenticated';
+
+interface UserSubscriptionState {
+  plan: string;
+  planId: string;
+  status: 'active' | 'trial' | 'cancelled';
+  trialEndsAt: string | null;
+  nextBilling: string | null;
+  startedAt: string;
+}
 
 interface MapFilters {
   geoStories: boolean;
@@ -31,6 +41,26 @@ interface CurrentUser {
   following: number;
   isCreator: boolean;
   isBeaconActive: boolean;
+  dateOfBirth?: string;
+}
+
+interface PendingAction {
+  id: string;
+  type: string;
+  timestamp: number;
+}
+
+interface ParentalControls {
+  dailyLimit: number | null;
+  chatsEnabled: boolean;
+  commentsEnabled: boolean;
+  geoEnabled: boolean;
+}
+
+interface OfflineCacheSettings {
+  feedCacheEnabled: boolean;
+  cacheSize: '100' | '500' | '1000';
+  mediaOfflineEnabled: boolean;
 }
 
 interface AppState {
@@ -217,6 +247,65 @@ interface AppState {
   // District feed screen
   districtFeedOpen: boolean;
   setDistrictFeedOpen: (open: boolean) => void;
+
+  // Auth
+  authState: AuthState;
+  setAuthState: (state: AuthState) => void;
+  phoneNumber: string;
+  setPhoneNumber: (phone: string) => void;
+  isMinor: boolean;
+  setIsMinor: (minor: boolean) => void;
+
+  // User Subscription
+  userSubscription: UserSubscriptionState;
+  setUserSubscription: (sub: UserSubscriptionState) => void;
+
+  // Desktop sidebar
+  desktopSidebarCollapsed: boolean;
+  setDesktopSidebarCollapsed: (collapsed: boolean) => void;
+
+  // Right panel
+  rightPanelOpen: boolean;
+  setRightPanelOpen: (open: boolean) => void;
+
+  // Video section
+  videoCategory: string;
+  setVideoCategory: (cat: string) => void;
+  videoSection: 'recommendations' | 'shorts' | 'subscriptions' | 'trending';
+  setVideoSection: (section: 'recommendations' | 'shorts' | 'subscriptions' | 'trending') => void;
+  videoPlayerOpen: boolean;
+  setVideoPlayerOpen: (open: boolean) => void;
+  activeVideoId: string | null;
+  setActiveVideoId: (id: string | null) => void;
+  videoUploadOpen: boolean;
+  setVideoUploadOpen: (open: boolean) => void;
+  playlistOpen: boolean;
+  setPlaylistOpen: (open: boolean) => void;
+
+  // Network status
+  isOnline: boolean;
+  setIsOnline: (online: boolean) => void;
+
+  // Pending actions (offline queue)
+  pendingActions: PendingAction[];
+  addPendingAction: (action: PendingAction) => void;
+  removePendingAction: (id: string) => void;
+
+  // Parental controls
+  parentalControls: ParentalControls;
+  setParentalControls: (controls: Partial<ParentalControls>) => void;
+
+  // Offline cache settings
+  offlineCacheSettings: OfflineCacheSettings;
+  setOfflineCacheSettings: (settings: Partial<OfflineCacheSettings>) => void;
+
+  // Parental control screen
+  parentalControlOpen: boolean;
+  setParentalControlOpen: (open: boolean) => void;
+
+  // User subscriptions management screen
+  userSubscriptionsOpen: boolean;
+  setUserSubscriptionsOpen: (open: boolean) => void;
 
   // Close all overlays
   closeAllOverlays: () => void;
@@ -432,6 +521,81 @@ export const useAppStore = create<AppState>((set) => ({
   districtFeedOpen: false,
   setDistrictFeedOpen: (open) => set({ districtFeedOpen: open }),
 
+  // Auth
+  authState: 'unauthenticated',
+  setAuthState: (state) => set({ authState: state }),
+  phoneNumber: '',
+  setPhoneNumber: (phone) => set({ phoneNumber: phone }),
+  isMinor: false,
+  setIsMinor: (minor) => set({ isMinor: minor }),
+
+  // User Subscription
+  userSubscription: {
+    plan: 'Плюс',
+    planId: 'plan-plus',
+    status: 'trial',
+    trialEndsAt: '2025-03-15',
+    nextBilling: '2025-03-15',
+    startedAt: '2025-03-08',
+  },
+  setUserSubscription: (sub) => set({ userSubscription: sub }),
+
+  // Desktop sidebar
+  desktopSidebarCollapsed: false,
+  setDesktopSidebarCollapsed: (collapsed) => set({ desktopSidebarCollapsed: collapsed }),
+
+  // Right panel
+  rightPanelOpen: false,
+  setRightPanelOpen: (open) => set({ rightPanelOpen: open }),
+
+  // Network status
+  isOnline: true,
+  setIsOnline: (online) => set({ isOnline: online }),
+
+  // Pending actions
+  pendingActions: [],
+  addPendingAction: (action) => set((state) => ({ pendingActions: [...state.pendingActions, action] })),
+  removePendingAction: (id) => set((state) => ({ pendingActions: state.pendingActions.filter((a) => a.id !== id) })),
+
+  // Parental controls
+  parentalControls: {
+    dailyLimit: null,
+    chatsEnabled: true,
+    commentsEnabled: true,
+    geoEnabled: true,
+  },
+  setParentalControls: (controls) => set((state) => ({ parentalControls: { ...state.parentalControls, ...controls } })),
+
+  // Offline cache settings
+  offlineCacheSettings: {
+    feedCacheEnabled: false,
+    cacheSize: '100',
+    mediaOfflineEnabled: false,
+  },
+  setOfflineCacheSettings: (settings) => set((state) => ({ offlineCacheSettings: { ...state.offlineCacheSettings, ...settings } })),
+
+  // Parental control screen
+  parentalControlOpen: false,
+  setParentalControlOpen: (open) => set({ parentalControlOpen: open }),
+
+  // User subscriptions management screen
+  userSubscriptionsOpen: false,
+  setUserSubscriptionsOpen: (open) => set({ userSubscriptionsOpen: open }),
+
+  // Video section
+  videoCategory: 'Все',
+  setVideoCategory: (cat) => set({ videoCategory: cat }),
+  videoSection: 'recommendations',
+  setVideoSection: (section) => set({ videoSection: section }),
+  videoPlayerOpen: false,
+  setVideoPlayerOpen: (open) => set({ videoPlayerOpen: open }),
+  activeVideoId: null,
+  setActiveVideoId: (id) => set({ activeVideoId: id }),
+  videoUploadOpen: false,
+  setVideoUploadOpen: (open) => set({ videoUploadOpen: open }),
+  playlistOpen: false,
+  setPlaylistOpen: (open) => set({ playlistOpen: open }),
+
   // Close all overlays
   closeAllOverlays: () => set({
     sideMenuOpen: false,
@@ -470,5 +634,11 @@ export const useAppStore = create<AppState>((set) => ({
     subscriptionsOpen: false,
     mentorshipOpen: false,
     districtFeedOpen: false,
+    videoPlayerOpen: false,
+    activeVideoId: null,
+    videoUploadOpen: false,
+    playlistOpen: false,
+    parentalControlOpen: false,
+    userSubscriptionsOpen: false,
   }),
 }));

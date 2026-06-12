@@ -57,9 +57,18 @@ import {
   Globe,
   Database,
   MonitorSpeaker,
+  Baby,
+  Crown,
+  Gift,
+  Percent,
+  Tag,
+  Shuffle,
+  CreditCard,
+  Check,
 } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { formatNumber, formatPrice, getKodexLevelName, getKodexLevelColor, formatRelativeTime, cn } from '@/lib/utils-tochka'
+import { subscriptionPlans, promoCodes, type SubscriptionPlan, type PromoCode } from '@/lib/mock-data'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Switch } from '@/components/ui/switch'
 import { Button } from '@/components/ui/button'
@@ -1008,7 +1017,446 @@ function AnalyticsTab() {
 }
 
 // ============================================
-// Tab 5: Супер-админ
+// Tab 5: Подписки и тарифы
+// ============================================
+function SubscriptionsTab() {
+  const [activeSection, setActiveSection] = useState<string>('plans')
+  const [showPlanForm, setShowPlanForm] = useState(false)
+  const [editingPlan, setEditingPlan] = useState<SubscriptionPlan | null>(null)
+  const [showPromoForm, setShowPromoForm] = useState(false)
+
+  // Plan form state
+  const [planForm, setPlanForm] = useState({
+    name: '', identifier: '', price: '', period: 'month' as 'month' | 'year',
+    type: 'user' as 'user' | 'business' | 'creator',
+    trialDays: '', requirePaymentData: false,
+  })
+
+  // Promo form state
+  const [promoForm, setPromoForm] = useState({
+    code: '', discountType: 'percent' as 'percent' | 'free_months',
+    discountValue: '', validFrom: '', validTo: '',
+    maxUsage: '', applicablePlanId: '',
+  })
+
+  const generateRandomCode = () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+    let code = ''
+    for (let i = 0; i < 8; i++) code += chars.charAt(Math.floor(Math.random() * chars.length))
+    setPromoForm(prev => ({ ...prev, code }))
+  }
+
+  const sections = [
+    { id: 'plans', title: 'Тарифы', icon: Crown },
+    { id: 'promos', title: 'Промокоды', icon: Tag },
+    { id: 'stats', title: 'Статистика', icon: BarChart3 },
+  ]
+
+  const totalSubscribers = subscriptionPlans.reduce((sum, p) => sum + p.activeSubscribers, 0)
+  const totalRevenue = subscriptionPlans.reduce((sum, p) => sum + p.monthlyRevenue, 0)
+  const avgConversion = Math.round(subscriptionPlans.filter(p => p.trialToPaidConversion > 0).reduce((sum, p) => sum + p.trialToPaidConversion, 0) / subscriptionPlans.filter(p => p.trialToPaidConversion > 0).length)
+
+  return (
+    <ScrollArea className="h-full">
+      <div className="p-4 space-y-4">
+        {/* Section tabs */}
+        <div className="flex gap-2 overflow-x-auto no-scrollbar">
+          {sections.map(s => (
+            <button
+              key={s.id}
+              onClick={() => setActiveSection(s.id)}
+              className={cn(
+                'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap',
+                activeSection === s.id
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'bg-muted text-muted-foreground hover:bg-muted/80'
+              )}
+            >
+              <s.icon className="size-3.5" />
+              {s.title}
+            </button>
+          ))}
+        </div>
+
+        {/* Plans Section */}
+        {activeSection === 'plans' && (
+          <div className="space-y-4">
+            {/* Create button */}
+            <Button
+              className="w-full tochka-gradient text-white border-0 font-semibold"
+              onClick={() => { setShowPlanForm(true); setEditingPlan(null); setPlanForm({ name: '', identifier: '', price: '', period: 'month', type: 'user', trialDays: '', requirePaymentData: false }) }}
+            >
+              <Plus className="size-4 mr-2" />
+              Создать тариф
+            </Button>
+
+            {/* Plan form */}
+            <AnimatePresence>
+              {showPlanForm && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="overflow-hidden"
+                >
+                  <Card className="border-primary/30 bg-primary/5">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                        <Crown className="size-4 text-primary" />
+                        {editingPlan ? 'Редактировать тариф' : 'Новый тариф'}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3 pt-2">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] text-muted-foreground">Название</label>
+                          <Input value={planForm.name} onChange={e => setPlanForm(p => ({ ...p, name: e.target.value }))} placeholder="Плюс" className="h-8 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] text-muted-foreground">Идентификатор</label>
+                          <Input value={planForm.identifier} onChange={e => setPlanForm(p => ({ ...p, identifier: e.target.value }))} placeholder="plus" className="h-8 text-xs" />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] text-muted-foreground">Цена (₽)</label>
+                          <Input type="number" value={planForm.price} onChange={e => setPlanForm(p => ({ ...p, price: e.target.value }))} placeholder="149" className="h-8 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] text-muted-foreground">Период</label>
+                          <div className="flex gap-2 mt-1">
+                            {(['month', 'year'] as const).map(p => (
+                              <button
+                                key={p}
+                                onClick={() => setPlanForm(prev => ({ ...prev, period: p }))}
+                                className={cn(
+                                  'px-3 py-1 rounded-lg text-xs font-medium transition-all',
+                                  planForm.period === p ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                                )}
+                              >
+                                {p === 'month' ? 'Месяц' : 'Год'}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-[11px] text-muted-foreground mb-1 block">Тип</label>
+                        <div className="flex gap-2">
+                          {(['user', 'business', 'creator'] as const).map(t => (
+                            <button
+                              key={t}
+                              onClick={() => setPlanForm(prev => ({ ...prev, type: t }))}
+                              className={cn(
+                                'px-3 py-1.5 rounded-lg text-xs font-medium transition-all',
+                                planForm.type === t ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                              )}
+                            >
+                              {t === 'user' ? 'Пользователь' : t === 'business' ? 'Бизнес' : 'Креатор'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] text-muted-foreground">Пробный период (дн.)</label>
+                          <Input type="number" value={planForm.trialDays} onChange={e => setPlanForm(p => ({ ...p, trialDays: e.target.value }))} placeholder="7" min="1" max="365" className="h-8 text-xs" />
+                        </div>
+                        <div className="flex items-end">
+                          <label className="flex items-center gap-2 text-xs cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={planForm.requirePaymentData}
+                              onChange={e => setPlanForm(p => ({ ...p, requirePaymentData: e.target.checked }))}
+                              className="rounded"
+                            />
+                            Требовать данные оплаты
+                          </label>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button size="sm" className="flex-1" onClick={() => setShowPlanForm(false)}>
+                          <Check className="size-3.5 mr-1" />
+                          Сохранить
+                        </Button>
+                        <Button size="sm" variant="outline" className="flex-1" onClick={() => setShowPlanForm(false)}>Отмена</Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Plans table */}
+            <Card className="border-border/50 overflow-hidden">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-semibold">Тарифные планы</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                {/* Table header */}
+                <div className="flex items-center px-4 py-2 bg-muted/30 text-[11px] text-muted-foreground font-medium border-b border-border">
+                  <span className="flex-1">Название</span>
+                  <span className="w-20 text-center">Цена</span>
+                  <span className="w-16 text-center">Период</span>
+                  <span className="w-20 text-center">Тип</span>
+                  <span className="w-16 text-center">Статус</span>
+                  <span className="w-16 text-center">Действия</span>
+                </div>
+                {subscriptionPlans.map(plan => (
+                  <div key={plan.id} className="flex items-center px-4 h-12 hover:bg-muted/30 transition-colors border-b border-border/50 last:border-0">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{plan.name}</p>
+                      <p className="text-[10px] text-muted-foreground">{plan.identifier}</p>
+                    </div>
+                    <span className="w-20 text-center text-sm font-medium">
+                      {plan.price === 0 ? 'Бесплатно' : `${formatPrice(plan.price)} ₽`}
+                    </span>
+                    <span className="w-16 text-center text-xs text-muted-foreground">
+                      {plan.period === 'month' ? 'Мес' : 'Год'}
+                    </span>
+                    <span className="w-20 text-center">
+                      <Badge variant="outline" className="text-[9px]">
+                        {plan.type === 'user' ? 'Польз.' : plan.type === 'business' ? 'Бизнес' : 'Креатор'}
+                      </Badge>
+                    </span>
+                    <span className="w-16 text-center">
+                      <Badge className={cn(
+                        'text-[9px] border-0',
+                        plan.status === 'active' ? 'bg-green-500/15 text-green-600' : 'bg-muted text-muted-foreground'
+                      )}>
+                        {plan.status === 'active' ? 'Активен' : 'Архив'}
+                      </Badge>
+                    </span>
+                    <span className="w-16 flex justify-center gap-1">
+                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={() => {
+                        setEditingPlan(plan)
+                        setShowPlanForm(true)
+                        setPlanForm({
+                          name: plan.name, identifier: plan.identifier, price: String(plan.price),
+                          period: plan.period, type: plan.type, trialDays: String(plan.trialDays),
+                          requirePaymentData: plan.requirePaymentData,
+                        })
+                      }}>
+                        <Edit className="size-3" />
+                      </Button>
+                      <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-destructive">
+                        <Trash2 className="size-3" />
+                      </Button>
+                    </span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Promo Codes Section */}
+        {activeSection === 'promos' && (
+          <div className="space-y-4">
+            <Button
+              className="w-full tochka-gradient text-white border-0 font-semibold"
+              onClick={() => { setShowPromoForm(true); setPromoForm({ code: '', discountType: 'percent', discountValue: '', validFrom: '', validTo: '', maxUsage: '', applicablePlanId: '' }) }}
+            >
+              <Plus className="size-4 mr-2" />
+              Создать промокод
+            </Button>
+
+            {/* Promo form */}
+            <AnimatePresence>
+              {showPromoForm && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="overflow-hidden"
+                >
+                  <Card className="border-primary/30 bg-primary/5">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                        <Tag className="size-4 text-primary" />
+                        Новый промокод
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3 pt-2">
+                      <div className="flex gap-2">
+                        <div className="flex-1">
+                          <label className="text-[11px] text-muted-foreground">Код</label>
+                          <Input value={promoForm.code} onChange={e => setPromoForm(p => ({ ...p, code: e.target.value.toUpperCase() }))} placeholder="PROMO2025" className="h-8 text-xs" />
+                        </div>
+                        <div className="flex items-end">
+                          <Button size="sm" variant="outline" className="h-8" onClick={generateRandomCode}>
+                            <Shuffle className="size-3.5 mr-1" />
+                            Генерировать
+                          </Button>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] text-muted-foreground">Тип скидки</label>
+                          <div className="flex gap-2 mt-1">
+                            {(['percent', 'free_months'] as const).map(t => (
+                              <button
+                                key={t}
+                                onClick={() => setPromoForm(prev => ({ ...prev, discountType: t }))}
+                                className={cn(
+                                  'px-3 py-1 rounded-lg text-xs font-medium transition-all',
+                                  promoForm.discountType === t ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
+                                )}
+                              >
+                                {t === 'percent' ? '% Скидка' : '🎁 Месяцы'}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <label className="text-[11px] text-muted-foreground">
+                            {promoForm.discountType === 'percent' ? 'Скидка %' : 'Кол-во месяцев'}
+                          </label>
+                          <Input type="number" value={promoForm.discountValue} onChange={e => setPromoForm(p => ({ ...p, discountValue: e.target.value }))} placeholder={promoForm.discountType === 'percent' ? '20' : '1'} className="h-8 text-xs" />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] text-muted-foreground">Действует с</label>
+                          <Input type="date" value={promoForm.validFrom} onChange={e => setPromoForm(p => ({ ...p, validFrom: e.target.value }))} className="h-8 text-xs" />
+                        </div>
+                        <div>
+                          <label className="text-[11px] text-muted-foreground">Действует до</label>
+                          <Input type="date" value={promoForm.validTo} onChange={e => setPromoForm(p => ({ ...p, validTo: e.target.value }))} className="h-8 text-xs" />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="text-[11px] text-muted-foreground">Макс. использований</label>
+                        <Input type="number" value={promoForm.maxUsage} onChange={e => setPromoForm(p => ({ ...p, maxUsage: e.target.value }))} placeholder="10000" className="h-8 text-xs" />
+                      </div>
+                      <div className="flex gap-2">
+                        <Button size="sm" className="flex-1" onClick={() => setShowPromoForm(false)}>
+                          <Check className="size-3.5 mr-1" />
+                          Создать
+                        </Button>
+                        <Button size="sm" variant="outline" className="flex-1" onClick={() => setShowPromoForm(false)}>Отмена</Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Promo codes table */}
+            <Card className="border-border/50 overflow-hidden">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-semibold">Промокоды</CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="flex items-center px-4 py-2 bg-muted/30 text-[11px] text-muted-foreground font-medium border-b border-border">
+                  <span className="w-28">Код</span>
+                  <span className="flex-1 text-center">Скидка</span>
+                  <span className="w-28 text-center">Срок действия</span>
+                  <span className="w-20 text-center">Исп.</span>
+                  <span className="w-16 text-center">Статус</span>
+                </div>
+                {promoCodes.map(promo => (
+                  <div key={promo.id} className="flex items-center px-4 h-12 hover:bg-muted/30 transition-colors border-b border-border/50 last:border-0">
+                    <span className="w-28 text-sm font-mono font-medium">{promo.code}</span>
+                    <span className="flex-1 text-center text-xs">
+                      {promo.discountType === 'percent'
+                        ? `${promo.discountValue}% скидка`
+                        : `${promo.discountValue} мес. бесплатно`}
+                    </span>
+                    <span className="w-28 text-center text-[11px] text-muted-foreground">
+                      {promo.validFrom} — {promo.validTo}
+                    </span>
+                    <span className="w-20 text-center text-xs">
+                      {formatNumber(promo.usageCount)}/{formatNumber(promo.maxUsage)}
+                    </span>
+                    <span className="w-16 text-center">
+                      <Badge className={cn(
+                        'text-[9px] border-0',
+                        promo.status === 'active' ? 'bg-green-500/15 text-green-600' :
+                        promo.status === 'expired' ? 'bg-muted text-muted-foreground' :
+                        'bg-red-500/15 text-red-600'
+                      )}>
+                        {promo.status === 'active' ? 'Активен' : promo.status === 'expired' ? 'Истёк' : 'Выкл'}
+                      </Badge>
+                    </span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Statistics Section */}
+        {activeSection === 'stats' && (
+          <div className="space-y-4">
+            {/* Key metrics */}
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                { label: 'Подписчики', value: formatNumber(totalSubscribers), icon: Users, color: '#6C5CE7' },
+                { label: 'Доход/мес', value: `₽${formatNumber(totalRevenue)}`, icon: DollarSign, color: '#2ECC71' },
+                { label: 'Конверсия', value: `${avgConversion}%`, icon: TrendingUp, color: '#E74C3C' },
+              ].map((stat, i) => (
+                <motion.div
+                  key={stat.label}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                >
+                  <Card className="border-border/50">
+                    <CardContent className="p-3 text-center">
+                      <div className="size-7 rounded-lg mx-auto mb-1.5 flex items-center justify-center" style={{ backgroundColor: stat.color + '20' }}>
+                        <stat.icon className="size-3.5" style={{ color: stat.color }} />
+                      </div>
+                      <p className="text-lg font-bold leading-tight">{stat.value}</p>
+                      <p className="text-[10px] text-muted-foreground">{stat.label}</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Plan statistics */}
+            {subscriptionPlans.filter(p => p.price > 0).map(plan => (
+              <Card key={plan.id} className="border-border/50">
+                <CardHeader className="pb-2">
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-sm font-semibold">{plan.name}</CardTitle>
+                    <Badge variant="outline" className="text-[10px]">{formatPrice(plan.price)} ₽/{plan.period === 'month' ? 'мес' : 'год'}</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Активные подписчики</span>
+                    <span className="font-medium">{formatNumber(plan.activeSubscribers)}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Пробный → Платный</span>
+                    <span className="font-medium text-green-500">{plan.trialToPaidConversion}%</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Доход в месяц</span>
+                    <span className="font-medium">₽{formatNumber(plan.monthlyRevenue)}</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-muted overflow-hidden mt-1">
+                    <motion.div
+                      className="h-full rounded-full bg-primary"
+                      initial={{ width: 0 }}
+                      animate={{ width: `${(plan.activeSubscribers / totalSubscribers) * 100}%` }}
+                      transition={{ duration: 0.5 }}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </ScrollArea>
+  )
+}
+
+// ============================================
+// Tab 6: Супер-админ
 // ============================================
 function SuperAdminTab() {
   const [features, setFeatures] = useState<Record<string, boolean>>({
@@ -1325,6 +1773,191 @@ function SuperAdminTab() {
 }
 
 // ============================================
+// Minor Content Tab (Content Moderation for Minors)
+// ============================================
+function MinorContentTab() {
+  const [selectedFilter, setSelectedFilter] = useState<'all' | 'under16' | 'under18'>('all')
+
+  // Mock minor users and their content
+  const minorUsers = [
+    { id: 'mu1', name: 'Алиса К.', age: 15, posts: 12, lastPost: '5 мин назад', geoBlurred: true },
+    { id: 'mu2', name: 'Максим С.', age: 16, posts: 8, lastPost: '1 час назад', geoBlurred: false },
+    { id: 'mu3', name: 'Даша В.', age: 14, posts: 23, lastPost: '3 часа назад', geoBlurred: true },
+    { id: 'mu4', name: 'Иван Л.', age: 17, posts: 5, lastPost: 'Вчера', geoBlurred: false },
+    { id: 'mu5', name: 'Полина Р.', age: 13, posts: 31, lastPost: '2 мин назад', geoBlurred: true },
+  ]
+
+  // Mock flagged content for review
+  const flaggedContent = [
+    { id: 'fc1', userId: 'mu5', userName: 'Полина Р.', userAge: 13, type: 'photo', text: 'Фото с геолокацией', time: '2 мин назад', priority: 'high', geoBlurred: true },
+    { id: 'fc2', userId: 'mu3', userName: 'Даша В.', userAge: 14, type: 'post', text: 'Пост с личной информацией', time: '15 мин назад', priority: 'high', geoBlurred: true },
+    { id: 'fc3', userId: 'mu1', userName: 'Алиса К.', userAge: 15, type: 'comment', text: 'Комментарий с контактами', time: '1 час назад', priority: 'medium', geoBlurred: true },
+    { id: 'fc4', userId: 'mu2', userName: 'Максим С.', userAge: 16, type: 'post', text: 'Обычный пост', time: '2 часа назад', priority: 'low', geoBlurred: false },
+  ]
+
+  const filteredContent = flaggedContent.filter((item) => {
+    if (selectedFilter === 'under16') return item.userAge < 16
+    if (selectedFilter === 'under18') return item.userAge < 18
+    return true
+  })
+
+  return (
+    <ScrollArea className="h-full">
+      <div className="p-4 space-y-4">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-bold text-sm flex items-center gap-2">
+              <Baby className="size-4 text-primary" />
+              Контент несовершеннолетних
+            </h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Посты пользователей младше 18 лет проверяются автоматически
+            </p>
+          </div>
+          <Badge variant="secondary" className="text-xs">
+            {flaggedContent.length} на проверке
+          </Badge>
+        </div>
+
+        {/* Auto-filter notice */}
+        <div className="p-3 rounded-xl bg-primary/5 border border-primary/10">
+          <div className="flex items-center gap-2 mb-1">
+            <Shield className="size-3.5 text-primary" />
+            <span className="text-xs font-medium text-primary">Авто-фильтр</span>
+          </div>
+          <p className="text-[11px] text-muted-foreground pl-5">
+            Для пользователей младше 16 лет геоданные автоматически размываются до уровня города
+          </p>
+        </div>
+
+        {/* Filter tabs */}
+        <div className="flex gap-1 bg-muted/60 rounded-lg p-1">
+          {[
+            { key: 'all' as const, label: 'Все' },
+            { key: 'under16' as const, label: 'До 16' },
+            { key: 'under18' as const, label: 'До 18' },
+          ].map((option) => (
+            <button
+              key={option.key}
+              onClick={() => setSelectedFilter(option.key)}
+              className={cn(
+                'flex-1 px-3 py-1.5 rounded-md text-xs font-medium transition-all',
+                selectedFilter === option.key
+                  ? 'bg-background text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Priority Queue */}
+        <div>
+          <h4 className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1.5">
+            <AlertTriangle className="size-3 text-destructive" />
+            Приоритетная очередь
+          </h4>
+          <div className="space-y-2">
+            {filteredContent.map((item) => (
+              <motion.div
+                key={item.id}
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="p-3 rounded-xl border border-border bg-card"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                    {item.type === 'photo' ? (
+                      <Image className="size-4 text-primary" />
+                    ) : item.type === 'comment' ? (
+                      <MessageSquare className="size-4 text-primary" />
+                    ) : (
+                      <FileText className="size-4 text-primary" />
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <span className="text-xs font-semibold">{item.userName}</span>
+                      <Badge variant="secondary" className="text-[9px] px-1 py-0">
+                        <Baby className="size-2.5 mr-0.5" />
+                        {item.userAge} лет
+                      </Badge>
+                      {item.priority === 'high' && (
+                        <Badge variant="destructive" className="text-[9px] px-1 py-0">
+                          Дети
+                        </Badge>
+                      )}
+                      {item.geoBlurred && (
+                        <Badge variant="outline" className="text-[9px] px-1 py-0">
+                          <MapPin className="size-2.5 mr-0.5" />
+                          Гео размыто
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">{item.text}</p>
+                    <span className="text-[10px] text-muted-foreground/60">{item.time}</span>
+                  </div>
+                  <div className="flex gap-1 shrink-0">
+                    <Button size="sm" variant="outline" className="h-7 text-[10px] px-2">
+                      <CheckCircle className="size-3 mr-0.5" />
+                      ОК
+                    </Button>
+                    <Button size="sm" variant="outline" className="h-7 text-[10px] px-2 text-destructive border-destructive/30">
+                      <Ban className="size-3 mr-0.5" />
+                      Скрыть
+                    </Button>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+        {/* Minor Users Overview */}
+        <div>
+          <h4 className="text-xs font-semibold text-muted-foreground mb-2 flex items-center gap-1.5">
+            <Users className="size-3 text-primary" />
+            Пользователи младше 18
+          </h4>
+          <div className="space-y-1.5">
+            {minorUsers.map((user) => (
+              <div key={user.id} className="flex items-center gap-3 p-2.5 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
+                <div className="size-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <span className="text-xs font-bold text-primary">{user.name[0]}</span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-medium">{user.name}</span>
+                    <Badge variant="secondary" className="text-[9px] px-1 py-0">
+                      {user.age} лет
+                    </Badge>
+                    {user.geoBlurred && (
+                      <Badge variant="outline" className="text-[9px] px-1 py-0">
+                        <MapPin className="size-2.5 mr-0.5" />
+                        Гео размыто
+                      </Badge>
+                    )}
+                  </div>
+                  <span className="text-[10px] text-muted-foreground">
+                    {user.posts} постов · Последний: {user.lastPost}
+                  </span>
+                </div>
+                <Button size="sm" variant="ghost" className="h-7 text-[10px]">
+                  <Eye className="size-3 mr-0.5" />
+                  Профиль
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </ScrollArea>
+  )
+}
+
+// ============================================
 // Main Admin Panel Component
 // ============================================
 export function AdminPanel() {
@@ -1337,6 +1970,8 @@ export function AdminPanel() {
     { value: 'dashboard', label: 'Дашборд', icon: Activity },
     { value: 'complaints', label: 'Жалобы', icon: Flag },
     { value: 'content', label: 'Контент', icon: FileText },
+    { value: 'minors', label: 'Дети', icon: Baby },
+    { value: 'subscriptions', label: 'Подписки', icon: Crown },
     { value: 'analytics', label: 'Аналитика', icon: BarChart3 },
     { value: 'superadmin', label: 'Супер-админ', icon: Lock },
   ]
@@ -1403,6 +2038,8 @@ export function AdminPanel() {
                   {activeTab === 'dashboard' && <DashboardTab />}
                   {activeTab === 'complaints' && <ComplaintsTab />}
                   {activeTab === 'content' && <ContentTab />}
+                  {activeTab === 'minors' && <MinorContentTab />}
+                  {activeTab === 'subscriptions' && <SubscriptionsTab />}
                   {activeTab === 'analytics' && <AnalyticsTab />}
                   {activeTab === 'superadmin' && <SuperAdminTab />}
                 </motion.div>

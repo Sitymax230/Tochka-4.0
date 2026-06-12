@@ -36,10 +36,12 @@ import { PostCard } from './post-card'
 import { ClipCard } from './clip-card'
 import { VideoCard } from './video-card'
 import { AudioCard } from './audio-card'
+import { VideoHome } from './video-home'
 import { DuelsSection } from './duels-section'
 import { WeatherWidget } from './weather-widget'
 import { QuickActions } from './quick-actions'
 import { PollWidget } from './poll-widget'
+import { PendingUploadBadge } from './network-status'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 
 // ============================================
@@ -280,16 +282,23 @@ function EmptyState({ filter }: { filter: FeedFilter }) {
 
 function FeedContent() {
   const feedFilter = useAppStore((s) => s.feedFilter)
+  const isMinor = useAppStore((s) => s.isMinor)
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [showLoading, setShowLoading] = useState(false)
 
   const postsWithUsers = useMemo(() => getPostsWithUsers(), [])
   const clipsWithUsers = useMemo(() => getClipsWithUsers(), [])
 
+  // Filter out adult content for minors
+  const filteredPosts = useMemo(
+    () => isMinor ? postsWithUsers.filter((p) => !p.isAdultContent) : postsWithUsers,
+    [postsWithUsers, isMinor]
+  )
+
   // District feed: posts with geo tags
   const districtPosts = useMemo(
-    () => postsWithUsers.filter((p) => p.geoTag),
-    [postsWithUsers]
+    () => filteredPosts.filter((p) => p.geoTag),
+    [filteredPosts]
   )
 
   const handleRefresh = useCallback(() => {
@@ -303,9 +312,12 @@ function FeedContent() {
       <div className="space-y-4">
         <PullToRefreshIndicator isRefreshing={isRefreshing} />
 
+        {/* Pending upload indicator */}
+        <PendingUploadBadge />
+
         <SectionHeader title="Популярное" icon={<TrendingUp className="size-4" />} />
 
-        {postsWithUsers.slice(0, 3).map((post, idx) => (
+        {filteredPosts.slice(0, 3).map((post, idx) => (
           <div key={post.id}>
             <PostCard post={post} index={idx} isPinned={idx === 0} />
           </div>
@@ -323,7 +335,7 @@ function FeedContent() {
 
         <PollWidget />
 
-        {postsWithUsers.slice(3).map((post, idx) => (
+        {filteredPosts.slice(3).map((post, idx) => (
           <div key={post.id}>
             <PostCard post={post} index={idx} />
             {/* Insert a duel after the 2nd post in this section */}
@@ -348,7 +360,7 @@ function FeedContent() {
 
   // 'subscriptions' filter
   if (feedFilter === 'subscriptions') {
-    const subPosts = postsWithUsers.slice(0, 6)
+    const subPosts = filteredPosts.slice(0, 6)
     if (subPosts.length === 0) return <EmptyState filter="subscriptions" />
 
     return (
@@ -372,13 +384,13 @@ function FeedContent() {
 
   // 'posts' filter
   if (feedFilter === 'posts') {
-    if (postsWithUsers.length === 0) return <EmptyState filter="posts" />
+    if (filteredPosts.length === 0) return <EmptyState filter="posts" />
 
     return (
       <div className="space-y-4">
         <PullToRefreshIndicator isRefreshing={isRefreshing} />
         <SectionHeader title="Все посты" icon={<MessageCircle className="size-4" />} />
-        {postsWithUsers.map((post, idx) => (
+        {filteredPosts.map((post, idx) => (
           <PostCard key={post.id} post={post} index={idx} isPinned={idx === 0} />
         ))}
         <LoadingIndicator isLoading={isRefreshing} />
@@ -402,20 +414,9 @@ function FeedContent() {
     )
   }
 
-  // 'video' filter
+  // 'video' filter — use enhanced VideoHome component
   if (feedFilter === 'video') {
-    if (clips.length === 0) return <EmptyState filter="video" />
-
-    return (
-      <div className="space-y-4">
-        <PullToRefreshIndicator isRefreshing={isRefreshing} />
-        <SectionHeader title="Видео" icon={<Film className="size-4" />} />
-        {clips.map((clip) => (
-          <VideoCard key={clip.id} clip={clip} />
-        ))}
-        <LoadingIndicator isLoading={isRefreshing} />
-      </div>
-    )
+    return <VideoHome />
   }
 
   // 'audio' filter
@@ -504,6 +505,38 @@ function DiscoverBanner() {
 // ============================================
 
 export function HomeFeed() {
+  const feedFilter = useAppStore((s) => s.feedFilter)
+
+  // For video and audio filters, render the dedicated component full-screen
+  if (feedFilter === 'video') {
+    return (
+      <div className="page-transition">
+        <FeedFilterTabs />
+        <VideoHome />
+      </div>
+    )
+  }
+
+  if (feedFilter === 'audio') {
+    return (
+      <div className="page-transition">
+        <FeedFilterTabs />
+        <div className="px-4 space-y-3 pb-4">
+          {audioTracks.length === 0 ? (
+            <EmptyState filter="audio" />
+          ) : (
+            <>
+              <SectionHeader title="Аудио" icon={<Headphones className="size-4" />} />
+              {audioTracks.map((track) => (
+                <AudioCard key={track.id} track={track} />
+              ))}
+            </>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="page-transition">
       <FeedFilterTabs />

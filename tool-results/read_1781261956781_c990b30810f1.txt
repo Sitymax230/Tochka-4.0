@@ -1,0 +1,724 @@
+     1→'use client'
+     2→
+     3→import { useState } from 'react'
+     4→import { motion, AnimatePresence } from 'framer-motion'
+     5→import {
+     6→  ChevronLeft,
+     7→  ChevronRight,
+     8→  User,
+     9→  Shield,
+    10→  Bell,
+    11→  Palette,
+    12→  Play,
+    13→  Info,
+    14→  LogOut,
+    15→  Camera,
+    16→  Lock,
+    17→  Eye,
+    18→  Volume2,
+    19→  Globe,
+    20→  Type,
+    21→  Monitor,
+    22→  Moon,
+    23→  Sun,
+    24→  Smartphone,
+    25→  AlertTriangle,
+    26→  Heart,
+    27→  Star,
+    28→  MessageCircle,
+    29→  AtSign,
+    30→  Key,
+    31→  Fingerprint,
+    32→  Ban,
+    33→  FileText,
+    34→} from 'lucide-react'
+    35→import { useAppStore } from '@/stores/app-store'
+    36→import { getKodexLevelColor, getKodexLevelName, cn } from '@/lib/utils-tochka'
+    37→import { Button } from '@/components/ui/button'
+    38→import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
+    39→import { Badge } from '@/components/ui/badge'
+    40→import { Switch } from '@/components/ui/switch'
+    41→import { Separator } from '@/components/ui/separator'
+    42→import {
+    43→  Select,
+    44→  SelectContent,
+    45→  SelectItem,
+    46→  SelectTrigger,
+    47→  SelectValue,
+    48→} from '@/components/ui/select'
+    49→
+    50→// ============================================
+    51→// Pill Selector Component
+    52→// ============================================
+    53→function PillSelector({
+    54→  options,
+    55→  value,
+    56→  onChange,
+    57→}: {
+    58→  options: { label: string; value: string }[]
+    59→  value: string
+    60→  onChange: (value: string) => void
+    61→}) {
+    62→  return (
+    63→    <div className="flex gap-1 bg-muted/60 rounded-lg p-1">
+    64→      {options.map((option) => (
+    65→        <button
+    66→          key={option.value}
+    67→          onClick={() => onChange(option.value)}
+    68→          className={cn(
+    69→            'px-3 py-1.5 rounded-md text-xs font-medium transition-all',
+    70→            value === option.value
+    71→              ? 'bg-background text-foreground shadow-sm'
+    72→              : 'text-muted-foreground hover:text-foreground'
+    73→          )}
+    74→        >
+    75→          {option.label}
+    76→        </button>
+    77→      ))}
+    78→    </div>
+    79→  )
+    80→}
+    81→
+    82→// ============================================
+    83→// Settings Item Component
+    84→// ============================================
+    85→function SettingsItem({
+    86→  icon: Icon,
+    87→  label,
+    88→  children,
+    89→  showChevron = false,
+    90→  destructive = false,
+    91→  onClick,
+    92→}: {
+    93→  icon?: React.ElementType
+    94→  label: string
+    95→  children?: React.ReactNode
+    96→  showChevron?: boolean
+    97→  destructive?: boolean
+    98→  onClick?: () => void
+    99→}) {
+   100→  return (
+   101→    <button
+   102→      onClick={onClick}
+   103→      className={cn(
+   104→        'flex items-center gap-3 w-full px-4 py-3 text-sm transition-colors',
+   105→        destructive
+   106→          ? 'text-destructive hover:bg-destructive/5'
+   107→          : 'text-foreground hover:bg-accent/30'
+   108→      )}
+   109→    >
+   110→      {Icon && (
+   111→        <Icon
+   112→          className={cn(
+   113→            'size-[18px] shrink-0',
+   114→            destructive ? 'text-destructive' : 'text-muted-foreground'
+   115→          )}
+   116→        />
+   117→      )}
+   118→      <span className="flex-1 text-left">{label}</span>
+   119→      {children}
+   120→      {showChevron && (
+   121→        <ChevronRight className="size-4 text-muted-foreground/50 shrink-0" />
+   122→      )}
+   123→    </button>
+   124→  )
+   125→}
+   126→
+   127→// ============================================
+   128→// Section Header Component
+   129→// ============================================
+   130→function SectionHeader({
+   131→  icon: Icon,
+   132→  title,
+   133→}: {
+   134→  icon: React.ElementType
+   135→  title: string
+   136→}) {
+   137→  return (
+   138→    <div className="flex items-center gap-2 px-4 pt-5 pb-2">
+   139→      <Icon className="size-4 text-primary shrink-0" />
+   140→      <h3 className="text-sm font-bold text-foreground">{title}</h3>
+   141→    </div>
+   142→  )
+   143→}
+   144→
+   145→// ============================================
+   146→// Main Settings Screen
+   147→// ============================================
+   148→export function SettingsScreen() {
+   149→  const { settingsOpen, setSettingsOpen, currentUser, theme, setTheme } =
+   150→    useAppStore()
+   151→
+   152→  // Profile edit state (mock)
+   153→  const [isEditingProfile, setIsEditingProfile] = useState(false)
+   154→
+   155→  // Privacy toggles
+   156→  const [privateAccount, setPrivateAccount] = useState(false)
+   157→  const [showOnline, setShowOnline] = useState(true)
+   158→  const [showBeacon, setShowBeacon] = useState(true)
+   159→
+   160→  // Notification toggles
+   161→  const [pushNotifications, setPushNotifications] = useState(true)
+   162→  const [notifyLikes, setNotifyLikes] = useState(true)
+   163→  const [notifyComments, setNotifyComments] = useState(true)
+   164→  const [notifySubscriptions, setNotifySubscriptions] = useState(true)
+   165→  const [notifyMessages, setNotifyMessages] = useState(true)
+   166→  const [notifyMentions, setNotifyMentions] = useState(true)
+   167→
+   168→  // Appearance
+   169→  const [fontSize, setFontSize] = useState('medium')
+   170→
+   171→  // Content toggles
+   172→  const [autoplayClips, setAutoplayClips] = useState(true)
+   173→  const [videoQuality, setVideoQuality] = useState('auto')
+   174→  const [showAdultContent, setShowAdultContent] = useState(false)
+   175→
+   176→  // About sub-screen
+   177→  const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false)
+   178→  const [showTerms, setShowTerms] = useState(false)
+   179→
+   180→  const kodexColor = getKodexLevelColor(currentUser.kodexLevel)
+   181→  const kodexName = getKodexLevelName(currentUser.kodexLevel)
+   182→
+   183→  return (
+   184→    <AnimatePresence>
+   185→      {settingsOpen && (
+   186→        <motion.div
+   187→          className="fixed inset-0 z-[60] bg-background"
+   188→          initial={{ x: '100%' }}
+   189→          animate={{ x: 0 }}
+   190→          exit={{ x: '100%' }}
+   191→          transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+   192→        >
+   193→          {/* Header */}
+   194→          <header className="sticky top-0 z-10 flex items-center gap-3 px-4 h-14 bg-background/95 backdrop-blur-md border-b border-border">
+   195→            <Button
+   196→              variant="ghost"
+   197→              size="icon"
+   198→              className="shrink-0"
+   199→              onClick={() => {
+   200→                if (showPrivacyPolicy || showTerms) {
+   201→                  setShowPrivacyPolicy(false)
+   202→                  setShowTerms(false)
+   203→                } else if (isEditingProfile) {
+   204→                  setIsEditingProfile(false)
+   205→                } else {
+   206→                  setSettingsOpen(false)
+   207→                }
+   208→              }}
+   209→            >
+   210→              <ChevronLeft className="size-5" />
+   211→            </Button>
+   212→            <h1 className="text-lg font-bold">
+   213→              {showPrivacyPolicy
+   214→                ? 'Политика конфиденциальности'
+   215→                : showTerms
+   216→                  ? 'Условия использования'
+   217→                  : isEditingProfile
+   218→                    ? 'Редактировать профиль'
+   219→                    : 'Настройки'}
+   220→            </h1>
+   221→          </header>
+   222→
+   223→          {/* Privacy Policy Sub-screen */}
+   224→          {showPrivacyPolicy && (
+   225→            <div className="p-6 text-sm text-muted-foreground leading-relaxed space-y-4">
+   226→              <p>
+   227→                Настоящая Политика конфиденциальности описывает, как Точка 4.0
+   228→                собирает, использует и защищает ваши персональные данные.
+   229→              </p>
+   230→              <p>
+   231→                Мы собираем минимально необходимый объём данных для обеспечения
+   232→                работы приложения: имя пользователя, адрес электронной почты,
+   233→                данные профиля и информацию о взаимодействии с контентом.
+   234→              </p>
+   235→              <p>
+   236→                Ваши данные не передаются третьим лицам без вашего согласия, за
+   237→                исключением случаев, предусмотренных законодательством.
+   238→              </p>
+   239→              <p>
+   240→                Вы можете в любой момент запросить удаление своих персональных
+   241→                данных, обратившись в поддержку.
+   242→              </p>
+   243→              <p className="text-xs text-muted-foreground/60 pt-4">
+   244→                Последнее обновление: 1 марта 2025 г.
+   245→              </p>
+   246→            </div>
+   247→          )}
+   248→
+   249→          {/* Terms Sub-screen */}
+   250→          {showTerms && (
+   251→            <div className="p-6 text-sm text-muted-foreground leading-relaxed space-y-4">
+   252→              <p>
+   253→                Используя приложение Точка 4.0, вы соглашаетесь с настоящими
+   254→                Условиями использования.
+   255→              </p>
+   256→              <p>
+   257→                Пользователи обязуются не публиковать контент, нарушающий
+   258→                законодательство, права третьих лиц или правила сообщества.
+   259→              </p>
+   260→              <p>
+   261→                Администрация оставляет за собой право модерации контента и
+   262→                блокировки пользователей, нарушающих правила.
+   263→              </p>
+   264→              <p>
+   265→                Все материалы, размещённые пользователями, остаются
+   266→                интеллектуальной собственностью их авторов.
+   267→              </p>
+   268→              <p className="text-xs text-muted-foreground/60 pt-4">
+   269→                Последнее обновление: 1 марта 2025 г.
+   270→              </p>
+   271→            </div>
+   272→          )}
+   273→
+   274→          {/* Main Settings Content */}
+   275→          {!showPrivacyPolicy && !showTerms && !isEditingProfile && (
+   276→            <div className="overflow-y-auto" style={{ height: 'calc(100vh - 56px)' }}>
+   277→              {/* ===== Section 1: Profile ===== */}
+   278→              <SectionHeader icon={User} title="Профиль" />
+   279→
+   280→              {/* Profile Card */}
+   281→              <button
+   282→                onClick={() => setIsEditingProfile(true)}
+   283→                className="flex items-center gap-3 w-full px-4 py-3 hover:bg-accent/30 transition-colors"
+   284→              >
+   285→                <div className="relative shrink-0">
+   286→                  <Avatar className="size-14 border-2" style={{ borderColor: kodexColor }}>
+   287→                    <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
+   288→                    <AvatarFallback>
+   289→                      {currentUser.name.slice(0, 2).toUpperCase()}
+   290→                    </AvatarFallback>
+   291→                  </Avatar>
+   292→                  <div className="absolute -bottom-0.5 -right-0.5 size-5 bg-primary rounded-full flex items-center justify-center border-2 border-background">
+   293→                    <Camera className="size-2.5 text-primary-foreground" />
+   294→                  </div>
+   295→                </div>
+   296→                <div className="flex-1 min-w-0 text-left">
+   297→                  <p className="font-semibold text-sm truncate">
+   298→                    {currentUser.name}
+   299→                  </p>
+   300→                  <p className="text-xs text-muted-foreground truncate">
+   301→                    @{currentUser.username}
+   302→                  </p>
+   303→                  <div className="flex items-center gap-1.5 mt-1">
+   304→                    <Badge
+   305→                      variant="outline"
+   306→                      className="text-[10px] px-1.5 py-0"
+   307→                      style={{ borderColor: kodexColor, color: kodexColor }}
+   308→                    >
+   309→                      Ур. {currentUser.kodexLevel} • {kodexName}
+   310→                    </Badge>
+   311→                  </div>
+   312→                </div>
+   313→                <ChevronRight className="size-4 text-muted-foreground/50 shrink-0" />
+   314→              </button>
+   315→
+   316→              <Separator />
+   317→
+   318→              {/* ===== Section 2: Account ===== */}
+   319→              <SectionHeader icon={Shield} title="Аккаунт" />
+   320→
+   321→              {/* Privacy */}
+   322→              <SettingsItem icon={Eye} label="Приватность" showChevron />
+   323→              <div className="pl-11 pr-4 pb-1 space-y-2">
+   324→                <div className="flex items-center justify-between py-1.5">
+   325→                  <span className="text-xs text-muted-foreground">
+   326→                    Приватный аккаунт
+   327→                  </span>
+   328→                  <Switch
+   329→                    checked={privateAccount}
+   330→                    onCheckedChange={setPrivateAccount}
+   331→                  />
+   332→                </div>
+   333→                <div className="flex items-center justify-between py-1.5">
+   334→                  <span className="text-xs text-muted-foreground">
+   335→                    Показывать онлайн
+   336→                  </span>
+   337→                  <Switch checked={showOnline} onCheckedChange={setShowOnline} />
+   338→                </div>
+   339→                <div className="flex items-center justify-between py-1.5">
+   340→                  <span className="text-xs text-muted-foreground">
+   341→                    Показывать маяк
+   342→                  </span>
+   343→                  <Switch checked={showBeacon} onCheckedChange={setShowBeacon} />
+   344→                </div>
+   345→              </div>
+   346→
+   347→              {/* Security */}
+   348→              <SettingsItem icon={Lock} label="Безопасность" showChevron />
+   349→              <div className="pl-11 pr-4 pb-1 space-y-1">
+   350→                <div className="flex items-center justify-between py-2">
+   351→                  <div className="flex items-center gap-2">
+   352→                    <Key className="size-3.5 text-muted-foreground" />
+   353→                    <span className="text-xs text-muted-foreground">
+   354→                      Изменить пароль
+   355→                    </span>
+   356→                  </div>
+   357→                  <ChevronRight className="size-3.5 text-muted-foreground/50" />
+   358→                </div>
+   359→                <div className="flex items-center justify-between py-2">
+   360→                  <div className="flex items-center gap-2">
+   361→                    <Fingerprint className="size-3.5 text-muted-foreground" />
+   362→                    <span className="text-xs text-muted-foreground">
+   363→                      Двухфакторная аутентификация
+   364→                    </span>
+   365→                  </div>
+   366→                  <ChevronRight className="size-3.5 text-muted-foreground/50" />
+   367→                </div>
+   368→              </div>
+   369→
+   370→              {/* Blocked Users */}
+   371→              <SettingsItem icon={Ban} label="Блокировки">
+   372→                <span className="text-xs text-muted-foreground mr-1">3</span>
+   373→                <ChevronRight className="size-4 text-muted-foreground/50 shrink-0" />
+   374→              </SettingsItem>
+   375→
+   376→              <Separator />
+   377→
+   378→              {/* ===== Section 3: Notifications ===== */}
+   379→              <SectionHeader icon={Bell} title="Уведомления" />
+   380→
+   381→              <div className="flex items-center justify-between px-4 py-3">
+   382→                <div className="flex items-center gap-3">
+   383→                  <Volume2 className="size-[18px] text-muted-foreground shrink-0" />
+   384→                  <span className="text-sm">Push-уведомления</span>
+   385→                </div>
+   386→                <Switch
+   387→                  checked={pushNotifications}
+   388→                  onCheckedChange={setPushNotifications}
+   389→                />
+   390→              </div>
+   391→
+   392→              {pushNotifications && (
+   393→                <motion.div
+   394→                  initial={{ opacity: 0, height: 0 }}
+   395→                  animate={{ opacity: 1, height: 'auto' }}
+   396→                  exit={{ opacity: 0, height: 0 }}
+   397→                  className="pl-11 pr-4 pb-2 space-y-0.5"
+   398→                >
+   399→                  <div className="flex items-center justify-between py-2">
+   400→                    <div className="flex items-center gap-2">
+   401→                      <Heart className="size-3.5 text-muted-foreground" />
+   402→                      <span className="text-xs text-muted-foreground">Лайки</span>
+   403→                    </div>
+   404→                    <Switch
+   405→                      checked={notifyLikes}
+   406→                      onCheckedChange={setNotifyLikes}
+   407→                    />
+   408→                  </div>
+   409→                  <div className="flex items-center justify-between py-2">
+   410→                    <div className="flex items-center gap-2">
+   411→                      <MessageCircle className="size-3.5 text-muted-foreground" />
+   412→                      <span className="text-xs text-muted-foreground">
+   413→                        Комментарии
+   414→                      </span>
+   415→                    </div>
+   416→                    <Switch
+   417→                      checked={notifyComments}
+   418→                      onCheckedChange={setNotifyComments}
+   419→                    />
+   420→                  </div>
+   421→                  <div className="flex items-center justify-between py-2">
+   422→                    <div className="flex items-center gap-2">
+   423→                      <Star className="size-3.5 text-muted-foreground" />
+   424→                      <span className="text-xs text-muted-foreground">
+   425→                        Подписки
+   426→                      </span>
+   427→                    </div>
+   428→                    <Switch
+   429→                      checked={notifySubscriptions}
+   430→                      onCheckedChange={setNotifySubscriptions}
+   431→                    />
+   432→                  </div>
+   433→                  <div className="flex items-center justify-between py-2">
+   434→                    <div className="flex items-center gap-2">
+   435→                      <Smartphone className="size-3.5 text-muted-foreground" />
+   436→                      <span className="text-xs text-muted-foreground">
+   437→                        Сообщения
+   438→                      </span>
+   439→                    </div>
+   440→                    <Switch
+   441→                      checked={notifyMessages}
+   442→                      onCheckedChange={setNotifyMessages}
+   443→                    />
+   444→                  </div>
+   445→                  <div className="flex items-center justify-between py-2">
+   446→                    <div className="flex items-center gap-2">
+   447→                      <AtSign className="size-3.5 text-muted-foreground" />
+   448→                      <span className="text-xs text-muted-foreground">
+   449→                        Упоминания
+   450→                      </span>
+   451→                    </div>
+   452→                    <Switch
+   453→                      checked={notifyMentions}
+   454→                      onCheckedChange={setNotifyMentions}
+   455→                    />
+   456→                  </div>
+   457→                </motion.div>
+   458→              )}
+   459→
+   460→              <Separator />
+   461→
+   462→              {/* ===== Section 4: Appearance ===== */}
+   463→              <SectionHeader icon={Palette} title="Внешний вид" />
+   464→
+   465→              {/* Theme */}
+   466→              <div className="flex items-center justify-between px-4 py-3">
+   467→                <div className="flex items-center gap-3">
+   468→                  {theme === 'dark' ? (
+   469→                    <Moon className="size-[18px] text-muted-foreground shrink-0" />
+   470→                  ) : theme === 'light' ? (
+   471→                    <Sun className="size-[18px] text-muted-foreground shrink-0" />
+   472→                  ) : (
+   473→                    <Monitor className="size-[18px] text-muted-foreground shrink-0" />
+   474→                  )}
+   475→                  <span className="text-sm">Тема</span>
+   476→                </div>
+   477→                <PillSelector
+   478→                  options={[
+   479→                    { label: 'Светлая', value: 'light' },
+   480→                    { label: 'Тёмная', value: 'dark' },
+   481→                    { label: 'Авто', value: 'auto' },
+   482→                  ]}
+   483→                  value={theme}
+   484→                  onChange={(v) => setTheme(v as 'light' | 'dark' | 'auto')}
+   485→                />
+   486→              </div>
+   487→
+   488→              {/* Language */}
+   489→              <div className="flex items-center justify-between px-4 py-3">
+   490→                <div className="flex items-center gap-3">
+   491→                  <Globe className="size-[18px] text-muted-foreground shrink-0" />
+   492→                  <span className="text-sm">Язык</span>
+   493→                </div>
+   494→                <span className="text-sm text-muted-foreground">Русский</span>
+   495→              </div>
+   496→
+   497→              {/* Font Size */}
+   498→              <div className="flex items-center justify-between px-4 py-3">
+   499→                <div className="flex items-center gap-3">
+   500→                  <Type className="size-[18px] text-muted-foreground shrink-0" />
+   501→                  <span className="text-sm">Размер шрифта</span>
+   502→                </div>
+   503→                <PillSelector
+   504→                  options={[
+   505→                    { label: 'S', value: 'small' },
+   506→                    { label: 'M', value: 'medium' },
+   507→                    { label: 'L', value: 'large' },
+   508→                  ]}
+   509→                  value={fontSize}
+   510→                  onChange={setFontSize}
+   511→                />
+   512→              </div>
+   513→
+   514→              <Separator />
+   515→
+   516→              {/* ===== Section 5: Content ===== */}
+   517→              <SectionHeader icon={Play} title="Контент" />
+   518→
+   519→              {/* Autoplay clips */}
+   520→              <div className="flex items-center justify-between px-4 py-3">
+   521→                <div className="flex items-center gap-3">
+   522→                  <Play className="size-[18px] text-muted-foreground shrink-0" />
+   523→                  <span className="text-sm">Автовоспроизведение клипов</span>
+   524→                </div>
+   525→                <Switch
+   526→                  checked={autoplayClips}
+   527→                  onCheckedChange={setAutoplayClips}
+   528→                />
+   529→              </div>
+   530→
+   531→              {/* Video Quality */}
+   532→              <div className="flex items-center justify-between px-4 py-3">
+   533→                <div className="flex items-center gap-3">
+   534→                  <Monitor className="size-[18px] text-muted-foreground shrink-0" />
+   535→                  <span className="text-sm">Качество видео</span>
+   536→                </div>
+   537→                <Select value={videoQuality} onValueChange={setVideoQuality}>
+   538→                  <SelectTrigger className="w-[110px] h-8 text-xs">
+   539→                    <SelectValue />
+   540→                  </SelectTrigger>
+   541→                  <SelectContent>
+   542→                    <SelectItem value="auto">Авто</SelectItem>
+   543→                    <SelectItem value="hd">HD</SelectItem>
+   544→                    <SelectItem value="economy">Эконом</SelectItem>
+   545→                  </SelectContent>
+   546→                </Select>
+   547→              </div>
+   548→
+   549→              {/* Adult Content */}
+   550→              <div className="px-4 py-3">
+   551→                <div className="flex items-center justify-between">
+   552→                  <div className="flex items-center gap-3">
+   553→                    <AlertTriangle className="size-[18px] text-muted-foreground shrink-0" />
+   554→                    <span className="text-sm">Контент для взрослых</span>
+   555→                  </div>
+   556→                  <Switch
+   557→                    checked={showAdultContent}
+   558→                    onCheckedChange={setShowAdultContent}
+   559→                  />
+   560→                </div>
+   561→                {showAdultContent && (
+   562→                  <motion.p
+   563→                    initial={{ opacity: 0, height: 0 }}
+   564→                    animate={{ opacity: 1, height: 'auto' }}
+   565→                    className="text-[11px] text-destructive/70 mt-1.5 pl-[30px]"
+   566→                  >
+   567→                    Вы увидите контент, предназначенный только для взрослых. Это
+   568→                    может включать откровенные материалы.
+   569→                  </motion.p>
+   570→                )}
+   571→              </div>
+   572→
+   573→              <Separator />
+   574→
+   575→              {/* ===== Section 6: About ===== */}
+   576→              <SectionHeader icon={Info} title="О приложении" />
+   577→
+   578→              <div className="flex items-center justify-between px-4 py-3">
+   579→                <div className="flex items-center gap-3">
+   580→                  <Info className="size-[18px] text-muted-foreground shrink-0" />
+   581→                  <span className="text-sm">Версия</span>
+   582→                </div>
+   583→                <span className="text-sm text-muted-foreground">4.0.1</span>
+   584→              </div>
+   585→
+   586→              <SettingsItem
+   587→                icon={FileText}
+   588→                label="Условия использования"
+   589→                showChevron
+   590→                onClick={() => setShowTerms(true)}
+   591→              />
+   592→
+   593→              <SettingsItem
+   594→                icon={Shield}
+   595→                label="Политика конфиденциальности"
+   596→                showChevron
+   597→                onClick={() => setShowPrivacyPolicy(true)}
+   598→              />
+   599→
+   600→              <SettingsItem
+   601→                icon={Info}
+   602→                label="Лицензии открытого ПО"
+   603→                showChevron
+   604→              />
+   605→
+   606→              <SettingsItem icon={Star} label="Оценить приложение" showChevron />
+   607→
+   608→              <Separator />
+   609→
+   610→              {/* ===== Section 7: Logout ===== */}
+   611→              <div className="px-4 py-6">
+   612→                <Button
+   613→                  variant="ghost"
+   614→                  className="w-full text-destructive hover:text-destructive hover:bg-destructive/10 font-semibold"
+   615→                  onClick={() => setSettingsOpen(false)}
+   616→                >
+   617→                  <LogOut className="size-4 mr-2" />
+   618→                  Выйти из аккаунта
+   619→                </Button>
+   620→              </div>
+   621→
+   622→              {/* Bottom spacer */}
+   623→              <div className="h-8" />
+   624→            </div>
+   625→          )}
+   626→
+   627→          {/* Edit Profile Sub-screen */}
+   628→          {!showPrivacyPolicy && !showTerms && isEditingProfile && (
+   629→            <div
+   630→              className="overflow-y-auto"
+   631→              style={{ height: 'calc(100vh - 56px)' }}
+   632→            >
+   633→              <div className="p-6">
+   634→                {/* Avatar edit */}
+   635→                <div className="flex flex-col items-center gap-3 mb-8">
+   636→                  <div className="relative">
+   637→                    <Avatar
+   638→                      className="size-20 border-2"
+   639→                      style={{ borderColor: kodexColor }}
+   640→                    >
+   641→                      <AvatarImage
+   642→                        src={currentUser.avatar}
+   643→                        alt={currentUser.name}
+   644→                      />
+   645→                      <AvatarFallback>
+   646→                        {currentUser.name.slice(0, 2).toUpperCase()}
+   647→                      </AvatarFallback>
+   648→                    </Avatar>
+   649→                    <button className="absolute bottom-0 right-0 size-7 bg-primary rounded-full flex items-center justify-center border-2 border-background shadow-md">
+   650→                      <Camera className="size-3.5 text-primary-foreground" />
+   651→                    </button>
+   652→                  </div>
+   653→                  <p className="text-xs text-primary font-medium">
+   654→                    Изменить фото
+   655→                  </p>
+   656→                </div>
+   657→
+   658→                {/* Profile fields */}
+   659→                <div className="space-y-4">
+   660→                  <div>
+   661→                    <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+   662→                      Имя
+   663→                    </label>
+   664→                    <div className="h-10 px-3 rounded-md border border-input bg-muted/30 flex items-center text-sm">
+   665→                      {currentUser.name}
+   666→                    </div>
+   667→                  </div>
+   668→
+   669→                  <div>
+   670→                    <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+   671→                      Имя пользователя
+   672→                    </label>
+   673→                    <div className="h-10 px-3 rounded-md border border-input bg-muted/30 flex items-center text-sm">
+   674→                      @{currentUser.username}
+   675→                    </div>
+   676→                  </div>
+   677→
+   678→                  <div>
+   679→                    <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+   680→                      О себе
+   681→                    </label>
+   682→                    <div className="h-20 px-3 py-2 rounded-md border border-input bg-muted/30 text-sm text-muted-foreground">
+   683→                      Расскажите о себе...
+   684→                    </div>
+   685→                  </div>
+   686→
+   687→                  <div>
+   688→                    <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
+   689→                      Уровень Кодекса
+   690→                    </label>
+   691→                    <div className="flex items-center gap-2">
+   692→                      <Badge
+   693→                        variant="outline"
+   694→                        className="text-xs px-2 py-0.5"
+   695→                        style={{ borderColor: kodexColor, color: kodexColor }}
+   696→                      >
+   697→                        Уровень {currentUser.kodexLevel} • {kodexName}
+   698→                      </Badge>
+   699→                      <span className="text-[11px] text-muted-foreground">
+   700→                        ({currentUser.kodexPoints} XP)
+   701→                      </span>
+   702→                    </div>
+   703→                    <p className="text-[11px] text-muted-foreground/60 mt-1">
+   704→                      Уровень Кодекса нельзя изменить вручную
+   705→                    </p>
+   706→                  </div>
+   707→                </div>
+   708→
+   709→                {/* Save button */}
+   710→                <Button
+   711→                  className="w-full mt-8"
+   712→                  onClick={() => setIsEditingProfile(false)}
+   713→                >
+   714→                  Сохранить
+   715→                </Button>
+   716→              </div>
+   717→            </div>
+   718→          )}
+   719→        </motion.div>
+   720→      )}
+   721→    </AnimatePresence>
+   722→  )
+   723→}
+   724→

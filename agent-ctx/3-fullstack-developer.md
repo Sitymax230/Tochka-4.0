@@ -1,24 +1,29 @@
----
-Task ID: 3
-Agent: full-stack developer
-Task: Add Маяк 2.0, Communities, Subscriptions, Mentorship screens
+# Task 3 — Desktop Sidebar Navigation (Discord-like)
 
-Work Log:
-- Read project context from worklog.md, existing component patterns (kodex-screen, shop-screen), app-store.ts, mock-data.ts, utils-tochka.ts
-- Added 4 new mock data types to mock-data.ts: BeaconUser (10 entries), Community (9 entries), Mentor (6 entries), SubscriptionTier (4 entries)
-- Updated Zustand store (app-store.ts) with 4 new overlay states: beaconOpen/setBeaconOpen, communitiesOpen/setCommunitiesOpen, subscriptionsOpen/setSubscriptionsOpen, mentorshipOpen/setMentorshipOpen, plus added them to closeAllOverlays
-- Created beacon-screen.tsx: Full-screen overlay with beacon toggle, CSS map preview with animated dots, activity type filters (Спорт/Настолки/Прогулки/Кофе/Культура/Технологии), user cards with distance/interests/invite button, "Мои предложения" section, create invitation bottom sheet
-- Created communities-screen.tsx: Full-screen overlay with "Мои сообщества" quick access, category filters, featured community cards with gradient covers, regular community list cards, community detail view with tabs (about/members/events/posts), "Создать сообщество" section with Kodex 500+ requirement
-- Created subscriptions-screen.tsx: Full-screen overlay with tab switcher (Подписки/Очки), 4 subscription tier cards (Профи 299₽, Бизнес 999₽, Мессенджер+ 199₽, Креатор 599₽) each with gradient header, expandable feature list, active subscription banner, points balance card with earn/spend methods
-- Created mentorship-screen.tsx: Full-screen overlay with dual mode switcher (Ищу наставника / Хочу наставничать), active mentorship connections with progress bars, matching algorithm preview with circular progress, skill filters, mentor cards with verified badges ("Кодекс подтверждает опыт"), mentee requests with accept/reject, mentor tips section
-- Updated side-menu.tsx: Added 4 new menu items (🔦 Маяк, 🏘️ Сообщества, 👑 Подписки, 🎓 Наставничество) with corresponding icons (Radio, Users, Crown, GraduationCap) and store actions
-- Updated page.tsx: Added imports and render calls for all 4 new screen components
-- Lint: Zero errors, dev server compiles successfully
+## Agent: Fullstack Developer
 
-Stage Summary:
-- 4 new production-quality overlay screens created with full Russian localization
-- All screens follow Tochka design patterns: frosted glass, gradient accents, Framer Motion animations, primary color #6C5CE7, mobile-first layout
-- Each screen uses existing shadcn/ui components (Avatar, Badge, Button, Progress)
-- Zustand store properly updated with new overlay states and closeAllOverlays
-- Side menu properly integrated with new navigation items
-- Zero lint errors, zero runtime errors
+## Summary
+Built a Discord-like desktop sidebar navigation component for the Точка 4.0 social super-app with responsive behavior, keyboard shortcuts, and full Zustand state integration.
+
+## Files Created
+1. **`src/components/tochka/desktop-sidebar.tsx`** — Discord-like desktop sidebar component
+   - 240px expanded / 72px collapsed with smooth Framer Motion animations
+   - 7 nav items grouped into 3 sections with dividers
+   - Active state with primary color highlight
+   - Collapsed mode with Tooltip on hover
+   - User profile section at bottom
+   - Responsive: expanded on lg+, auto-collapsed on md, hidden on mobile
+
+2. **`src/hooks/use-keyboard-shortcuts.ts`** — Desktop keyboard shortcuts
+   - Ctrl+K: Search, Ctrl+1-7: Tab switching, Ctrl+Enter: Send message, Space: Play/pause
+
+## Files Modified
+3. **`src/stores/app-store.ts`** — Added `desktopSidebarCollapsed` and `rightPanelOpen` state
+4. **`src/app/page.tsx`** — Integrated sidebar with responsive flex layout, hidden bottom bar on desktop
+
+## Key Technical Decisions
+- Used `MapIcon` + `globalThis.Map` to avoid naming conflict with lucide-react's Map icon
+- Computed collapsed state: `isMedium || desktopSidebarCollapsed`
+- Framer Motion AnimatePresence for smooth transitions
+
+## Lint: All modified files pass with zero errors
