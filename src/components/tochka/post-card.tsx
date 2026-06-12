@@ -102,8 +102,9 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   return (
     <motion.div
       className={cn(
-        'tochka-card card-shine overflow-hidden post-card-shadow card-border-glow relative',
-        post.geoTag && 'geo-left-border'
+        'premium-card card-shine overflow-hidden post-card-shadow relative',
+        post.geoTag && 'geo-left-border',
+        isPinned && 'card-gradient-top'
       )}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}

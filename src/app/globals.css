@@ -3104,3 +3104,148 @@
 .heatmap-cell-2 { background: oklch(0.488 0.20 264); opacity: 0.6; }
 .heatmap-cell-3 { background: oklch(0.488 0.24 264); opacity: 0.8; }
 .heatmap-cell-4 { background: oklch(0.488 0.24 264); opacity: 1; }
+
+/* ============================================
+   PHASE 8 — Additional Styling Polish
+   ============================================ */
+
+/* Story add ring — dashed border with gradient hint */
+.story-add-ring {
+  padding: 3px;
+  border-radius: 50%;
+  background: repeating-linear-gradient(
+    45deg,
+    #6C5CE7,
+    #6C5CE7 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  background-size: 200% 200%;
+  animation: story-add-ring-shift 4s linear infinite;
+}
+
+@keyframes story-add-ring-shift {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
+}
+
+/* Enhanced tab bar active background */
+.bottom-tab-item.active::before {
+  content: '';
+  position: absolute;
+  inset: 4px 2px;
+  border-radius: 12px;
+  background: oklch(0.488 0.243 264.376 / 6%);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Floating action button glow */
+.fab-glow {
+  box-shadow: 0 0 20px rgba(108, 92, 231, 0.4), 0 0 40px rgba(108, 92, 231, 0.15);
+}
+
+/* Card with gradient top border */
+.card-gradient-top {
+  position: relative;
+  overflow: hidden;
+}
+.card-gradient-top::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6C5CE7, #a29bfe, #fd79a8);
+  background-size: 200% 100%;
+  animation: gradient-shift 4s ease infinite;
+}
+
+/* Notification dot pulse */
+.notification-dot-pulse {
+  animation: notification-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes notification-ping {
+  0% { transform: scale(1); opacity: 1; }
+  75%, 100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* Skeleton loading shimmer v2 */
+.skeleton-shimmer-v2 {
+  position: relative;
+  overflow: hidden;
+  background: var(--muted);
+  border-radius: 8px;
+}
+.skeleton-shimmer-v2::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    oklch(1 0 0 / 12%) 37%,
+    transparent 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-v2 1.5s ease-in-out infinite;
+}
+
+@keyframes shimmer-v2 {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Interactive scale press with shadow */
+.press-scale-shadow {
+  transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.press-scale-shadow:active {
+  transform: scale(0.94);
+  box-shadow: none;
+}
+
+/* Gradient text heading */
+.heading-gradient {
+  background: linear-gradient(135deg, #6C5CE7, #a29bfe);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Premium card with border gradient */
+.premium-card {
+  position: relative;
+  background: var(--card);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.premium-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, oklch(0.488 0.243 264.376 / 30%), oklch(0.7 0.15 330 / 20%), oklch(0.488 0.243 264.376 / 10%));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Soft inner glow for inputs */
+.input-soft-glow:focus {
+  box-shadow: 0 0 0 2px oklch(0.488 0.243 264.376 / 15%), inset 0 1px 3px oklch(0.488 0.243 264.376 / 5%);
+}
+
+/* Animated counter digit flip */
+@keyframes digit-flip {
+  0% { transform: translateY(-100%); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.digit-flip-enter {
+  animation: digit-flip 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
