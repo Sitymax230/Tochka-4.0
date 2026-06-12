@@ -33,6 +33,8 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   const [burstParticles, setBurstParticles] = useState<Array<{ id: string; x: number; y: number; color: string }>>([])
   const [prevCounts, setPrevCounts] = useState<Record<string, number>>({ ...post.reactions })
   const [changingKey, setChangingKey] = useState<string | null>(null)
+  const [showDoubleTapHeart, setShowDoubleTapHeart] = useState(false)
+  const lastTapRef = useRef(0)
   const { setPostDetailOpen, setPostDetailPostId, setUserProfileOpen, setViewingUserId, closeAllOverlays } = useAppStore()
 
   const openPostDetail = () => {
@@ -99,6 +101,20 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
   const isLongText = post.text.length > 200
   const displayText = expanded || !isLongText ? post.text : post.text.slice(0, 200)
 
+  // Double-tap to like handler
+  const handleDoubleTap = () => {
+    const now = Date.now()
+    if (now - lastTapRef.current < 300) {
+      // Double tap detected
+      if (!activeReactions.has('heart')) {
+        handleReaction('heart')
+      }
+      setShowDoubleTapHeart(true)
+      setTimeout(() => setShowDoubleTapHeart(false), 800)
+    }
+    lastTapRef.current = now
+  }
+
   return (
     <motion.div
       className={cn(
@@ -106,14 +122,36 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
         post.geoTag && 'geo-left-border',
         isPinned && 'card-gradient-top'
       )}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 20, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{
         duration: 0.5,
         delay: index * 0.06,
         ease: [0.34, 1.56, 0.64, 1],
       }}
     >
+      {/* Double-tap heart animation */}
+      <AnimatePresence>
+        {showDoubleTapHeart && (
+          <motion.div
+            className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          >
+            <motion.div
+              initial={{ scale: 0, rotate: -15 }}
+              animate={{ scale: [0, 1.3, 1], rotate: [-15, 5, 0] }}
+              exit={{ scale: 0, opacity: 0 }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+              className="text-6xl"
+            >
+              ❤️
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       {/* Floating reaction animations */}
       <AnimatePresence>
         {floatingReactions.map((fr) => (
@@ -151,10 +189,10 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
         ))}
       </AnimatePresence>
 
-      {/* Pinned badge */}
+      {/* Pinned badge with shimmer */}
       {isPinned && (
         <div className="px-4 pt-2">
-          <div className="pinned-indicator shadow-sm">
+          <div className="pinned-indicator shadow-sm pinned-shimmer">
             <Pin className="size-3" />
             Закреплено
           </div>
@@ -237,7 +275,7 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
 
       {/* Text content */}
       {post.text && (
-        <div className="px-4 pt-3">
+        <div className="px-4 pt-3" onClick={handleDoubleTap}>
           <p
             className="text-sm leading-[1.65] tracking-wide whitespace-pre-wrap break-words text-balance cursor-pointer"
             onClick={openPostDetail}
@@ -266,7 +304,7 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
 
       {/* Images */}
       {post.images.length > 0 && (
-        <div className="mt-2 px-4">
+        <div className="mt-2 px-4" onClick={handleDoubleTap}>
           {post.images.length === 1 ? (
             // Single image with shimmer loading placeholder and gradient overlay
             <div className="relative overflow-hidden rounded-xl">
@@ -310,9 +348,9 @@ export function PostCard({ post, index = 0, isPinned = false }: PostCardProps) {
                   ? cn(activeBg, activeColor, 'font-medium reaction-glow')
                   : 'text-muted-foreground hover:bg-muted'
               )}
-              whileTap={{ scale: 1.15 }}
+              whileTap={{ scale: 1.2 }}
               animate={isBouncing ? { scale: [1, 1.2, 0.9, 1.1, 1] } : {}}
-              transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 15 }}
             >
               <span className={cn('text-base', isBouncing && 'reaction-bounce')}>{emoji}</span>
               <motion.span
@@ -371,7 +409,8 @@ function ImageCarousel({ images }: { images: string[] }) {
               <div
                 className={cn(
                   'fill transition-all duration-500 ease-out',
-                  i < current ? 'w-full' : i === current ? 'w-full' : 'w-0'
+                  i < current ? 'w-full' : i === current ? 'w-full' : 'w-0',
+                  i === current && 'carousel-bar-active'
                 )}
               />
             </div>

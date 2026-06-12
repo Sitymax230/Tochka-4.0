@@ -263,13 +263,16 @@ export function SearchScreen() {
                     </div>
                     <div className="space-y-0.5">
                       {searchHistory.map((item, idx) => (
-                        <motion.button
+                        <motion.div
                           key={`history-${idx}-${item}`}
                           initial={{ opacity: 0, x: -10 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: idx * 0.03 }}
                           onClick={() => setSearchQuery(item)}
-                          className="w-full flex items-center gap-3 py-2.5 px-1 hover:bg-accent/50 rounded-lg transition-colors"
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => { if (e.key === 'Enter') setSearchQuery(item) }}
+                          className="w-full flex items-center gap-3 py-2.5 px-1 hover:bg-accent/50 rounded-lg transition-colors cursor-pointer"
                         >
                           <Clock className="size-4 text-muted-foreground flex-shrink-0" />
                           <span className="text-sm flex-1 text-left">
@@ -284,7 +287,7 @@ export function SearchScreen() {
                           >
                             <X className="size-3.5 text-muted-foreground" />
                           </button>
-                        </motion.button>
+                        </motion.div>
                       ))}
                     </div>
                   </div>

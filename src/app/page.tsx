@@ -39,6 +39,11 @@ import { GameCenter } from '@/components/tochka/game-center'
 import { MoodStatus } from '@/components/tochka/mood-status'
 import { DiscoverScreen } from '@/components/tochka/discover-screen'
 import { AIAssistant } from '@/components/tochka/ai-assistant'
+import { BeaconScreen } from '@/components/tochka/beacon-screen'
+import { CommunitiesScreen } from '@/components/tochka/communities-screen'
+import { SubscriptionsScreen } from '@/components/tochka/subscriptions-screen'
+import { MentorshipScreen } from '@/components/tochka/mentorship-screen'
+import { DistrictFeedScreen } from '@/components/tochka/district-feed-screen'
 
 // Splash Screen Component
 function SplashScreen() {
@@ -225,6 +230,21 @@ export default function Home() {
 
       {/* AI Assistant (full-screen overlay) */}
       <AIAssistant />
+
+      {/* Beacon Screen (full-screen overlay) */}
+      <BeaconScreen />
+
+      {/* Communities Screen (full-screen overlay) */}
+      <CommunitiesScreen />
+
+      {/* Subscriptions Screen (full-screen overlay) */}
+      <SubscriptionsScreen />
+
+      {/* Mentorship Screen (full-screen overlay) */}
+      <MentorshipScreen />
+
+      {/* District Feed Screen (full-screen overlay) */}
+      <DistrictFeedScreen />
 
       {/* Onboarding Screen (full-screen overlay, shown on first visit) */}
       <OnboardingScreen />

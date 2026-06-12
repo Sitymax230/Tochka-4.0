@@ -19,6 +19,7 @@ import {
   Trophy,
   Wallet,
   Calendar,
+  MapPin,
   TrendingUp,
   Gift,
   Bookmark,
@@ -28,6 +29,9 @@ import {
   Smile,
   Compass,
   Bot,
+  Radio,
+  Crown,
+  GraduationCap,
 } from 'lucide-react'
 import { useAppStore } from '@/stores/app-store'
 import { getKodexLevelProgress, getKodexLevelBadgeClass, formatNumber, getKodexLevelColor } from '@/lib/utils-tochka'
@@ -37,6 +41,7 @@ import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
 
 interface MenuItem {
   icon: React.ElementType
@@ -47,7 +52,7 @@ interface MenuItem {
 }
 
 export function SideMenu() {
-  const { sideMenuOpen, setSideMenuOpen, currentUser, closeAllOverlays, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen, setWalletOpen, setVolunteerOpen, setSettingsOpen, setEventsOpen, setTrendingOpen, setCheckinOpen, setBookmarksOpen, setFriendsOpen, setQRProfileOpen, setGameCenterOpen, setMoodStatusOpen, setDiscoverOpen, setAiAssistantOpen } = useAppStore()
+  const { sideMenuOpen, setSideMenuOpen, currentUser, closeAllOverlays, setAdminPanelOpen, setShopOpen, setNotificationsOpen, setBusinessOpen, setRoomsOpen, setKodexOpen, setWalletOpen, setVolunteerOpen, setSettingsOpen, setEventsOpen, setTrendingOpen, setCheckinOpen, setBookmarksOpen, setFriendsOpen, setQRProfileOpen, setGameCenterOpen, setMoodStatusOpen, setDiscoverOpen, setAiAssistantOpen, setBeaconOpen, setCommunitiesOpen, setSubscriptionsOpen, setMentorshipOpen, setDistrictFeedOpen, setAchievementsOpen, setCreativeStudioOpen } = useAppStore()
   const { theme, setTheme } = useTheme()
   const isAdmin = currentUser.badges.includes('admin')
 
@@ -58,23 +63,28 @@ export function SideMenu() {
     { icon: TrendingUp, label: '🔥 Актуальное', action: () => { closeAllOverlays(); setTrendingOpen(true) }, section: 'Контент' },
     { icon: Bot, label: '🤖 ИИ-ассистент', action: () => { closeAllOverlays(); setAiAssistantOpen(true) } },
     { icon: Compass, label: '🧭 Обзор', action: () => { closeAllOverlays(); setDiscoverOpen(true) } },
-    { icon: FileText, label: 'Мои черновики' },
+    { icon: FileText, label: 'Мои черновики', action: () => { closeAllOverlays(); setBookmarksOpen(true) } },
     { icon: Calendar, label: '🎉 События', action: () => { closeAllOverlays(); setEventsOpen(true) } },
+    { icon: MapPin, label: '📍 Районная лента', action: () => { closeAllOverlays(); setDistrictFeedOpen(true) } },
     { icon: Briefcase, label: '💼 Дело', action: () => { closeAllOverlays(); setBusinessOpen(true) } },
     { icon: Mic, label: '🎙️ Комнаты', action: () => { closeAllOverlays(); setRoomsOpen(true) } },
     { icon: Trophy, label: '🏆 Кодекс', action: () => { closeAllOverlays(); setKodexOpen(true) } },
     { icon: Wallet, label: '💰 Кошелёк', action: () => { closeAllOverlays(); setWalletOpen(true) } },
     { icon: Gift, label: '🎁 Награда', action: () => { closeAllOverlays(); setCheckinOpen(true) } },
     { icon: Heart, label: '❤️ Добрые дела', action: () => { closeAllOverlays(); setVolunteerOpen(true) } },
+    { icon: Radio, label: '🔦 Маяк', action: () => { closeAllOverlays(); setBeaconOpen(true) } },
+    { icon: Users, label: '🏘️ Сообщества', action: () => { closeAllOverlays(); setCommunitiesOpen(true) } },
     { icon: Store, label: 'Кодекс-магазин', action: () => { closeAllOverlays(); setShopOpen(true) }, section: 'Социальное' },
+    { icon: Crown, label: '👑 Подписки', action: () => { closeAllOverlays(); setSubscriptionsOpen(true) } },
     { icon: Gamepad2, label: '🎮 Игровой центр', action: () => { closeAllOverlays(); setGameCenterOpen(true) } },
+    { icon: GraduationCap, label: '🎓 Наставничество', action: () => { closeAllOverlays(); setMentorshipOpen(true) } },
     { icon: Smile, label: '😊 Настроение', action: () => { closeAllOverlays(); setMoodStatusOpen(true) } },
     { icon: Users, label: '👥 Друзья', action: () => { closeAllOverlays(); setFriendsOpen(true) } },
     { icon: Bookmark, label: '🔖 Закладки', action: () => { closeAllOverlays(); setBookmarksOpen(true) } },
     { icon: QrCode, label: 'QR-код', action: () => { closeAllOverlays(); setQRProfileOpen(true) } },
-    { icon: Star, label: 'Избранное' },
-    { icon: Target, label: 'Цели и сезон' },
-    { icon: Palette, label: 'Стать креатором', section: 'Настройки' },
+    { icon: Star, label: 'Избранное', action: () => { closeAllOverlays(); setBookmarksOpen(true) } },
+    { icon: Target, label: 'Цели и сезон', action: () => { closeAllOverlays(); setAchievementsOpen(true) } },
+    { icon: Palette, label: 'Стать креатором', action: () => { closeAllOverlays(); setCreativeStudioOpen(true) }, section: 'Настройки' },
     { icon: Settings, label: 'Настройки', action: () => { closeAllOverlays(); setSettingsOpen(true) } },
     {
       icon: theme === 'dark' ? Sun : Moon,
@@ -220,7 +230,7 @@ export function SideMenu() {
 
           <div className="gradient-divider" />
 
-          <button className="menu-item-slide flex items-center gap-3 w-full px-5 py-3 text-sm text-destructive hover:bg-destructive/10 transition-all">
+          <button onClick={() => { closeAllOverlays(); toast.info('Выход из аккаунта', { description: 'Функция будет доступна в следующей версии' }) }} className="menu-item-slide flex items-center gap-3 w-full px-5 py-3 text-sm text-destructive hover:bg-destructive/10 transition-all">
             <LogOut className="size-5" />
             <span className="relative z-10">Выйти</span>
           </button>

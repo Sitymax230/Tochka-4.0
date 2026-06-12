@@ -198,6 +198,26 @@ interface AppState {
   aiAssistantOpen: boolean;
   setAiAssistantOpen: (open: boolean) => void;
 
+  // Beacon screen
+  beaconOpen: boolean;
+  setBeaconOpen: (open: boolean) => void;
+
+  // Communities screen
+  communitiesOpen: boolean;
+  setCommunitiesOpen: (open: boolean) => void;
+
+  // Subscriptions screen
+  subscriptionsOpen: boolean;
+  setSubscriptionsOpen: (open: boolean) => void;
+
+  // Mentorship screen
+  mentorshipOpen: boolean;
+  setMentorshipOpen: (open: boolean) => void;
+
+  // District feed screen
+  districtFeedOpen: boolean;
+  setDistrictFeedOpen: (open: boolean) => void;
+
   // Close all overlays
   closeAllOverlays: () => void;
 }
@@ -392,6 +412,26 @@ export const useAppStore = create<AppState>((set) => ({
   aiAssistantOpen: false,
   setAiAssistantOpen: (open) => set({ aiAssistantOpen: open }),
 
+  // Beacon screen
+  beaconOpen: false,
+  setBeaconOpen: (open) => set({ beaconOpen: open }),
+
+  // Communities screen
+  communitiesOpen: false,
+  setCommunitiesOpen: (open) => set({ communitiesOpen: open }),
+
+  // Subscriptions screen
+  subscriptionsOpen: false,
+  setSubscriptionsOpen: (open) => set({ subscriptionsOpen: open }),
+
+  // Mentorship screen
+  mentorshipOpen: false,
+  setMentorshipOpen: (open) => set({ mentorshipOpen: open }),
+
+  // District feed screen
+  districtFeedOpen: false,
+  setDistrictFeedOpen: (open) => set({ districtFeedOpen: open }),
+
   // Close all overlays
   closeAllOverlays: () => set({
     sideMenuOpen: false,
@@ -425,5 +465,10 @@ export const useAppStore = create<AppState>((set) => ({
     moodStatusOpen: false,
     discoverOpen: false,
     aiAssistantOpen: false,
+    beaconOpen: false,
+    communitiesOpen: false,
+    subscriptionsOpen: false,
+    mentorshipOpen: false,
+    districtFeedOpen: false,
   }),
 }));

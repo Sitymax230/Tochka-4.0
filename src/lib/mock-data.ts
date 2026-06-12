@@ -1343,3 +1343,683 @@ export function getClipsWithUsers(): ClipWithUser[] {
     })
     .filter((c): c is ClipWithUser => c !== null);
 }
+
+// --------------------------------------------
+// Beacon Users (Маяк 2.0)
+// --------------------------------------------
+export interface BeaconUser {
+  id: string;
+  name: string;
+  avatar: string;
+  distance: number; // meters
+  activityType: string;
+  interests: string[];
+  kodexLevel: number;
+  isOnline: boolean;
+  message: string;
+}
+
+export const beaconUsers: BeaconUser[] = [
+  {
+    id: 'beacon-1',
+    name: 'Дарья Тарасова',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Дарья',
+    distance: 150,
+    activityType: 'Спорт',
+    interests: ['йога', 'бег', 'пилатес'],
+    kodexLevel: 4,
+    isOnline: true,
+    message: 'Йога в парке через 30 мин! 🧘‍♀️',
+  },
+  {
+    id: 'beacon-2',
+    name: 'Игорь Новиков',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Игорь',
+    distance: 350,
+    activityType: 'Настолки',
+    interests: ['шахматы', 'настолки', 'DnD'],
+    kodexLevel: 4,
+    isOnline: true,
+    message: 'Ищу компанию для Catan вечером 🎲',
+  },
+  {
+    id: 'beacon-3',
+    name: 'Елена Смирнова',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Елена',
+    distance: 500,
+    activityType: 'Кофе',
+    interests: ['кофе', 'литература', 'подкасты'],
+    kodexLevel: 5,
+    isOnline: true,
+    message: 'Кофе и разговоры о книгах ☕📚',
+  },
+  {
+    id: 'beacon-4',
+    name: 'Артём Волков',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Артём',
+    distance: 620,
+    activityType: 'Прогулки',
+    interests: ['фото', 'прогулки', 'архитектура'],
+    kodexLevel: 3,
+    isOnline: true,
+    message: 'Фотопрогулка по переулкам 📸',
+  },
+  {
+    id: 'beacon-5',
+    name: 'Ольга Попова',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Ольга',
+    distance: 780,
+    activityType: 'Культура',
+    interests: ['музыка', 'театр', 'выставки'],
+    kodexLevel: 3,
+    isOnline: true,
+    message: 'Иду на выставку, кто со мной? 🎨',
+  },
+  {
+    id: 'beacon-6',
+    name: 'Руслан Гилязов',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Руслан',
+    distance: 900,
+    activityType: 'Технологии',
+    interests: ['программирование', 'AI', 'стартапы'],
+    kodexLevel: 3,
+    isOnline: false,
+    message: 'Хакатон в коворкинге на выходных 💻',
+  },
+  {
+    id: 'beacon-7',
+    name: 'Виктория Федорова',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Виктория',
+    distance: 1100,
+    activityType: 'Спорт',
+    interests: ['танцы', 'фитнес', 'велосипед'],
+    kodexLevel: 5,
+    isOnline: true,
+    message: 'Велопрогулка по набережной 🚴‍♀️',
+  },
+  {
+    id: 'beacon-8',
+    name: 'Кирилл Соколов',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Кирилл',
+    distance: 1400,
+    activityType: 'Настолки',
+    interests: ['покер', 'мафия', 'настолки'],
+    kodexLevel: 3,
+    isOnline: true,
+    message: 'Мафия на 10 человек, не хватает 3 🃏',
+  },
+  {
+    id: 'beacon-9',
+    name: 'Наталья Лебедева',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Наталья',
+    distance: 1800,
+    activityType: 'Прогулки',
+    interests: ['путешествия', 'парки', 'природа'],
+    kodexLevel: 3,
+    isOnline: false,
+    message: 'Прогулка по Парку Горького 🌳',
+  },
+  {
+    id: 'beacon-10',
+    name: 'Мария Иванова',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Мария',
+    distance: 2100,
+    activityType: 'Культура',
+    interests: ['кино', 'дизайн', 'искусство'],
+    kodexLevel: 4,
+    isOnline: true,
+    message: 'Кинофестиваль в Доме кино 🎬',
+  },
+];
+
+// --------------------------------------------
+// Communities (Точки притяжения)
+// --------------------------------------------
+export interface Community {
+  id: string;
+  name: string;
+  icon: string;
+  description: string;
+  membersCount: number;
+  rulesCount: number;
+  category: string;
+  isFeatured: boolean;
+  isJoined: boolean;
+  isOpen: boolean;
+  coverGradient: string;
+}
+
+export const communities: Community[] = [
+  {
+    id: 'comm-1',
+    name: 'ФотоМосква',
+    icon: '📷',
+    description: 'Сообщество фотографов Москвы. Делимся кадрами, организуем фотопрогулки и выставки.',
+    membersCount: 15400,
+    rulesCount: 8,
+    category: 'Искусство',
+    isFeatured: true,
+    isJoined: true,
+    isOpen: true,
+    coverGradient: 'from-rose-500 to-orange-400',
+  },
+  {
+    id: 'comm-2',
+    name: 'ТехноГик',
+    icon: '💻',
+    description: 'Технологии, стартапы, программирование. Обсуждаем тренды и помогаем друг другу.',
+    membersCount: 23200,
+    rulesCount: 12,
+    category: 'Технологии',
+    isFeatured: true,
+    isJoined: true,
+    isOpen: true,
+    coverGradient: 'from-violet-500 to-purple-600',
+  },
+  {
+    id: 'comm-3',
+    name: 'Беговой клуб',
+    icon: '🏃',
+    description: 'Совместные пробежки, марафоны и тренировки. Все уровни подготовки!',
+    membersCount: 8700,
+    rulesCount: 6,
+    category: 'Спорт',
+    isFeatured: true,
+    isJoined: false,
+    isOpen: true,
+    coverGradient: 'from-green-500 to-emerald-600',
+  },
+  {
+    id: 'comm-4',
+    name: 'Книжный червь',
+    icon: '📚',
+    description: 'Читаем, обсуждаем, рекомендуем. Книжный клуб каждую неделю.',
+    membersCount: 6300,
+    rulesCount: 5,
+    category: 'Образование',
+    isFeatured: false,
+    isJoined: true,
+    isOpen: true,
+    coverGradient: 'from-amber-500 to-yellow-600',
+  },
+  {
+    id: 'comm-5',
+    name: 'DIY Мастера',
+    icon: '🔧',
+    description: 'Своими руками: от мебели до электроники. Делимся схемами и идеями.',
+    membersCount: 4200,
+    rulesCount: 7,
+    category: 'Технологии',
+    isFeatured: false,
+    isJoined: false,
+    isOpen: true,
+    coverGradient: 'from-slate-500 to-zinc-600',
+  },
+  {
+    id: 'comm-6',
+    name: 'ВегаМосква',
+    icon: '🌱',
+    description: 'Веганская и вегетарианская еда в Москве. Рестораны, рецепты, доставки.',
+    membersCount: 3100,
+    rulesCount: 4,
+    category: 'Еда',
+    isFeatured: false,
+    isJoined: false,
+    isOpen: true,
+    coverGradient: 'from-lime-500 to-green-600',
+  },
+  {
+    id: 'comm-7',
+    name: 'Клуб путешественников',
+    icon: '✈️',
+    description: 'Путешествия по России и миру. Советы, маршруты, попутчики.',
+    membersCount: 12800,
+    rulesCount: 9,
+    category: 'Путешествия',
+    isFeatured: true,
+    isJoined: true,
+    isOpen: true,
+    coverGradient: 'from-sky-500 to-cyan-600',
+  },
+  {
+    id: 'comm-8',
+    name: 'Музыкальная гостиная',
+    icon: '🎵',
+    description: 'Живая музыка, джем-сейшны, открытые микрофоны. Играем вместе!',
+    membersCount: 5600,
+    rulesCount: 6,
+    category: 'Музыка',
+    isFeatured: false,
+    isJoined: false,
+    isOpen: true,
+    coverGradient: 'from-fuchsia-500 to-pink-600',
+  },
+  {
+    id: 'comm-9',
+    name: 'Закрытый клуб инвесторов',
+    icon: '💰',
+    description: 'Инвестиции, фондовый рынок, крипта. Обсуждаем стратегии и делимся опытом.',
+    membersCount: 2800,
+    rulesCount: 15,
+    category: 'Образование',
+    isFeatured: false,
+    isJoined: false,
+    isOpen: false,
+    coverGradient: 'from-emerald-500 to-teal-600',
+  },
+];
+
+// --------------------------------------------
+// Mentors (Наставничество)
+// --------------------------------------------
+export interface Mentor {
+  id: string;
+  name: string;
+  avatar: string;
+  kodexLevel: number;
+  kodexPoints: number;
+  skills: string[];
+  rating: number;
+  reviewCount: number;
+  menteeCount: number;
+  isVerified: boolean;
+  bio: string;
+  available: boolean;
+  schedule: string;
+}
+
+export const mentors: Mentor[] = [
+  {
+    id: 'mentor-1',
+    name: 'Виктория Федорова',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Виктория',
+    kodexLevel: 5,
+    kodexPoints: 15000,
+    skills: ['UX/UI дизайн', 'Figma', 'Брендинг'],
+    rating: 4.9,
+    reviewCount: 47,
+    menteeCount: 12,
+    isVerified: true,
+    bio: 'Дизайн-лид с 8-летним опытом. Помогу построить портфолио и найти работу.',
+    available: true,
+    schedule: 'Будни, вечер',
+  },
+  {
+    id: 'mentor-2',
+    name: 'Игорь Новиков',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Игорь',
+    kodexLevel: 4,
+    kodexPoints: 9800,
+    skills: ['Rust', 'Go', 'Системный дизайн'],
+    rating: 4.8,
+    reviewCount: 32,
+    menteeCount: 8,
+    isVerified: true,
+    bio: 'Backend-разработчик в большом техе. Научу писать чистый код.',
+    available: true,
+    schedule: 'Выходные',
+  },
+  {
+    id: 'mentor-3',
+    name: 'Елена Смирнова',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Елена',
+    kodexLevel: 5,
+    kodexPoints: 12500,
+    skills: ['Подкастинг', 'Сценарии', 'Озвучка'],
+    rating: 5.0,
+    reviewCount: 28,
+    menteeCount: 6,
+    isVerified: true,
+    bio: 'Автор топ-подкаста. Помогу запустить свой подкаст с нуля.',
+    available: false,
+    schedule: 'Будни, утро',
+  },
+  {
+    id: 'mentor-4',
+    name: 'Артём Волков',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Артём',
+    kodexLevel: 3,
+    kodexPoints: 5100,
+    skills: ['Фотография', 'Lightroom', 'Street photo'],
+    rating: 4.7,
+    reviewCount: 19,
+    menteeCount: 4,
+    isVerified: true,
+    bio: 'Уличный фотограф. Покажу, как видеть кадры в обычном городе.',
+    available: true,
+    schedule: 'Выходные',
+  },
+  {
+    id: 'mentor-5',
+    name: 'Мария Иванова',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Мария',
+    kodexLevel: 4,
+    kodexPoints: 8200,
+    skills: ['Видеомонтаж', 'DaVinci Resolve', 'YouTube'],
+    rating: 4.9,
+    reviewCount: 41,
+    menteeCount: 10,
+    isVerified: true,
+    bio: 'YouTube-блогер с 500K подписчиков. Помогу с контент-стратегией.',
+    available: true,
+    schedule: 'Будни, вечер',
+  },
+  {
+    id: 'mentor-6',
+    name: 'Дарья Тарасова',
+    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Дарья',
+    kodexLevel: 4,
+    kodexPoints: 7200,
+    skills: ['SMM', 'Контент-план', 'Аналитика'],
+    rating: 4.6,
+    reviewCount: 15,
+    menteeCount: 5,
+    isVerified: true,
+    bio: 'SMM-директор агентства. Научу продвигать без бюджета.',
+    available: true,
+    schedule: 'Будни, день',
+  },
+];
+
+// --------------------------------------------
+// Subscription Tiers (Подписки)
+// --------------------------------------------
+export interface SubscriptionTier {
+  id: string;
+  name: string;
+  price: number;
+  period: string;
+  description: string;
+  features: string[];
+  gradient: string;
+  icon: string;
+  popular?: boolean;
+}
+
+export const subscriptionTiers: SubscriptionTier[] = [
+  {
+    id: 'sub-profi',
+    name: 'Профи',
+    price: 299,
+    period: 'мес',
+    description: 'Расширенные возможности для активных пользователей',
+    features: [
+      'Видео до 2 часов',
+      'Хранилище 500 ГБ',
+      'Создание серверов без Кодекса',
+      'Аналитика профиля',
+      'Приоритет в поиске',
+    ],
+    gradient: 'from-violet-500 to-purple-600',
+    icon: '⭐',
+  },
+  {
+    id: 'sub-business',
+    name: 'Бизнес',
+    price: 999,
+    period: 'мес',
+    description: 'Полный набор инструментов для бизнеса и брендов',
+    features: [
+      'Всё из Профи',
+      'Витрина товаров и услуг',
+      'Геореклама',
+      'Безлимитные Задания',
+      'API-доступ',
+      'Брендированные страницы',
+    ],
+    gradient: 'from-amber-500 to-orange-600',
+    icon: '💼',
+    popular: true,
+  },
+  {
+    id: 'sub-messenger',
+    name: 'Мессенджер+',
+    price: 199,
+    period: 'мес',
+    description: 'Расширенный мессенджер для общения без ограничений',
+    features: [
+      'Группы до 5000 человек',
+      'Облачное хранилище файлов',
+      'Исчезающие сообщения',
+      'HD-звонки до 50 человек',
+      'Реакции на сообщения',
+    ],
+    gradient: 'from-sky-500 to-cyan-600',
+    icon: '💬',
+  },
+  {
+    id: 'sub-creator',
+    name: 'Креатор',
+    price: 599,
+    period: 'мес',
+    description: 'Инструменты для авторов контента и стримеров',
+    features: [
+      'Расширенный монтаж видео',
+      'Библиотека музыки',
+      'Партнёрская программа (доля от рекламы)',
+      'Платные подписки на канал (80% автору)',
+      'Приоритетная поддержка',
+    ],
+    gradient: 'from-rose-500 to-pink-600',
+    icon: '🎬',
+  },
+];
+
+// --------------------------------------------
+// District Feed (Районная лента)
+// --------------------------------------------
+export interface DistrictPost {
+  id: string;
+  author: string;
+  authorAvatar: string;
+  type: 'news' | 'event' | 'discussion' | 'recommendation';
+  title: string;
+  text: string;
+  image?: string;
+  timestamp: Date;
+  likes: number;
+  comments: number;
+  geoTag: string;
+  isPinned: boolean;
+  isOfficial: boolean;
+}
+
+export interface DistrictEvent {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  description: string;
+  attendees: number;
+  maxAttendees: number;
+  category: string;
+  categoryIcon: string;
+  isFree: boolean;
+  price?: number;
+}
+
+export const districtPosts: DistrictPost[] = [
+  {
+    id: 'dp-1',
+    author: 'Администрация района',
+    authorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Администрация',
+    type: 'news',
+    title: 'Ремонт дороги на ул. Ленина завершён',
+    text: 'Дорожные работы на участке между ул. Пушкина и пр. Мира завершены на две недели раньше срока. Движение открыто в обоих направлениях. Спасибо за терпение!',
+    timestamp: new Date(Date.now() - 30 * 60 * 1000),
+    likes: 89,
+    comments: 23,
+    geoTag: 'ул. Ленина, 45',
+    isPinned: true,
+    isOfficial: true,
+  },
+  {
+    id: 'dp-2',
+    author: 'Анна Кузнецова',
+    authorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Анна',
+    type: 'discussion',
+    title: 'Кто-нибудь знает хороший ветеринар в районе?',
+    text: 'Срочно нужен ветеринар для кота, предпочтительно рядом с метро. Буду благодарна за рекомендации!',
+    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
+    likes: 15,
+    comments: 31,
+    geoTag: 'Рядом с м. Сокольники',
+    isPinned: false,
+    isOfficial: false,
+  },
+  {
+    id: 'dp-3',
+    author: 'Кофейня «Зерно»',
+    authorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Кофейня',
+    type: 'recommendation',
+    title: '🎉 Новая сезонная карта напитков!',
+    text: 'Попробуйте наш весенний раф с лавандой и сиропом из одуванчиков. Первые 50 гостей — скидка 30%!',
+    timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
+    likes: 67,
+    comments: 12,
+    geoTag: 'ул. Чехова, 12',
+    isPinned: false,
+    isOfficial: false,
+  },
+  {
+    id: 'dp-4',
+    author: 'Дмитрий Волков',
+    authorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Дмитрий',
+    type: 'news',
+    title: 'В парке установили новые качели',
+    text: 'Наконец-то! В Центральном парке установили новую детскую площадку с качелями-гнёздами. Дети в восторге! 🎉',
+    timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000),
+    likes: 124,
+    comments: 18,
+    geoTag: 'Центральный парк',
+    isPinned: false,
+    isOfficial: false,
+  },
+  {
+    id: 'dp-5',
+    author: 'Управа района',
+    authorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Управа',
+    type: 'news',
+    title: 'Отключение горячей воды 15-20 марта',
+    text: 'В связи с плановыми работами, горячая вода будет отключена в домах с 15 по 20 марта по адресу: ул. Гагарина, д. 1-25. Подробности на сайте управы.',
+    timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000),
+    likes: 34,
+    comments: 56,
+    geoTag: 'ул. Гагарина',
+    isPinned: true,
+    isOfficial: true,
+  },
+  {
+    id: 'dp-6',
+    author: 'Марина Соколова',
+    authorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Марина',
+    type: 'recommendation',
+    title: 'Лучший хлеб в районе 🥖',
+    text: 'Пекарня на углу Садовой и Пушкина — невероятный хлеб на закваске! Круассаны просто 🔥 Приходите до 10 утра, разбирают моментально.',
+    timestamp: new Date(Date.now() - 10 * 60 * 60 * 1000),
+    likes: 203,
+    comments: 45,
+    geoTag: 'ул. Садовая, 8',
+    isPinned: false,
+    isOfficial: false,
+  },
+  {
+    id: 'dp-7',
+    author: 'Фитнес-клуб «Энергия»',
+    authorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Фитнес',
+    type: 'event',
+    title: 'Бесплатная йога в парке в субботу',
+    text: 'Приглашаем на бесплатную утреннюю йогу в Центральном парке! Суббота, 10:00. Берите коврики и хорошее настроение 🧘‍♀️',
+    timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000),
+    likes: 156,
+    comments: 28,
+    geoTag: 'Центральный парк, главная аллея',
+    isPinned: false,
+    isOfficial: false,
+  },
+  {
+    id: 'dp-8',
+    author: 'Игорь Петров',
+    authorAvatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Игорь',
+    type: 'discussion',
+    title: 'Предложение: велосипедная дорожка по набережной',
+    text: 'Ребята, кто за то, чтобы попросить управу проложить велодорожку по набережной? Весной хочется кататься безопасно. Ставьте 🔥 если поддерживаете!',
+    timestamp: new Date(Date.now() - 18 * 60 * 60 * 1000),
+    likes: 312,
+    comments: 89,
+    geoTag: 'Набережная реки',
+    isPinned: false,
+    isOfficial: false,
+  },
+];
+
+export const districtEvents: DistrictEvent[] = [
+  {
+    id: 'de-1',
+    title: 'Субботник в парке',
+    date: '15 марта',
+    time: '10:00',
+    location: 'Центральный парк',
+    description: 'Приглашаем всех на субботник! Инвентарь выдадут на месте.',
+    attendees: 42,
+    maxAttendees: 100,
+    category: 'Экология',
+    categoryIcon: '🌿',
+    isFree: true,
+  },
+  {
+    id: 'de-2',
+    title: 'Концерт во дворе',
+    date: '16 марта',
+    time: '18:00',
+    location: 'Двор дома 15 по ул. Чехова',
+    description: 'Местные музыканты выступят с акустическим концертом.',
+    attendees: 28,
+    maxAttendees: 60,
+    category: 'Музыка',
+    categoryIcon: '🎵',
+    isFree: true,
+  },
+  {
+    id: 'de-3',
+    title: 'Мастер-класс по лепке',
+    date: '17 марта',
+    time: '14:00',
+    location: 'КДЦ «Вдохновение»',
+    description: 'Мастер-класс по глиняной лепке для всей семьи.',
+    attendees: 15,
+    maxAttendees: 20,
+    category: 'Творчество',
+    categoryIcon: '🎨',
+    isFree: false,
+    price: 500,
+  },
+  {
+    id: 'de-4',
+    title: 'Квиз-найт в баре',
+    date: '18 марта',
+    time: '20:00',
+    location: 'Бар «На углу»',
+    description: 'Интеллектуальная игра в командах. Приз — счёт за ужин!',
+    attendees: 36,
+    maxAttendees: 48,
+    category: 'Развлечения',
+    categoryIcon: '🧠',
+    isFree: false,
+    price: 300,
+  },
+  {
+    id: 'de-5',
+    title: 'Йога в парке',
+    date: '19 марта',
+    time: '10:00',
+    location: 'Центральный парк',
+    description: 'Бесплатная утренняя йога на свежем воздухе.',
+    attendees: 22,
+    maxAttendees: 40,
+    category: 'Спорт',
+    categoryIcon: '🧘',
+    isFree: true,
+  },
+];

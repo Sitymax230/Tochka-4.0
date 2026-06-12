@@ -99,12 +99,9 @@ function PullToRefreshIndicator({ isRefreshing }: { isRefreshing: boolean }) {
           transition={{ duration: 0.3 }}
           className="flex items-center justify-center overflow-hidden"
         >
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
-          >
+          <div className="pull-refresh-spinner w-5 h-5">
             <RefreshCw className="size-5 text-primary" />
-          </motion.div>
+          </div>
           <span className="ml-2 text-sm text-muted-foreground">Обновление...</span>
         </motion.div>
       )}
@@ -147,28 +144,28 @@ function SuggestedUsersSection() {
   return (
     <div className="py-2">
       <SectionHeader title="Рекомендуемые пользователи" icon={<UserPlus className="size-4" />} />
-      <div className="flex gap-3 overflow-x-auto no-scrollbar scroll-snap-x pb-1">
+      <div className="flex gap-3 overflow-x-auto no-scrollbar scroll-snap-x pb-1 px-4">
         {suggestedUsers.map((user, i) => (
           <motion.div
             key={`suggested-${user.id}`}
-            className="shrink-0 w-[130px] tochka-card shadow-sm p-3 flex flex-col items-center text-center rounded-2xl"
+            className="shrink-0 w-[140px] suggested-card-enhanced shadow-sm p-4 flex flex-col items-center text-center rounded-2xl bg-card"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.05 }}
           >
-            <Avatar className="size-12 mb-2">
+            <Avatar className="size-14 mb-2 ring-2 ring-primary/10">
               <AvatarImage src={user.avatar} alt={user.name} />
               <AvatarFallback>{user.name.slice(0, 2)}</AvatarFallback>
             </Avatar>
             <span className="text-xs font-semibold truncate w-full">{user.name.split(' ')[0]}</span>
-            <span className="text-[10px] text-muted-foreground">{formatNumber(user.followers)} подписчиков</span>
+            <span className="text-[10px] text-muted-foreground">{formatNumber(user.followers)} подп.</span>
             <button
               onClick={() => toggleFollow(user.id)}
               className={cn(
-                'mt-2 w-full py-1 rounded-full text-[11px] font-medium transition-all duration-200 shadow-sm',
+                'mt-2.5 w-full py-1.5 rounded-full text-[11px] font-medium transition-all duration-200 shadow-sm',
                 followedIds.has(user.id)
                   ? 'bg-muted text-muted-foreground'
-                  : 'bg-primary text-primary-foreground'
+                  : 'bg-primary text-primary-foreground hover:bg-primary/90'
               )}
             >
               {followedIds.has(user.id) ? 'Готово' : 'Подписаться'}
@@ -262,13 +259,18 @@ function EmptyState({ filter }: { filter: FeedFilter }) {
   const msg = messages[filter]
 
   return (
-    <div className="text-center py-12">
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
+      className="text-center py-12"
+    >
       <div className="size-16 rounded-full bg-muted/50 flex items-center justify-center mx-auto mb-3">
         {msg.icon}
       </div>
       <p className="text-muted-foreground font-medium">{msg.title}</p>
       <p className="text-xs text-muted-foreground mt-1 max-w-[240px] mx-auto">{msg.subtitle}</p>
-    </div>
+    </motion.div>
   )
 }
 
@@ -509,7 +511,7 @@ export function HomeFeed() {
       <DiscoverBanner />
       <WeatherWidget />
       <QuickActions />
-      <div className="px-4 space-y-4 pb-4">
+      <div className="px-4 space-y-4 pb-4 section-transition">
         <FeedContent />
       </div>
     </div>

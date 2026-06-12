@@ -1,6 +1,6 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Home, Map, Plus, MessageCircle, User } from 'lucide-react'
 import { useAppStore, type ActiveTab } from '@/stores/app-store'
 import { cn } from '@/lib/utils'
@@ -30,8 +30,6 @@ function TabRipple({ isActive }: { isActive: boolean }) {
   )
 }
 
-import { AnimatePresence } from 'framer-motion'
-
 export function BottomTabBar() {
   const { activeTab, setActiveTab, setCreateModalOpen, unreadMessages, setActiveChatId } = useAppStore()
 
@@ -54,26 +52,28 @@ export function BottomTabBar() {
                 whileTap={{ scale: 0.85 }}
                 transition={{ type: 'spring', stiffness: 500, damping: 15 }}
               >
-                {/* Outer glow ring */}
-                <motion.div
-                  className="absolute inset-0 rounded-full"
-                  style={{
-                    background: 'conic-gradient(from 0deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7)',
-                    boxShadow: '0 0 16px 4px rgba(108, 92, 231, 0.35)',
-                  }}
-                  animate={{
-                    scale: [1, 1.18, 1],
-                    opacity: [0.3, 0.55, 0.3],
-                  }}
-                  transition={{
-                    duration: 3,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                  }}
-                />
-                {/* Main button */}
-                <div className="create-btn-rotating relative">
-                  <Plus className="size-6 text-white" style={{ position: 'relative', zIndex: 1 }} />
+                {/* Enhanced outer glow ring */}
+                <div className="create-btn-glow-enhanced">
+                  <motion.div
+                    className="absolute inset-0 rounded-full"
+                    style={{
+                      background: 'conic-gradient(from 0deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7)',
+                      boxShadow: '0 0 20px 6px rgba(108, 92, 231, 0.4)',
+                    }}
+                    animate={{
+                      scale: [1, 1.18, 1],
+                      opacity: [0.3, 0.55, 0.3],
+                    }}
+                    transition={{
+                      duration: 3,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                  />
+                  {/* Main button */}
+                  <div className="create-btn-rotating relative">
+                    <Plus className="size-6 text-white" style={{ position: 'relative', zIndex: 1 }} />
+                  </div>
                 </div>
               </motion.div>
               <span className="text-[10px] font-medium text-muted-foreground">
@@ -96,11 +96,12 @@ export function BottomTabBar() {
             <TabRipple isActive={isActive} />
 
             <div className="relative">
-              {/* Active dot above icon */}
+              {/* Active dot above icon — using layoutId for smooth transition */}
               <AnimatePresence>
                 {isActive && (
                   <motion.div
                     className="absolute -top-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary"
+                    layoutId="tab-active-dot"
                     initial={{ scale: 0, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0, opacity: 0 }}
@@ -120,7 +121,7 @@ export function BottomTabBar() {
                 <tab.icon className="size-5" />
               </motion.div>
 
-              {/* Glowing indicator line under active tab */}
+              {/* Glowing indicator line under active tab — using layoutId for smooth transition */}
               <AnimatePresence>
                 {isActive && (
                   <motion.div

@@ -66,7 +66,7 @@ export function AppHeader() {
     <header
       ref={headerRef}
       className={cn(
-        'sticky top-0 z-30 flex items-center justify-between px-4 h-14 frosted-header header-border-gradient transition-shadow duration-300',
+        'sticky top-0 z-30 flex items-center justify-between px-4 h-12 frosted-header header-border-gradient transition-all duration-300',
         isScrolled && 'header-scrolled'
       )}
     >
@@ -192,8 +192,8 @@ export function AppHeader() {
         <button
           onClick={() => setSearchOpen(!searchOpen)}
           className={cn(
-            'p-2 rounded-full transition-all press-scale',
-            searchOpen ? 'bg-accent text-primary' : 'hover:bg-accent/70'
+            'p-2 rounded-full transition-all press-scale group',
+            searchOpen ? 'bg-primary/10 text-primary' : 'hover:bg-accent/70'
           )}
           aria-label="Поиск"
         >
@@ -201,7 +201,7 @@ export function AppHeader() {
             animate={{ rotate: searchOpen ? 90 : 0 }}
             transition={{ duration: 0.2 }}
           >
-            <Search className="size-4.5" />
+            <Search className={cn('size-4.5 transition-colors', searchOpen ? 'text-primary' : 'group-hover:text-primary')} />
           </motion.div>
         </button>
         <button
@@ -211,9 +211,19 @@ export function AppHeader() {
         >
           <Bell className="size-4.5" />
           {unreadNotifications > 0 && (
-            <span className="notification-badge-enhanced">
+            <motion.span
+              className="notification-badge-enhanced"
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 500, damping: 20 }}
+            >
               {unreadNotifications > 99 ? '99+' : unreadNotifications}
-            </span>
+              <motion.div
+                className="absolute inset-0 rounded-full bg-red-500/40"
+                animate={{ scale: [1, 1.8, 1], opacity: [0.5, 0, 0.5] }}
+                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            </motion.span>
           )}
         </button>
       </div>

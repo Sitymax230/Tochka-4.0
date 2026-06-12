@@ -635,7 +635,7 @@ function ChatListItem({
   const isTyping = typingChatIds.includes(chat.id);
 
   const x = useMotionValue(0);
-  const swipeBg = useTransform(x, [-120, -60, 0], ['#6C5CE7', '#6C5CE750', 'transparent']);
+  const swipeBg = useTransform(x, [-120, -60, 0], ['#6C5CE7', '#6C5CE750', 'rgba(108,92,231,0)']);
   const archiveBg = useTransform(x, [-200, -120], ['#EF4444', '#EF444450']);
 
   return (

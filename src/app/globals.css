@@ -1517,8 +1517,9 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(108, 92, 231, 0.25), rgba(253, 121, 168, 0.2), transparent);
+  height: 2px;
+  background: linear-gradient(90deg, transparent 5%, rgba(108, 92, 231, 0.35) 25%, rgba(253, 121, 168, 0.3) 50%, rgba(108, 92, 231, 0.35) 75%, transparent 95%);
+  box-shadow: 0 1px 4px rgba(108, 92, 231, 0.15);
 }
 
 /* --- Notification Badge Intense Pulse --- */
@@ -3287,4 +3288,129 @@
 
 .digit-flip-enter {
   animation: digit-flip 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* --- Pinned Post Shimmer Effect --- */
+.pinned-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.pinned-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(108, 92, 231, 0.08), transparent);
+  animation: shimmer-slide 3s ease-in-out infinite;
+}
+
+@keyframes shimmer-slide {
+  0% { left: -100%; }
+  50% { left: 100%; }
+  100% { left: 100%; }
+}
+
+/* --- Carousel Bar Active Gradient --- */
+.carousel-bar-active .fill {
+  background: linear-gradient(90deg, #6C5CE7, #a29bfe) !important;
+}
+
+/* --- Story My Card Gradient --- */
+.story-my-card-gradient {
+  background: linear-gradient(135deg, rgba(108, 92, 231, 0.08), rgba(253, 121, 168, 0.08));
+}
+
+/* --- Unseen Story Ring Pulse --- */
+.story-ring-unseen-pulse {
+  animation: story-ring-pulse 2.5s ease-in-out infinite;
+}
+
+@keyframes story-ring-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(108, 92, 231, 0.3); }
+  50% { box-shadow: 0 0 0 4px rgba(108, 92, 231, 0); }
+}
+
+/* --- Tab Bar Create Button Enhanced Glow --- */
+.create-btn-glow-enhanced {
+  position: relative;
+}
+
+.create-btn-glow-enhanced::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #6C5CE7, #a29bfe, #fd79a8, #6C5CE7);
+  opacity: 0.25;
+  filter: blur(8px);
+  animation: glow-rotate 4s linear infinite;
+}
+
+@keyframes glow-rotate {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* --- Section Transition --- */
+.section-transition {
+  animation: section-fade-in 0.4s ease-out;
+}
+
+@keyframes section-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Suggested User Card Enhancement --- */
+.suggested-card-enhanced {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.suggested-card-enhanced::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(108, 92, 231, 0.2), rgba(253, 121, 168, 0.15));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.suggested-card-enhanced:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(108, 92, 231, 0.1);
+}
+
+/* --- Pull to Refresh Enhanced --- */
+.pull-refresh-spinner {
+  position: relative;
+}
+
+.pull-refresh-spinner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--primary);
+  animation: pull-refresh-spin 0.8s linear infinite;
+}
+
+@keyframes pull-refresh-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }

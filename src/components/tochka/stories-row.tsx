@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Plus, Sparkles } from 'lucide-react'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
@@ -14,6 +14,18 @@ export function StoriesRow() {
   const storiesWithUsers = getStoriesWithUsers()
   const [myStoryPosted] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const [scrollOffset, setScrollOffset] = useState(0)
+
+  // Subtle parallax on scroll
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const handleScroll = () => {
+      setScrollOffset(el.scrollLeft * 0.05)
+    }
+    el.addEventListener('scroll', handleScroll, { passive: true })
+    return () => el.removeEventListener('scroll', handleScroll)
+  }, [])
 
   // Separate current user's story from others
   const myStory = storiesWithUsers.find((s) => s.userId === currentUser.id)
@@ -31,7 +43,7 @@ export function StoriesRow() {
   return (
     <div className="px-4 pt-2 pb-2">
       <div ref={scrollRef} className="flex gap-3 overflow-x-auto no-scrollbar py-1 scroll-snap-x">
-        {/* My Story item — enhanced with shimmer ring */}
+        {/* My Story item — distinctive gradient background */}
         <motion.button
           onClick={() => {
             if (!myStoryPosted) {
@@ -49,8 +61,8 @@ export function StoriesRow() {
           transition={{ type: 'spring', stiffness: 400, damping: 20 }}
         >
           <div className="relative">
-            {/* Dashed ring for "add story" */}
-            <div className="story-add-ring">
+            {/* Gradient ring for "add story" with distinctive style */}
+            <div className="story-add-ring story-my-card-gradient rounded-full">
               <div className="story-ring-inner bg-background">
                 <Avatar className="size-14">
                   <AvatarImage src={currentUser.avatar} alt={currentUser.name} />
@@ -74,10 +86,11 @@ export function StoriesRow() {
           </span>
         </motion.button>
 
-        {/* Other stories — enhanced with online indicator */}
+        {/* Other stories — enhanced with parallax offset and pulsing ring for unseen */}
         {otherStories.map((story, idx) => {
           const globalIndex = storiesWithUsers.findIndex((s) => s.id === story.id)
           const isOnline = onlineUserIds.includes(story.userId)
+          const parallaxOffset = scrollOffset * (idx * 0.1)
           return (
             <motion.button
               key={story.id}
@@ -88,9 +101,10 @@ export function StoriesRow() {
               transition={{ type: 'spring', stiffness: 400, damping: 20, delay: idx * 0.02 }}
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
+              style={{ transform: `translateY(${parallaxOffset}px)` }}
             >
               <div className="relative">
-                <div className={cn(story.viewed ? 'story-ring-seen' : 'story-ring-unseen')}>
+                <div className={cn(story.viewed ? 'story-ring-seen' : 'story-ring-unseen story-ring-unseen-pulse')}>
                   <div className="story-ring-inner">
                     <Avatar
                       className={cn(
